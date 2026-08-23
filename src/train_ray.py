@@ -131,6 +131,9 @@ def build_config(
         .env_runners(
             num_env_runners=num_env_runners,
             observation_filter=obs_filter,
+            # Default 60s: BipedalWalker w=1 × 65536 koraka traje nekoliko minuta
+            # → timeout, 0 uzoraka, FilterManager ERROR. 30 min je gornja granica.
+            sample_timeout_s=1800.0,
         )
         .training(**training_kwargs)
         .resources(num_gpus=num_gpus)

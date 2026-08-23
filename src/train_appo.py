@@ -147,6 +147,7 @@ def build_config(
             num_env_runners=num_env_runners,
             rollout_fragment_length=rollout_fragment_length,
             observation_filter=obs_filter,
+            sample_timeout_s=1800.0,
         )
         .training(**training_kwargs)
         .resources(num_gpus=num_gpus)

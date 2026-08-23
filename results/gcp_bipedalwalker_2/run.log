@@ -1,0 +1,765 @@
+
+#################################################################
+  MASTER RAD — SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['appo', 'sac']
+  Workers:   [1, 2, 4, 8, 16]
+  GIF-ovi:   da
+  Evaluacija: 10 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+  Monitor:   CPU/RAM CSV u output dir
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> APPO | env_runners=1 | BipedalWalker-v3
+Lokalni Ray klaster podignut.
+  [monitor] CPU/RAM → /home/ubuntu/master-rad/results/monitor_bipedalwalker_appo_sac_20260823_051436.csv  (interval 2.0s)
+
+=================================================================
+  Ray RLlib APPO  (async PPO)
+  Env:              BipedalWalker-v3
+  EnvRunners:       1  ← asinhroni procesi
+  BatchSize:        16384 koraka/iter
+  RolloutFragment:  400 koraka/worker/slanje
+  Cilj:             nagrada >= 300
+  NormObs:          True
+  lr:               0.0005
+  num_sgd_iter:     1  ← SGD prolaza/batchu
+  clip_param:       0.4  ← PPO clipping
+  vtrace:           True  ← RLlib APPO zahteva V-trace
+  entropy_coeff:    0.01
+  gae_lambda:       1.0
+  grad_clip:        40
+  min_sample/iter:  65536 koraka
+  Ukupno koraka:    ~5243k (80 itera)
+  GIF-ovi:          /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-10
+   0 |    -111.95 |       809 |     81.1 |        86
+   1 |    -108.98 |       810 |     81.0 |       167
+   2 |    -112.48 |       806 |     81.4 |       249
+   3 |    -110.25 |       808 |     81.2 |       330
+   4 |    -110.00 |       806 |     81.4 |       411
+   5 |    -109.80 |       809 |     81.1 |       492
+   6 |    -109.26 |       813 |     80.7 |       573
+   7 |    -109.80 |       805 |     81.5 |       655
+   8 |    -110.06 |       809 |     81.1 |       736
+   9 |    -109.52 |       805 |     81.5 |       817
+  10 |    -109.36 |       805 |     81.5 |       899
+  11 |    -111.75 |       807 |     81.3 |       980
+  12 |    -112.46 |       808 |     81.2 |      1061
+  13 |    -107.71 |       807 |     81.3 |      1143
+  14 |    -102.62 |       803 |     81.7 |      1224
+  [Evolution] Iter 15 | nagrada≈-132
+  15 |    -102.86 |       804 |     81.5 |      1307
+  16 |    -105.00 |       804 |     81.6 |      1388
+  17 |    -103.28 |       804 |     81.6 |      1470
+  18 |    -102.04 |       811 |     80.9 |      1551
+  19 |     -99.43 |       804 |     81.6 |      1633
+  20 |     -96.15 |       807 |     81.3 |      1714
+  21 |     -97.78 |       807 |     81.3 |      1795
+  22 |     -95.32 |       800 |     82.0 |      1877
+[33m(raylet)[0m There are tasks with infeasible resource requests that cannot be scheduled. See https://docs.ray.io/en/latest/ray-core/scheduling/index.html#ray-scheduling-resources for more details. Possible solutions: 1. Updating the ray cluster to include nodes with all required resources 2. To cause the tasks with infeasible requests to raise an error instead of hanging, set the 'RAY_enable_infeasible_task_early_exit=true'. This feature will be turned on by default in a future release of Ray.
+  23 |     -87.85 |       792 |     82.9 |      1960
+  24 |     -83.01 |       795 |     82.5 |      2043
+  25 |     -72.17 |       799 |     82.1 |      2125
+  26 |     -57.90 |       799 |     82.1 |      2207
+  27 |     -54.15 |       802 |     81.8 |      2289
+  28 |     -94.13 |       802 |     81.8 |      2370
+  29 |     -70.83 |       808 |     81.2 |      2452
+  [Evolution] Iter 30 | nagrada≈3
+  30 |     -50.06 |       808 |     81.2 |      2534
+  31 |    -102.39 |       798 |     82.2 |      2617
+  32 |     -98.27 |       797 |     82.3 |      2699
+  33 |     -98.20 |       797 |     82.4 |      2781
+  34 |     -97.79 |       788 |     83.3 |      2864
+  35 |     -98.19 |       795 |     82.6 |      2947
+  36 |     -97.13 |       807 |     81.3 |      3028
+  37 |     -97.21 |       801 |     81.9 |      3110
+  38 |     -96.11 |       799 |     82.1 |      3192
+  39 |     -67.15 |       827 |     79.3 |      3272
+  40 |    -106.83 |       802 |     81.8 |      3353
+  41 |    -108.57 |       782 |     83.9 |      3437
+  42 |     -97.92 |       783 |     83.7 |      3521
+  43 |     -98.30 |       773 |     84.9 |      3606
+  44 |     -98.58 |       779 |     84.2 |      3690
+  [Evolution] Iter 45 | nagrada≈-99
+  45 |     -97.73 |       787 |     83.3 |      3776
+  46 |     -73.62 |       822 |     79.8 |      3856
+  47 |     -76.46 |       825 |     79.5 |      3935
+  48 |     -91.61 |       822 |     79.8 |      4015
+  49 |     -95.13 |       816 |     80.4 |      4095
+  50 |     -98.27 |       815 |     80.5 |      4176
+  51 |    -109.74 |       812 |     80.8 |      4257
+  52 |    -141.70 |       810 |     81.0 |      4338
+  53 |    -158.01 |       813 |     80.6 |      4418
+  54 |    -140.72 |       810 |     81.0 |      4499
+  55 |     -86.57 |       815 |     80.5 |      4580
+  56 |     -51.47 |       810 |     81.0 |      4661
+  57 |     -58.16 |       813 |     80.7 |      4742
+  58 |     -65.38 |       814 |     80.6 |      4822
+  59 |     -67.00 |       812 |     80.8 |      4903
+  [Evolution] Iter 60 | nagrada≈-10
+  60 |     -69.48 |       811 |     80.8 |      4985
+  61 |     -75.78 |       809 |     81.1 |      5066
+  62 |     -74.11 |       799 |     82.1 |      5148
+  63 |     -73.08 |       795 |     82.5 |      5231
+  64 |     -73.15 |       802 |     81.8 |      5313
+  65 |     -72.94 |       809 |     81.1 |      5394
+  66 |     -68.25 |       800 |     82.0 |      5476
+  67 |     -65.36 |       792 |     82.9 |      5559
+  68 |     -68.61 |       800 |     82.0 |      5641
+  69 |     -68.61 |       804 |     81.6 |      5722
+  70 |     -60.38 |       806 |     81.3 |      5804
+  71 |     -54.23 |       806 |     81.4 |      5885
+  72 |     -50.80 |       812 |     80.8 |      5966
+  73 |     -48.31 |       817 |     80.3 |      6046
+  74 |     -48.24 |       812 |     80.8 |      6127
+  [Evolution] Iter 75 | nagrada≈-25
+  75 |     -56.47 |       816 |     80.4 |      6209
+  76 |     -65.69 |       821 |     79.9 |      6289
+  77 |     -62.67 |       815 |     80.5 |      6369
+  78 |     -60.29 |       818 |     80.2 |      6449
+  79 |     -62.25 |       820 |     80.0 |      6529
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w1
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Naučen agent (APPO w=1): nagrada=-91
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w1_trained.gif  (90 frejmova, 342 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w1_evolution.gif  (1548 frejmova, 3952 KB)
+
+Prosečni throughput: 806 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/appo_BipedalWalker-v3_w1.json
+
+>>> Evaluacija (10 epizoda) | appo_w1
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w1
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     -17.43
+       2 |     -17.46
+       3 |     -17.98
+       4 |     -17.43
+       5 |     -17.46
+       6 |     -17.43
+       7 |     -17.44
+       8 |     -17.50
+       9 |     -17.42
+      10 |     -17.43
+
+────────────────────────────────────────
+  Prosek:  -17.50  ±  0.16  (std)
+  Min:     -17.98
+  Max:     -17.42
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w1_best.gif  (500 frejmova, 204 KB)
+  Best epizoda (-17) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w1_best.gif
+  appo_w1: mean=-17.50 ± 0.16
+
+>>> APPO | env_runners=2 | BipedalWalker-v3
+Lokalni Ray klaster podignut.
+
+=================================================================
+  Ray RLlib APPO  (async PPO)
+  Env:              BipedalWalker-v3
+  EnvRunners:       2  ← asinhroni procesi
+  BatchSize:        16384 koraka/iter
+  RolloutFragment:  400 koraka/worker/slanje
+  Cilj:             nagrada >= 300
+  NormObs:          True
+  lr:               0.0005
+  num_sgd_iter:     1  ← SGD prolaza/batchu
+  clip_param:       0.4  ← PPO clipping
+  vtrace:           True  ← RLlib APPO zahteva V-trace
+  entropy_coeff:    0.01
+  gae_lambda:       1.0
+  grad_clip:        40
+  min_sample/iter:  65536 koraka
+  Ukupno koraka:    ~5243k (80 itera)
+  GIF-ovi:          /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-100
+   0 |    -113.13 |      1588 |     41.3 |        45
+   1 |    -110.13 |      1603 |     40.9 |        86
+   2 |    -112.27 |      1596 |     41.1 |       127
+   3 |    -112.47 |      1595 |     41.1 |       168
+   4 |    -114.70 |      1598 |     41.1 |       209
+   5 |    -114.91 |      1587 |     41.3 |       250
+   6 |    -112.60 |      1585 |     41.4 |       292
+   7 |    -108.66 |      1591 |     41.2 |       333
+   8 |    -107.02 |      1577 |     41.6 |       375
+   9 |    -106.97 |      1581 |     41.5 |       416
+  10 |    -107.74 |      1583 |     41.4 |       458
+  11 |    -106.19 |      1581 |     41.5 |       499
+  12 |    -103.23 |      1595 |     41.1 |       540
+  13 |    -105.00 |      1590 |     41.3 |       582
+  14 |    -103.89 |      1582 |     41.5 |       623
+  [Evolution] Iter 15 | nagrada≈-13
+  15 |     -96.64 |      1588 |     41.3 |       666
+  16 |     -92.13 |      1588 |     41.3 |       707
+  17 |     -84.05 |      1585 |     41.4 |       748
+  18 |     -79.33 |      1573 |     41.7 |       790
+  19 |     -72.12 |      1573 |     41.7 |       832
+  20 |     -62.06 |      1566 |     41.9 |       874
+  21 |     -51.45 |      1573 |     41.7 |       915
+  22 |     -45.43 |      1583 |     41.5 |       957
+  23 |     -40.54 |      1577 |     41.6 |       998
+  24 |     -37.29 |      1574 |     41.7 |      1040
+  25 |     -35.84 |      1573 |     41.7 |      1082
+  26 |     -33.61 |      1571 |     41.8 |      1123
+  27 |     -27.35 |      1598 |     41.1 |      1164
+  28 |     -20.82 |      1613 |     40.7 |      1205
+  29 |    -103.56 |      1571 |     41.8 |      1247
+  [Evolution] Iter 30 | nagrada≈-6
+  30 |     -72.62 |      1580 |     41.5 |      1290
+  31 |     -41.03 |      1602 |     40.9 |      1331
+  32 |     -35.61 |      1581 |     41.5 |      1372
+  33 |     -38.53 |      1585 |     41.4 |      1414
+  34 |     -40.91 |      1597 |     41.1 |      1455
+  35 |     -40.73 |      1596 |     41.1 |      1496
+  36 |     -41.68 |      1576 |     41.6 |      1537
+  37 |     -41.65 |      1579 |     41.5 |      1579
+  38 |     -39.60 |      1578 |     41.6 |      1620
+  39 |     -41.78 |      1614 |     40.6 |      1661
+  40 |     -44.94 |      1577 |     41.6 |      1703
+  41 |     -49.38 |      1588 |     41.3 |      1744
+  42 |     -48.68 |      1593 |     41.2 |      1785
+  43 |     -45.32 |      1588 |     41.3 |      1827
+  44 |     -43.15 |      1590 |     41.3 |      1868
+  [Evolution] Iter 45 | nagrada≈-113
+  45 |    -115.38 |      1557 |     42.1 |      1910
+  46 |    -115.14 |      1551 |     42.3 |      1953
+  47 |    -114.94 |      1551 |     42.3 |      1995
+  48 |    -115.19 |      1536 |     42.7 |      2038
+  49 |    -115.40 |      1540 |     42.6 |      2080
+  50 |    -115.64 |      1545 |     42.5 |      2123
+  51 |    -115.37 |      1539 |     42.6 |      2165
+  52 |    -116.18 |      1620 |     40.5 |      2206
+  53 |    -148.48 |      1606 |     40.8 |      2247
+  54 |    -166.52 |      1608 |     40.8 |      2287
+  55 |    -182.49 |      1602 |     40.9 |      2328
+  56 |    -174.28 |      1601 |     41.0 |      2369
+  57 |    -161.64 |      1615 |     40.6 |      2410
+  58 |    -150.10 |      1609 |     40.8 |      2451
+  59 |    -149.40 |      1594 |     41.2 |      2492
+  [Evolution] Iter 60 | nagrada≈-26
+  60 |    -177.82 |      1606 |     40.9 |      2534
+  61 |    -173.54 |      1613 |     40.7 |      2575
+  62 |    -148.66 |      1603 |     40.9 |      2616
+  63 |    -144.48 |      1609 |     40.8 |      2656
+  64 |    -160.32 |      1606 |     40.8 |      2697
+  65 |    -172.67 |      1591 |     41.2 |      2738
+  66 |    -179.05 |      1586 |     41.4 |      2780
+  67 |    -181.41 |      1610 |     40.7 |      2821
+  68 |    -181.73 |      1605 |     40.9 |      2861
+  69 |    -181.69 |      1606 |     40.9 |      2902
+  70 |    -181.86 |      1609 |     40.8 |      2943
+  71 |    -181.77 |      1602 |     41.0 |      2984
+  72 |    -181.43 |      1601 |     41.0 |      3025
+  73 |    -179.77 |      1610 |     40.7 |      3066
+  74 |    -177.92 |      1622 |     40.4 |      3106
+  [Evolution] Iter 75 | nagrada≈-48
+  75 |    -177.31 |      1601 |     41.0 |      3148
+  76 |    -179.06 |      1601 |     41.0 |      3189
+  77 |    -181.01 |      1613 |     40.7 |      3230
+  78 |    -181.89 |      1615 |     40.6 |      3271
+  79 |    -182.00 |      1613 |     40.7 |      3311
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w2
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Naučen agent (APPO w=2): nagrada=-164
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w2_trained.gif  (409 frejmova, 1306 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w2_evolution.gif  (1729 frejmova, 4269 KB)
+
+Prosečni throughput: 1589 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/appo_BipedalWalker-v3_w2.json
+
+>>> Evaluacija (10 epizoda) | appo_w2
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w2
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     -58.57
+       2 |     -58.59
+       3 |     -58.49
+       4 |     -58.45
+       5 |     -58.62
+       6 |     -58.60
+       7 |     -58.74
+       8 |     -58.37
+       9 |     -58.71
+      10 |     -58.58
+
+────────────────────────────────────────
+  Prosek:  -58.57  ±  0.11  (std)
+  Min:     -58.74
+  Max:     -58.37
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w2_best.gif  (500 frejmova, 430 KB)
+  Best epizoda (-58) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w2_best.gif
+  appo_w2: mean=-58.57 ± 0.11
+
+>>> APPO | env_runners=4 | BipedalWalker-v3
+Lokalni Ray klaster podignut.
+
+=================================================================
+  Ray RLlib APPO  (async PPO)
+  Env:              BipedalWalker-v3
+  EnvRunners:       4  ← asinhroni procesi
+  BatchSize:        16384 koraka/iter
+  RolloutFragment:  400 koraka/worker/slanje
+  Cilj:             nagrada >= 300
+  NormObs:          True
+  lr:               0.0005
+  num_sgd_iter:     1  ← SGD prolaza/batchu
+  clip_param:       0.4  ← PPO clipping
+  vtrace:           True  ← RLlib APPO zahteva V-trace
+  entropy_coeff:    0.01
+  gae_lambda:       1.0
+  grad_clip:        40
+  min_sample/iter:  65536 koraka
+  Ukupno koraka:    ~5243k (80 itera)
+  GIF-ovi:          /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-16
+   0 |    -113.28 |      2662 |     24.6 |        29
+   1 |    -111.79 |      2688 |     24.4 |        53
+   2 |    -114.22 |      2730 |     24.0 |        78
+   3 |    -114.05 |      2672 |     24.6 |       102
+   4 |    -113.45 |      2674 |     24.5 |       127
+   5 |    -111.44 |      2693 |     24.4 |       151
+   6 |    -109.18 |      2750 |     23.9 |       175
+   7 |    -107.04 |      2673 |     24.5 |       199
+   8 |    -105.62 |      2725 |     24.1 |       223
+   9 |    -103.21 |      2720 |     24.1 |       248
+  10 |    -102.04 |      2609 |     25.1 |       273
+  11 |     -98.52 |      2694 |     24.4 |       297
+  12 |     -93.71 |      2641 |     24.8 |       322
+  13 |     -87.25 |      2711 |     24.2 |       346
+  14 |     -79.73 |      2672 |     24.5 |       371
+  [Evolution] Iter 15 | nagrada≈-0
+  15 |     -72.87 |      2719 |     24.1 |       396
+  16 |     -65.09 |      2663 |     24.6 |       421
+  17 |     -55.31 |      2654 |     24.7 |       445
+  18 |     -47.44 |      2672 |     24.6 |       470
+  19 |     -48.15 |      2664 |     24.6 |       495
+  20 |     -55.08 |      2695 |     24.3 |       519
+  21 |     -55.81 |      2730 |     24.0 |       543
+  22 |     -83.73 |      2731 |     24.0 |       567
+  23 |     -86.32 |      2701 |     24.3 |       591
+  24 |     -70.17 |      2749 |     23.9 |       615
+  25 |     -54.53 |      2713 |     24.2 |       639
+  26 |     -43.23 |      2705 |     24.3 |       664
+  27 |     -40.75 |      2691 |     24.4 |       688
+  28 |     -97.18 |      2590 |     25.3 |       713
+  29 |     -96.74 |      2510 |     26.1 |       739
+  [Evolution] Iter 30 | nagrada≈-97
+  30 |     -97.39 |      2577 |     25.5 |       767
+  31 |     -97.36 |      2552 |     25.7 |       792
+  32 |     -97.41 |      2567 |     25.6 |       818
+  33 |    -110.01 |      2559 |     25.6 |       844
+  34 |    -112.43 |      2662 |     24.6 |       868
+  35 |    -106.51 |      2709 |     24.2 |       893
+  36 |    -103.32 |      2761 |     23.8 |       916
+  37 |     -99.19 |      2736 |     24.0 |       940
+  38 |    -105.62 |      2702 |     24.3 |       965
+  39 |    -112.28 |      2704 |     24.3 |       989
+  40 |    -109.59 |      2719 |     24.1 |      1013
+  41 |    -101.48 |      2728 |     24.1 |      1037
+  42 |     -97.57 |      2743 |     23.9 |      1061
+  43 |    -101.24 |      2726 |     24.1 |      1085
+  44 |    -108.99 |      2720 |     24.1 |      1109
+  [Evolution] Iter 45 | nagrada≈-134
+  45 |    -110.60 |      2741 |     23.9 |      1134
+  46 |    -105.72 |      2748 |     23.9 |      1158
+  47 |    -100.00 |      2722 |     24.1 |      1182
+  48 |     -92.31 |      2735 |     24.0 |      1206
+  49 |     -86.45 |      2766 |     23.7 |      1229
+  50 |     -85.17 |      2695 |     24.3 |      1254
+  51 |     -81.08 |      2706 |     24.2 |      1278
+  52 |     -73.55 |      2745 |     23.9 |      1302
+  53 |    -100.23 |      2698 |     24.3 |      1326
+  54 |     -99.66 |      2609 |     25.1 |      1351
+  55 |    -102.26 |      2606 |     25.2 |      1377
+  56 |    -107.56 |      2623 |     25.0 |      1402
+  57 |    -128.98 |      2691 |     24.4 |      1426
+  58 |    -133.48 |      2743 |     23.9 |      1450
+  59 |    -126.08 |      2732 |     24.0 |      1474
+  [Evolution] Iter 60 | nagrada≈-136
+  60 |    -122.74 |      2709 |     24.2 |      1499
+  61 |    -112.64 |      2697 |     24.3 |      1523
+  62 |    -103.08 |      2749 |     23.9 |      1547
+  63 |    -110.27 |      2640 |     24.8 |      1572
+  64 |    -104.24 |      2653 |     24.7 |      1597
+  65 |    -100.19 |      2584 |     25.4 |      1622
+  66 |    -102.43 |      2572 |     25.5 |      1648
+  67 |    -103.19 |      2573 |     25.5 |      1673
+  68 |    -101.61 |      2578 |     25.4 |      1698
+  69 |    -102.03 |      2594 |     25.3 |      1724
+  70 |    -101.83 |      2556 |     25.7 |      1749
+  71 |    -100.25 |      2528 |     26.0 |      1775
+  72 |     -99.59 |      2557 |     25.7 |      1801
+  73 |     -99.89 |      2561 |     25.6 |      1827
+  74 |    -100.53 |      2524 |     26.0 |      1853
+  [Evolution] Iter 75 | nagrada≈-98
+  75 |    -101.12 |      2606 |     25.2 |      1879
+  76 |    -102.38 |      2615 |     25.1 |      1904
+  77 |    -105.65 |      2658 |     24.7 |      1929
+  78 |    -109.66 |      2730 |     24.0 |      1953
+  79 |    -110.22 |      2733 |     24.0 |      1977
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w4
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Naučen agent (APPO w=4): nagrada=-112
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w4_trained.gif  (76 frejmova, 285 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w4_evolution.gif  (1176 frejmova, 3220 KB)
+
+Prosečni throughput: 2671 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/appo_BipedalWalker-v3_w4.json
+
+>>> Evaluacija (10 epizoda) | appo_w4
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w4
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     -15.33
+       2 |     -14.89
+       3 |     -12.55
+       4 |     -15.16
+       5 |     -14.92
+       6 |     -14.86
+       7 |     -14.62
+       8 |     -14.74
+       9 |     -14.82
+      10 |     -14.73
+
+────────────────────────────────────────
+  Prosek:  -14.66  ±  0.73  (std)
+  Min:     -15.33
+  Max:     -12.55
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w4_best.gif  (500 frejmova, 404 KB)
+  Best epizoda (-13) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w4_best.gif
+  appo_w4: mean=-14.66 ± 0.73
+
+>>> APPO | env_runners=8 | BipedalWalker-v3
+Lokalni Ray klaster podignut.
+
+=================================================================
+  Ray RLlib APPO  (async PPO)
+  Env:              BipedalWalker-v3
+  EnvRunners:       8  ← asinhroni procesi
+  BatchSize:        16384 koraka/iter
+  RolloutFragment:  400 koraka/worker/slanje
+  Cilj:             nagrada >= 300
+  NormObs:          True
+  lr:               0.0005
+  num_sgd_iter:     1  ← SGD prolaza/batchu
+  clip_param:       0.4  ← PPO clipping
+  vtrace:           True  ← RLlib APPO zahteva V-trace
+  entropy_coeff:    0.01
+  gae_lambda:       1.0
+  grad_clip:        40
+  min_sample/iter:  65536 koraka
+  Ukupno koraka:    ~5243k (80 itera)
+  GIF-ovi:          /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-20
+   0 |    -110.11 |      5458 |     12.0 |        17
+   1 |    -110.48 |      5722 |     11.5 |        28
+   2 |    -111.48 |      5573 |     11.8 |        40
+   3 |    -111.84 |      5613 |     11.7 |        52
+   4 |    -110.04 |      5704 |     11.5 |        63
+   5 |    -109.14 |      5681 |     11.5 |        75
+   6 |    -109.32 |      5679 |     11.6 |        86
+   7 |    -109.65 |      5722 |     11.5 |        98
+   8 |    -108.92 |      5631 |     11.6 |       109
+   9 |    -110.05 |      5691 |     11.5 |       121
+  10 |    -111.92 |      5622 |     11.7 |       133
+  11 |    -111.95 |      5735 |     11.4 |       144
+  12 |    -110.86 |      5622 |     11.7 |       156
+  13 |    -107.60 |      5727 |     11.5 |       167
+  14 |    -100.50 |      5721 |     11.5 |       179
+  [Evolution] Iter 15 | nagrada≈-5
+  15 |     -93.54 |      5612 |     11.7 |       192
+  16 |     -84.72 |      5671 |     11.6 |       203
+  17 |     -75.40 |      5647 |     11.6 |       215
+  18 |     -70.31 |      5745 |     11.4 |       226
+  19 |     -62.34 |      5760 |     11.4 |       238
+  20 |     -55.69 |      5660 |     11.6 |       249
+  21 |     -51.59 |      5613 |     11.7 |       261
+  22 |     -51.23 |      5696 |     11.5 |       272
+  23 |     -49.34 |      5595 |     11.7 |       284
+  24 |     -46.32 |      5550 |     11.8 |       296
+  25 |     -44.17 |      5685 |     11.5 |       307
+  26 |     -92.80 |      5658 |     11.6 |       319
+  27 |     -97.51 |      5429 |     12.1 |       331
+  28 |     -87.93 |      5615 |     11.7 |       343
+  29 |     -94.57 |      5731 |     11.4 |       354
+  [Evolution] Iter 30 | nagrada≈-98
+  30 |     -97.87 |      5372 |     12.2 |       368
+  31 |     -97.32 |      5390 |     12.2 |       380
+  32 |     -85.78 |      5594 |     11.7 |       392
+  33 |     -95.44 |      5629 |     11.7 |       404
+  34 |     -96.43 |      5573 |     11.8 |       415
+  35 |     -98.31 |      5382 |     12.2 |       428
+  36 |     -98.26 |      5454 |     12.0 |       440
+  37 |     -98.04 |      5457 |     12.0 |       452
+  38 |     -99.81 |      5366 |     12.2 |       464
+  39 |    -101.41 |      5126 |     12.8 |       477
+  40 |    -101.38 |      5327 |     12.3 |       489
+  41 |    -101.61 |      5274 |     12.4 |       501
+  42 |    -102.68 |      5364 |     12.2 |       514
+  43 |    -103.29 |      5242 |     12.5 |       526
+  44 |    -103.29 |      5265 |     12.5 |       539
+  [Evolution] Iter 45 | nagrada≈-105
+  45 |    -103.33 |      5399 |     12.2 |       552
+  46 |    -102.83 |      5351 |     12.3 |       565
+  47 |    -103.10 |      5391 |     12.2 |       577
+  48 |    -103.65 |      5256 |     12.5 |       589
+  49 |    -103.77 |      5295 |     12.4 |       602
+  50 |    -103.34 |      5265 |     12.5 |       614
+  51 |    -102.96 |      5309 |     12.4 |       626
+  52 |    -102.99 |      5264 |     12.5 |       639
+  53 |    -103.97 |      5286 |     12.4 |       651
+  54 |    -104.10 |      5313 |     12.3 |       664
+  55 |    -103.96 |      5299 |     12.4 |       676
+  56 |    -103.83 |      5272 |     12.4 |       688
+  57 |    -103.61 |      5268 |     12.5 |       701
+  58 |    -104.34 |      5166 |     12.7 |       714
+  59 |    -104.99 |      5338 |     12.3 |       726
+  [Evolution] Iter 60 | nagrada≈-107
+  60 |    -104.93 |      5412 |     12.1 |       739
+  61 |    -104.71 |      5270 |     12.4 |       752
+  62 |    -105.50 |      5427 |     12.1 |       764
+  63 |    -103.74 |      5281 |     12.4 |       776
+  64 |    -103.92 |      5394 |     12.2 |       789
+  65 |    -104.54 |      5279 |     12.4 |       801
+  66 |    -104.88 |      5486 |     12.0 |       813
+  67 |    -105.83 |      5419 |     12.1 |       825
+  68 |    -106.09 |      5412 |     12.1 |       837
+  69 |    -110.79 |      5422 |     12.1 |       849
+  70 |    -112.13 |      5490 |     11.9 |       861
+  71 |    -113.12 |      5398 |     12.2 |       873
+  72 |    -111.23 |      5310 |     12.4 |       886
+  73 |    -108.98 |      5312 |     12.3 |       898
+  74 |    -107.56 |      5394 |     12.2 |       910
+  [Evolution] Iter 75 | nagrada≈-105
+  75 |    -105.48 |      5339 |     12.3 |       924
+  76 |    -105.78 |      5273 |     12.4 |       936
+  77 |    -105.94 |      5329 |     12.3 |       949
+  78 |    -105.49 |      5170 |     12.7 |       961
+  79 |    -106.19 |      5338 |     12.3 |       974
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w8
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Naučen agent (APPO w=8): nagrada=-110
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w8_trained.gif  (61 frejmova, 185 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w8_evolution.gif  (913 frejmova, 1964 KB)
+
+Prosečni throughput: 5463 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/appo_BipedalWalker-v3_w8.json
+
+>>> Evaluacija (10 epizoda) | appo_w8
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w8
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     -35.86
+       2 |     -35.84
+       3 |     -36.78
+       4 |     -36.70
+       5 |     -36.72
+       6 |     -35.89
+       7 |     -36.72
+       8 |     -36.70
+       9 |     -36.75
+      10 |     -36.75
+
+────────────────────────────────────────
+  Prosek:  -36.47  ±  0.40  (std)
+  Min:     -36.78
+  Max:     -35.84
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w8_best.gif  (500 frejmova, 289 KB)
+  Best epizoda (-36) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w8_best.gif
+  appo_w8: mean=-36.47 ± 0.40
+
+>>> APPO | env_runners=16 | BipedalWalker-v3
+Lokalni Ray klaster podignut.
+
+=================================================================
+  Ray RLlib APPO  (async PPO)
+  Env:              BipedalWalker-v3
+  EnvRunners:       16  ← asinhroni procesi
+  BatchSize:        16384 koraka/iter
+  RolloutFragment:  400 koraka/worker/slanje
+  Cilj:             nagrada >= 300
+  NormObs:          True
+  lr:               0.0005
+  num_sgd_iter:     1  ← SGD prolaza/batchu
+  clip_param:       0.4  ← PPO clipping
+  vtrace:           True  ← RLlib APPO zahteva V-trace
+  entropy_coeff:    0.01
+  gae_lambda:       1.0
+  grad_clip:        40
+  min_sample/iter:  65536 koraka
+  Ukupno koraka:    ~5243k (80 itera)
+  GIF-ovi:          /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-11
+   0 |    -110.78 |      6693 |      9.8 |        17
+   1 |    -113.35 |      7301 |      9.0 |        26
+   2 |    -109.70 |      7297 |      9.0 |        35
+   3 |    -109.07 |      7291 |      9.0 |        44
+   4 |    -108.94 |      7275 |      9.0 |        53
+   5 |    -109.77 |      7304 |      9.0 |        62
+   6 |    -108.60 |      7175 |      9.1 |        71
+   7 |    -107.49 |      7310 |      9.0 |        80
+   8 |    -105.32 |      7265 |      9.0 |        89
+   9 |    -106.17 |      7320 |      9.0 |        98
+  10 |    -108.65 |      7270 |      9.0 |       107
+  11 |    -112.84 |      7326 |      9.0 |       116
+  12 |    -115.09 |      7215 |      9.1 |       125
+  13 |    -118.62 |      7217 |      9.1 |       134
+  14 |    -126.85 |      7321 |      9.0 |       143
+  [Evolution] Iter 15 | nagrada≈-7
+  15 |    -130.45 |      7327 |      9.0 |       153
+  16 |    -128.64 |      7208 |      9.1 |       162
+  17 |    -129.62 |      7288 |      9.1 |       171
+  18 |    -130.02 |      7226 |      9.1 |       180
+  19 |    -128.35 |      7271 |      9.0 |       189
+  20 |    -125.02 |      7148 |      9.2 |       199
+  21 |    -120.19 |      7288 |      9.0 |       208
+  22 |    -115.03 |      7150 |      9.2 |       217
+  23 |    -109.12 |      7234 |      9.1 |       226
+  24 |    -100.38 |      7268 |      9.0 |       235
+  25 |    -109.41 |      7290 |      9.1 |       244
+  26 |    -132.75 |      7185 |      9.1 |       253
+  27 |    -139.00 |      7250 |      9.0 |       262
+  28 |    -139.38 |      7180 |      9.1 |       271
+  29 |    -136.80 |      7219 |      9.1 |       280
+  [Evolution] Iter 30 | nagrada≈-105
+  30 |    -129.13 |      7247 |      9.1 |       290
+  31 |    -123.55 |      7209 |      9.1 |       299
+  32 |    -122.83 |      7231 |      9.1 |       308
+  33 |    -127.06 |      7152 |      9.2 |       317
+  34 |    -124.42 |      7190 |      9.1 |       326
+  35 |    -121.52 |      7084 |      9.3 |       336
+  36 |    -119.57 |      6771 |      9.7 |       345
+  37 |    -118.36 |      6869 |      9.6 |       355
+  38 |    -117.42 |      6809 |      9.6 |       365
+  39 |    -117.32 |      6624 |      9.9 |       375
+  40 |    -115.59 |      6804 |      9.7 |       384
+  41 |    -115.25 |      6713 |      9.8 |       394
+  42 |    -115.28 |      6769 |      9.7 |       404
+  43 |    -113.79 |      6724 |      9.8 |       413
+  44 |    -112.50 |      6623 |      9.9 |       423
+  [Evolution] Iter 45 | nagrada≈-113
+  45 |    -109.47 |      6704 |      9.8 |       434
+  46 |    -107.34 |      6782 |      9.7 |       444
+  47 |    -107.76 |      6688 |      9.8 |       453
+  48 |    -108.84 |      6572 |     10.0 |       463
+  49 |    -110.30 |      6693 |      9.8 |       473
+  50 |    -110.93 |      6717 |      9.8 |       483
+  51 |    -112.09 |      6565 |     10.0 |       493
+  52 |    -112.06 |      6681 |      9.8 |       503
+  53 |    -112.39 |      6635 |      9.9 |       513
+  54 |    -112.31 |      6691 |      9.8 |       523
+  55 |    -112.09 |      6773 |      9.7 |       532
+  56 |    -112.38 |      6669 |     10.1 |       542
+  57 |    -112.19 |      6510 |     10.1 |       552
+  58 |    -112.86 |      6729 |      9.7 |       562
+  59 |    -112.72 |      6577 |     10.0 |       572
+  [Evolution] Iter 60 | nagrada≈-109
+  60 |    -113.80 |      6820 |      9.6 |       583
+  61 |    -114.99 |      6865 |      9.6 |       592
+  62 |    -113.62 |      6988 |      9.4 |       602
+  63 |    -114.17 |      6908 |      9.5 |       611
+  64 |    -114.00 |      6901 |      9.5 |       621
+  65 |    -115.31 |      6812 |      9.6 |       630
+  66 |    -114.43 |      6765 |      9.7 |       640
+  67 |    -115.75 |      6765 |      9.7 |       650
+  68 |    -115.21 |      6730 |      9.7 |       659
+  69 |    -116.30 |      6898 |      9.5 |       669
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/appo_bipedalwalker_w16
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    [UPOZORENJE] Nije mogao da snimi trained GIF: Expected parameter loc (Tensor of shape (1, 4)) of distribution Normal(loc: torch.Size([1, 4]), scale: torch.Size([1, 4])) to satisfy the constraint Real(), but found invalid values:
+tensor([[nan, nan, nan, nan]])
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/appo_w16_evolution.gif  (796 frejmova, 1711 KB)
+[33m(raylet)[0m A worker died or was killed while executing a task by an unexpected system error. To troubleshoot the problem, check the logs for the dead worker. Lease ID: 75000000f8a5cb456a6dbc894c8b311c943efbcb7212e37c600ce5d74dd89cbd Worker ID: ae8cc9d096b693d667500507a8649c4c1ae4d1966f9a6bfa9be1bc95 Node ID: 31778dbdce970297419e8119f821e8f6826d7fd04977764d777e3fda Worker IP address: 10.128.0.17 Worker port: 10030 Worker PID: 6660 Worker exit type: SYSTEM_ERROR Worker exit detail: Worker exits unexpectedly. Worker exits with an exit code 1.
+[33m(raylet)[0m A worker died or was killed while executing a task by an unexpected system error. To troubleshoot the problem, check the logs for the dead worker. Lease ID: 680000003333d640c7abd69fa8843a7eb906a7bd4f5dcd979491093b484b0d26 Worker ID: 7a0951589af6f5c260e104490c84df3589d338564959c4c0142851cb Node ID: df2f02c5a16c170709f66766ec095d302fc2e29989a421e981b44a58 Worker IP address: 10.128.0.16 Worker port: 10054 Worker PID: 15650 Worker exit type: SYSTEM_ERROR Worker exit detail: Worker exits unexpectedly. Worker exits with an exit code 1.[32m [repeated 15x across cluster] (Ray deduplicates logs by default. Set RAY_DEDUP_LOGS=0 to disable log deduplication, or see https://docs.ray.io/en/master/ray-observability/user-guides/configure-logging.html#log-deduplication for more options.)[0m
+
+  [monitor] sažetak:
+fajl:        /home/ubuntu/master-rad/results/monitor_bipedalwalker_appo_sac_20260823_051436.csv
+uzoraka:     6890
+trajanje:    13781s
+CPU mean:    36.9%
+CPU max:     99.9%
+RAM mean:    19.9%  (6.25 GB)
+RAM max:     44.5%  (13.96 GB)
+vCPU:        8
+  [monitor] sažetak sačuvan: /home/ubuntu/master-rad/results/monitor_bipedalwalker_appo_sac_20260823_051436.summary.txt

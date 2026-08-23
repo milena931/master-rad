@@ -1,0 +1,469 @@
+{
+  "framework": "ray_rllib",
+  "env_id": "LunarLander-v3",
+  "num_workers": 4,
+  "start_time": 1787415365.9328225,
+  "end_time": 1787415850.22705,
+  "iterations": [
+    {
+      "iteration": 0,
+      "episode_return_mean": -183.14644633701687,
+      "throughput_steps_per_sec": 2250.3,
+      "elapsed_sec": 10.86,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 1,
+      "episode_return_mean": -144.24691883910393,
+      "throughput_steps_per_sec": 2246.2,
+      "elapsed_sec": 18.15,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 2,
+      "episode_return_mean": -111.6142411239309,
+      "throughput_steps_per_sec": 2196.8,
+      "elapsed_sec": 25.61,
+      "iter_sec": 7.46
+    },
+    {
+      "iteration": 3,
+      "episode_return_mean": -95.6883397547482,
+      "throughput_steps_per_sec": 2247.0,
+      "elapsed_sec": 32.9,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 4,
+      "episode_return_mean": -73.87457673485171,
+      "throughput_steps_per_sec": 2253.0,
+      "elapsed_sec": 40.17,
+      "iter_sec": 7.27
+    },
+    {
+      "iteration": 5,
+      "episode_return_mean": -63.28819672735663,
+      "throughput_steps_per_sec": 2241.2,
+      "elapsed_sec": 47.48,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 6,
+      "episode_return_mean": -44.95236776410036,
+      "throughput_steps_per_sec": 2247.8,
+      "elapsed_sec": 54.77,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 7,
+      "episode_return_mean": -28.908130005472167,
+      "throughput_steps_per_sec": 2238.1,
+      "elapsed_sec": 62.09,
+      "iter_sec": 7.32
+    },
+    {
+      "iteration": 8,
+      "episode_return_mean": -22.1386314440732,
+      "throughput_steps_per_sec": 2195.6,
+      "elapsed_sec": 69.56,
+      "iter_sec": 7.46
+    },
+    {
+      "iteration": 9,
+      "episode_return_mean": -19.209701845190313,
+      "throughput_steps_per_sec": 2241.7,
+      "elapsed_sec": 76.86,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 10,
+      "episode_return_mean": -16.520374349275112,
+      "throughput_steps_per_sec": 2246.4,
+      "elapsed_sec": 84.16,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 11,
+      "episode_return_mean": -20.181614476628653,
+      "throughput_steps_per_sec": 2244.0,
+      "elapsed_sec": 91.46,
+      "iter_sec": 7.3
+    },
+    {
+      "iteration": 12,
+      "episode_return_mean": -22.376726118055092,
+      "throughput_steps_per_sec": 2251.5,
+      "elapsed_sec": 98.74,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 13,
+      "episode_return_mean": -18.031591832561688,
+      "throughput_steps_per_sec": 2237.3,
+      "elapsed_sec": 106.06,
+      "iter_sec": 7.32
+    },
+    {
+      "iteration": 14,
+      "episode_return_mean": -12.730458876959833,
+      "throughput_steps_per_sec": 2187.9,
+      "elapsed_sec": 113.55,
+      "iter_sec": 7.49
+    },
+    {
+      "iteration": 15,
+      "episode_return_mean": -16.457678071890793,
+      "throughput_steps_per_sec": 2245.4,
+      "elapsed_sec": 121.72,
+      "iter_sec": 7.3
+    },
+    {
+      "iteration": 16,
+      "episode_return_mean": -8.919630417531218,
+      "throughput_steps_per_sec": 2232.0,
+      "elapsed_sec": 129.06,
+      "iter_sec": 7.34
+    },
+    {
+      "iteration": 17,
+      "episode_return_mean": -12.76421842291486,
+      "throughput_steps_per_sec": 2247.8,
+      "elapsed_sec": 136.35,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 18,
+      "episode_return_mean": -9.059320329886035,
+      "throughput_steps_per_sec": 2233.6,
+      "elapsed_sec": 143.69,
+      "iter_sec": 7.34
+    },
+    {
+      "iteration": 19,
+      "episode_return_mean": 9.981189486045494,
+      "throughput_steps_per_sec": 2235.1,
+      "elapsed_sec": 151.02,
+      "iter_sec": 7.33
+    },
+    {
+      "iteration": 20,
+      "episode_return_mean": 22.14068413559505,
+      "throughput_steps_per_sec": 2131.3,
+      "elapsed_sec": 158.7,
+      "iter_sec": 7.69
+    },
+    {
+      "iteration": 21,
+      "episode_return_mean": 27.70342795242847,
+      "throughput_steps_per_sec": 2241.5,
+      "elapsed_sec": 166.01,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 22,
+      "episode_return_mean": 43.37767827354235,
+      "throughput_steps_per_sec": 2241.0,
+      "elapsed_sec": 173.33,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 23,
+      "episode_return_mean": 51.36019525223494,
+      "throughput_steps_per_sec": 2245.6,
+      "elapsed_sec": 180.62,
+      "iter_sec": 7.3
+    },
+    {
+      "iteration": 24,
+      "episode_return_mean": 46.94199810053485,
+      "throughput_steps_per_sec": 2234.7,
+      "elapsed_sec": 187.95,
+      "iter_sec": 7.33
+    },
+    {
+      "iteration": 25,
+      "episode_return_mean": 49.636976550654964,
+      "throughput_steps_per_sec": 2232.5,
+      "elapsed_sec": 195.29,
+      "iter_sec": 7.34
+    },
+    {
+      "iteration": 26,
+      "episode_return_mean": 54.56182839765219,
+      "throughput_steps_per_sec": 2188.8,
+      "elapsed_sec": 202.78,
+      "iter_sec": 7.49
+    },
+    {
+      "iteration": 27,
+      "episode_return_mean": 63.34531794367269,
+      "throughput_steps_per_sec": 2242.6,
+      "elapsed_sec": 210.08,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 28,
+      "episode_return_mean": 71.59375099921046,
+      "throughput_steps_per_sec": 2231.1,
+      "elapsed_sec": 217.43,
+      "iter_sec": 7.34
+    },
+    {
+      "iteration": 29,
+      "episode_return_mean": 79.00676359885492,
+      "throughput_steps_per_sec": 2236.8,
+      "elapsed_sec": 224.75,
+      "iter_sec": 7.32
+    },
+    {
+      "iteration": 30,
+      "episode_return_mean": 88.80210840997371,
+      "throughput_steps_per_sec": 2224.8,
+      "elapsed_sec": 232.99,
+      "iter_sec": 7.36
+    },
+    {
+      "iteration": 31,
+      "episode_return_mean": 97.50630450690167,
+      "throughput_steps_per_sec": 2233.8,
+      "elapsed_sec": 240.33,
+      "iter_sec": 7.33
+    },
+    {
+      "iteration": 32,
+      "episode_return_mean": 102.50766677934718,
+      "throughput_steps_per_sec": 2188.9,
+      "elapsed_sec": 247.81,
+      "iter_sec": 7.49
+    },
+    {
+      "iteration": 33,
+      "episode_return_mean": 106.39820830482877,
+      "throughput_steps_per_sec": 2245.7,
+      "elapsed_sec": 255.11,
+      "iter_sec": 7.3
+    },
+    {
+      "iteration": 34,
+      "episode_return_mean": 110.13929007330844,
+      "throughput_steps_per_sec": 2242.4,
+      "elapsed_sec": 262.42,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 35,
+      "episode_return_mean": 110.22274954453087,
+      "throughput_steps_per_sec": 2243.4,
+      "elapsed_sec": 269.72,
+      "iter_sec": 7.3
+    },
+    {
+      "iteration": 36,
+      "episode_return_mean": 105.55628044295223,
+      "throughput_steps_per_sec": 2249.1,
+      "elapsed_sec": 277.0,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 37,
+      "episode_return_mean": 104.99435738213855,
+      "throughput_steps_per_sec": 2234.4,
+      "elapsed_sec": 284.34,
+      "iter_sec": 7.33
+    },
+    {
+      "iteration": 38,
+      "episode_return_mean": 103.98192652027753,
+      "throughput_steps_per_sec": 2198.5,
+      "elapsed_sec": 291.79,
+      "iter_sec": 7.45
+    },
+    {
+      "iteration": 39,
+      "episode_return_mean": 100.56010920849188,
+      "throughput_steps_per_sec": 2226.0,
+      "elapsed_sec": 299.15,
+      "iter_sec": 7.36
+    },
+    {
+      "iteration": 40,
+      "episode_return_mean": 97.8156785838217,
+      "throughput_steps_per_sec": 2249.6,
+      "elapsed_sec": 306.43,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 41,
+      "episode_return_mean": 100.50701181531278,
+      "throughput_steps_per_sec": 2250.6,
+      "elapsed_sec": 313.71,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 42,
+      "episode_return_mean": 104.65399677287678,
+      "throughput_steps_per_sec": 2248.4,
+      "elapsed_sec": 321.0,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 43,
+      "episode_return_mean": 103.35490683333903,
+      "throughput_steps_per_sec": 2251.2,
+      "elapsed_sec": 328.28,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 44,
+      "episode_return_mean": 107.26018067375719,
+      "throughput_steps_per_sec": 2191.5,
+      "elapsed_sec": 335.75,
+      "iter_sec": 7.48
+    },
+    {
+      "iteration": 45,
+      "episode_return_mean": 110.13757378889154,
+      "throughput_steps_per_sec": 2238.3,
+      "elapsed_sec": 343.94,
+      "iter_sec": 7.32
+    },
+    {
+      "iteration": 46,
+      "episode_return_mean": 110.58751129473829,
+      "throughput_steps_per_sec": 2244.9,
+      "elapsed_sec": 351.24,
+      "iter_sec": 7.3
+    },
+    {
+      "iteration": 47,
+      "episode_return_mean": 116.64528868279312,
+      "throughput_steps_per_sec": 2238.0,
+      "elapsed_sec": 358.56,
+      "iter_sec": 7.32
+    },
+    {
+      "iteration": 48,
+      "episode_return_mean": 122.50976732299628,
+      "throughput_steps_per_sec": 2242.6,
+      "elapsed_sec": 365.87,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 49,
+      "episode_return_mean": 125.17262570241064,
+      "throughput_steps_per_sec": 2242.2,
+      "elapsed_sec": 373.18,
+      "iter_sec": 7.31
+    },
+    {
+      "iteration": 50,
+      "episode_return_mean": 128.42259819955,
+      "throughput_steps_per_sec": 2248.9,
+      "elapsed_sec": 380.46,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 51,
+      "episode_return_mean": 130.90078620787918,
+      "throughput_steps_per_sec": 2199.9,
+      "elapsed_sec": 387.91,
+      "iter_sec": 7.45
+    },
+    {
+      "iteration": 52,
+      "episode_return_mean": 134.4089313646668,
+      "throughput_steps_per_sec": 2247.5,
+      "elapsed_sec": 395.2,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 53,
+      "episode_return_mean": 131.73936491274242,
+      "throughput_steps_per_sec": 2249.1,
+      "elapsed_sec": 402.48,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 54,
+      "episode_return_mean": 125.64421931699734,
+      "throughput_steps_per_sec": 2246.6,
+      "elapsed_sec": 409.78,
+      "iter_sec": 7.29
+    },
+    {
+      "iteration": 55,
+      "episode_return_mean": 123.65715394243902,
+      "throughput_steps_per_sec": 2228.4,
+      "elapsed_sec": 417.13,
+      "iter_sec": 7.35
+    },
+    {
+      "iteration": 56,
+      "episode_return_mean": 123.54822488636975,
+      "throughput_steps_per_sec": 2179.9,
+      "elapsed_sec": 424.65,
+      "iter_sec": 7.52
+    },
+    {
+      "iteration": 57,
+      "episode_return_mean": 114.48556227386909,
+      "throughput_steps_per_sec": 2228.1,
+      "elapsed_sec": 432.0,
+      "iter_sec": 7.35
+    },
+    {
+      "iteration": 58,
+      "episode_return_mean": 115.10599455034418,
+      "throughput_steps_per_sec": 2233.5,
+      "elapsed_sec": 439.34,
+      "iter_sec": 7.34
+    },
+    {
+      "iteration": 59,
+      "episode_return_mean": 114.81420667086319,
+      "throughput_steps_per_sec": 2230.4,
+      "elapsed_sec": 446.68,
+      "iter_sec": 7.35
+    },
+    {
+      "iteration": 60,
+      "episode_return_mean": 119.13130504309949,
+      "throughput_steps_per_sec": 2229.5,
+      "elapsed_sec": 454.9,
+      "iter_sec": 7.35
+    },
+    {
+      "iteration": 61,
+      "episode_return_mean": 117.7012855619182,
+      "throughput_steps_per_sec": 2236.5,
+      "elapsed_sec": 462.23,
+      "iter_sec": 7.33
+    },
+    {
+      "iteration": 62,
+      "episode_return_mean": 116.32760110480793,
+      "throughput_steps_per_sec": 2184.7,
+      "elapsed_sec": 469.73,
+      "iter_sec": 7.5
+    },
+    {
+      "iteration": 63,
+      "episode_return_mean": 121.28548835155553,
+      "throughput_steps_per_sec": 2249.0,
+      "elapsed_sec": 477.01,
+      "iter_sec": 7.28
+    },
+    {
+      "iteration": 64,
+      "episode_return_mean": 119.46796607123497,
+      "throughput_steps_per_sec": 2249.8,
+      "elapsed_sec": 484.29,
+      "iter_sec": 7.28
+    }
+  ],
+  "checkpoint_path": "/home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w4",
+  "duration_sec": 484.29422760009766,
+  "final_reward": 119.46796607123497,
+  "best_reward": 134.4089313646668,
+  "avg_throughput_steps_per_sec": 2231.9
+}

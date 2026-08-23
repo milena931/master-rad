@@ -5,6 +5,9 @@ Pokretanje:
   python src/plot_results.py --cartpole-gcp
       # agregira results/gcp_cartpole_*/results → results/plots/cartpole/
 
+  python src/plot_results.py --lunarlander-gcp
+      # agregira results/gcp_lunarlander_* → results/plots/lunarlander/
+
   python src/plot_results.py --results results/gcp_cartpole_1/results
       # jedan folder sa JSON-ovima (stari 3-panel, samo PPO)
 
@@ -14,6 +17,7 @@ Pokretanje:
 from __future__ import annotations
 
 import argparse
+import csv
 import json
 import statistics
 from collections import defaultdict
@@ -333,9 +337,9 @@ def plot_cartpole_gcp(results_root: Path) -> None:
     _thesis_style()
 
     algos = [a for a in ALGO_ORDER if a in buckets]
-    _plot_thr_speed_eff(buckets, algos, out)
-    _plot_eval(buckets, algos, out)
-    _plot_learning_ppo(seeds[0][1], out / "cartpole_ppo_kriva_ucenja.png")
+    _plot_thr_speed_eff(buckets, algos, out, "cartpole")
+    _plot_eval(buckets, algos, out, prefix="cartpole", target=450, ylim=(0, 530))
+    _plot_learning_ppo(seeds[0][1], out / "cartpole_ppo_kriva_ucenja.png", target=450)
     _write_table(buckets, algos, out / "cartpole_tabela.csv")
     print(f"\n  Grafici (poglavlje 6.1): {out}")
     print(f"  Seedovi: {', '.join(n for n, _ in seeds)}")
@@ -390,7 +394,7 @@ def _plot_one_metric(ax, buckets, algos, kind: str) -> None:
     _clean_ax(ax)
 
 
-def _plot_thr_speed_eff(buckets, algos, out: Path) -> None:
+def _plot_thr_speed_eff(buckets, algos, out: Path, prefix: str) -> None:
     fig, axes = plt.subplots(1, 3, figsize=(11.4, 3.5), layout="constrained")
     for ax, kind in zip(axes, ("propusnost", "ubrzanje", "efikasnost")):
         _plot_one_metric(ax, buckets, algos, kind)
@@ -408,12 +412,12 @@ def _plot_thr_speed_eff(buckets, algos, out: Path) -> None:
     ))
     fig.legend(handles, [h.get_label() for h in handles],
                loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.16))
-    _save(fig, out / "cartpole_skalabilnost.png")
+    _save(fig, out / f"{prefix}_skalabilnost.png")
 
     for kind, fname in (
-        ("propusnost", "cartpole_propusnost.png"),
-        ("ubrzanje", "cartpole_ubrzanje.png"),
-        ("efikasnost", "cartpole_efikasnost.png"),
+        ("propusnost", f"{prefix}_propusnost.png"),
+        ("ubrzanje", f"{prefix}_ubrzanje.png"),
+        ("efikasnost", f"{prefix}_efikasnost.png"),
     ):
         fig, ax = plt.subplots(figsize=(5.7, 3.65), layout="constrained")
         _plot_one_metric(ax, buckets, algos, kind)
@@ -421,9 +425,11 @@ def _plot_thr_speed_eff(buckets, algos, out: Path) -> None:
         _save(fig, out / fname)
 
 
-def _plot_eval(buckets, algos, out: Path) -> None:
+def _plot_eval(
+    buckets, algos, out: Path, prefix: str, target: float, ylim: tuple[float, float],
+) -> None:
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
-    ax.axhline(450, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
+    ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
     offsets = {"ray_rllib": -0.16, "appo": 0.0, "dqn": 0.16}
     for fw in algos:
         ws = _workers_in_ticks(buckets[fw])
@@ -440,15 +446,15 @@ def _plot_eval(buckets, algos, out: Path) -> None:
         ax.plot(_n_index(ws), means, **_algo_kwargs(fw))
     ax.set_title("Greedy evaluacija (10 epizoda)")
     ax.set_ylabel("Srednja nagrada")
-    ax.set_ylim(0, 530)
+    ax.set_ylim(*ylim)
     _set_n_axis(ax)
     _clean_ax(ax)
-    ax.plot([], [], color="#b0b0b0", linestyle="--", linewidth=1.25, label="Cilj (450)")
-    ax.legend(loc="lower right")
-    _save(fig, out / "cartpole_eval.png")
+    ax.plot([], [], color="#b0b0b0", linestyle="--", linewidth=1.25, label=f"Cilj ({int(target)})")
+    ax.legend(loc="best")
+    _save(fig, out / f"{prefix}_eval.png")
 
 
-def _plot_learning_ppo(runs: list[dict], path: Path) -> None:
+def _plot_learning_ppo(runs: list[dict], path: Path, target: float) -> None:
     ppo = sorted(
         [r for r in runs if r["framework"] == "ray_rllib" and int(r["num_workers"]) in [0, 1, 2, 4, 8, 16]],
         key=lambda r: r["num_workers"],
@@ -458,7 +464,7 @@ def _plot_learning_ppo(runs: list[dict], path: Path) -> None:
     palette = ["#56B4E9", "#0072B2", "#009E73", "#E69F00", "#D55E00", "#CC79A7"]
     styles = ["-", "-", "--", "--", "-.", "-."]
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
-    ax.axhline(450, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
+    ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
     for i, run in enumerate(ppo):
         it = [x["iteration"] for x in run["iterations"]]
         rw = [x["episode_return_mean"] for x in run["iterations"]]
@@ -499,6 +505,105 @@ def _write_table(buckets, algos, path: Path) -> None:
     print(f"  Tabela: {path}")
 
 
+def load_lunarlander_gcp_seeds(results_root: Path) -> list[tuple[str, list[dict]]]:
+    """gcp_lunarlander_1 (PPO/APPO/DQN) + gcp_lunarlander_2 (PPO). Eval iz CSV."""
+    eval_by: dict[tuple[int, str, int], float] = {}
+    csv_path = results_root / "lunarlander_gcp_runs.csv"
+    if csv_path.exists():
+        with csv_path.open(encoding="utf-8") as f:
+            for row in csv.DictReader(f):
+                if row.get("eval_mean") in (None, ""):
+                    continue
+                eval_by[(int(row["run"]), row["algo"], int(row["N"]))] = float(row["eval_mean"])
+
+    fw_to_algo = {"ray_rllib": "ppo", "appo": "appo", "dqn": "dqn"}
+    seeds: list[tuple[str, list[dict]]] = []
+    for folder in sorted(results_root.glob("gcp_lunarlander_*")):
+        res = folder / "results"
+        if not res.is_dir():
+            continue
+        run_id = int(folder.name.rsplit("_", 1)[-1])
+        runs: list[dict] = []
+        for path in sorted(res.glob("*LunarLander*.json")):
+            data = json.loads(path.read_text(encoding="utf-8"))
+            n = int(data["num_workers"])
+            if n not in N_TICKS:
+                continue
+            algo = fw_to_algo.get(data.get("framework", ""), "")
+            ev = eval_by.get((run_id, algo, n))
+            if ev is not None:
+                data["evaluation"] = {"mean_reward": ev}
+            runs.append(data)
+        if runs:
+            seeds.append((folder.name, runs))
+    return seeds
+
+
+def _find_lunarlander_monitor_csv(results_root: Path) -> Path | None:
+    """Pun PPO+APPO+DQN monitor (run 1); fallback na bilo koji lunarlander CSV."""
+    preferred = list(
+        results_root.glob(
+            "gcp_lunarlander_1/**/monitor_lunarlander_ppo_appo_dqn_*.csv"
+        )
+    )
+    if preferred:
+        return max(preferred, key=lambda p: p.stat().st_size)
+    any_ll = list(results_root.glob("**/monitor_lunarlander_*.csv"))
+    return max(any_ll, key=lambda p: p.stat().st_size) if any_ll else None
+
+
+def _plot_monitor(csv_path: Path, out_png: Path) -> None:
+    t: list[float] = []
+    cpu: list[float] = []
+    ram: list[float] = []
+    with csv_path.open(encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            t.append(float(row["elapsed_sec"]))
+            cpu.append(float(row["cpu_pct"]))
+            ram.append(float(row["mem_pct"]))
+    if not t:
+        return
+
+    fig, axes = plt.subplots(2, 1, sharex=True, figsize=(7.2, 4.4), layout="constrained")
+    axes[0].plot(t, cpu, color="#0072B2", linewidth=0.7)
+    axes[0].set_ylabel("CPU (%)")
+    axes[0].set_ylim(0, 105)
+    _clean_ax(axes[0])
+    axes[1].plot(t, ram, color="#E69F00", linewidth=0.7)
+    axes[1].set_ylabel("RAM (%)")
+    axes[1].set_xlabel("vreme (s)")
+    axes[1].set_ylim(0, 105)
+    _clean_ax(axes[1])
+    fig.savefig(out_png)
+    plt.close(fig)
+    print(f"  monitor: {out_png}  (iz {csv_path})")
+
+
+def plot_lunarlander_gcp(results_root: Path) -> None:
+    """Grafici za poglavlje 6.2 iz results/gcp_lunarlander_*/."""
+    seeds = load_lunarlander_gcp_seeds(results_root)
+    if not seeds:
+        print("  Nema results/gcp_lunarlander_*/results/*LunarLander*.json")
+        return
+
+    buckets = aggregate_seeds(seeds)
+    out = results_root / "plots" / "lunarlander"
+    out.mkdir(parents=True, exist_ok=True)
+    _thesis_style()
+
+    algos = [a for a in ALGO_ORDER if a in buckets]
+    _plot_thr_speed_eff(buckets, algos, out, "lunarlander")
+    _plot_eval(buckets, algos, out, prefix="lunarlander", target=200, ylim=(-680, 280))
+    first_full = next((runs for _n, runs in seeds if any(r["framework"] == "appo" for r in runs)), seeds[0][1])
+    _plot_learning_ppo(first_full, out / "lunarlander_ppo_kriva_ucenja.png", target=200)
+    monitor_csv = _find_lunarlander_monitor_csv(results_root)
+    if monitor_csv is not None:
+        _plot_monitor(monitor_csv, out / "lunarlander_monitor.png")
+    _write_table(buckets, algos, out / "lunarlander_tabela.csv")
+    print(f"\n  Grafici (poglavlje 6.2): {out}")
+    print(f"  Runovi: {', '.join(n for n, _ in seeds)}")
+
+
 def plot_all(results_dir: Path, env_filter: str | None = None) -> None:
     plots_dir = results_dir / "plots"
 
@@ -529,10 +634,18 @@ def main() -> None:
         action="store_true",
         help="Agregiraj results/gcp_cartpole_* i nacrtaj grafike za poglavlje 6.1",
     )
+    parser.add_argument(
+        "--lunarlander-gcp",
+        action="store_true",
+        help="Agregiraj results/gcp_lunarlander_* i nacrtaj grafike za poglavlje 6.2",
+    )
     args = parser.parse_args()
 
     if args.cartpole_gcp:
         plot_cartpole_gcp(Path(args.results))
+        return
+    if args.lunarlander_gcp:
+        plot_lunarlander_gcp(Path(args.results))
         return
 
     plot_all(Path(args.results), env_filter=args.env)

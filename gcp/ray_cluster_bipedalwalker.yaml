@@ -6,15 +6,11 @@
 #   computation >> mrežni overhead. Multi-VM klaster stvarno ubrzava trening.
 #
 # Konfiguracija:
-#   - Head node: c3-standard-8 (8 vCPU, 32 GB) — learner, veći RAM zbog PPO batch 65536
-#   - Worker VM-ovi: c3-highcpu-8 (8 vCPU, 16 GB), autoscale 0→8, preemptible
-#   - Podržava workers 1, 2, 4, 8, 16, 32, 64
+#   - Head: c2d-standard-8 u us-central1-a (C3/N2 stockout u b i c)
+#   - Workeri: 2× c2d-highcpu-16 → 32 CPU + head 8 = 40
 #
-# Kapacitet po broju worker VM-ova:
-#   1 worker VM  (8 vCPU)  → do w=8
-#   2 worker VM  (16 vCPU) → do w=16
-#   4 worker VM  (32 vCPU) → do w=32
-#   8 worker VM  (64 vCPU) → do w=64
+# Kapacitet:
+#   2 worker VM fiksirana (min=max=2). Dižu se na `ray up`, ne tokom treninga.
 #
 # Pokretanje:
 #   ray up gcp/ray_cluster_bipedalwalker.yaml
@@ -30,18 +26,20 @@
 #   ray down gcp/ray_cluster_bipedalwalker.yaml
 #
 # Cena (procena, jedan pun run sa w=32):
-#   Head (c3-standard-8):            ~10–12 h × $0.40 ≈ $4.00–4.80
-#   w=16: 2× c3-highcpu-8 spot; w=32: 4× spot ~$0.09/h
+#   Head (n2-standard-8):     ~$0.39/h
+#   Worker (n2-highcpu-16):   ~$0.57/h × 2
 # =============================================================================
 
 cluster_name: master-rad-bipedalwalker
 
-max_workers: 8   # autoscaler može da podigne do 8 worker VM-ova (= do w=64)
+# Fiksno 2× n2-highcpu-16. Autoscaler ih diže odmah na `ray up`.
+max_workers: 1
+idle_timeout_minutes: 99999
 
 provider:
     type: gcp
-    region: us-central1
-    availability_zone: us-central1-a
+    region: us-east1
+    availability_zone: us-east1-b
     project_id: master-rad-501412   # zameni sa tvojim project_id
 
 auth:
@@ -50,9 +48,9 @@ auth:
 available_node_types:
 
     ray_head_default:
-        resources: {}
+        resources: {"CPU": 8}
         node_config:
-            machineType: c3-standard-8   # 8 vCPU, 32 GB — C3 learner (PPO batch)
+            machineType: c2d-standard-8   # 8 vCPU, 32 GB; C2D kvota 100
             disks:
                 - boot: true
                   autoDelete: true
@@ -62,11 +60,11 @@ available_node_types:
                       sourceImage: projects/ubuntu-os-cloud/global/images/family/ubuntu-2204-lts
 
     ray_worker_default:
-        min_workers: 0       # autoscaler podiže VM-ove samo kad treba
-        max_workers: 8       # maksimum 8 worker VM-ova = do w=64
-        resources: {}
+        min_workers: 1
+        max_workers: 1
+        resources: {"CPU": 16}
         node_config:
-            machineType: c3-highcpu-8   # 8 vCPU, 16 GB — samo env simulacija
+            machineType: c2d-highcpu-16
             disks:
                 - boot: true
                   autoDelete: true
@@ -74,10 +72,6 @@ available_node_types:
                   initializeParams:
                       diskSizeGb: 60
                       sourceImage: projects/ubuntu-os-cloud/global/images/family/ubuntu-2204-lts
-            # Spot (preemptible) VM = ~70% jeftinija
-            # Rizik: GCP može ugasiti VM tokom treninga (retko, ali moguće)
-            scheduling:
-                - preemptible: true
 
 head_node_type: ray_head_default
 

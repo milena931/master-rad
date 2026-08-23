@@ -1,0 +1,1495 @@
+
+#################################################################
+  MASTER RAD — SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo', 'appo', 'sac']
+  Workers:   [1, 2, 4, 8, 16, 32]
+  GIF-ovi:   da
+  Evaluacija: 10 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+  Monitor:   CPU/RAM CSV u output dir
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO | env_runners=1 | BipedalWalker-v3
+2026-08-22 16:06:31,424	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.14:6379...
+2026-08-22 16:06:31,439	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+[2026-08-22 16:06:31,509 E 3980 3980] core_worker.cc:2236: Actor with class name: 'RolloutWorker' and ID: 'fe38e4b59b5264f7feecc1e202000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
+  [monitor] CPU/RAM → /home/ubuntu/master-rad/results/monitor_bipedalwalker_ppo_appo_sac_20260822_160631.csv  (interval 2.0s)
+2026-08-22 16:06:36,104	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  1  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-103
+2026-08-22 16:08:01,768	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
+   0 |    -111.21 |       707 |     92.7 |        98
+   1 |    -110.94 |       707 |     92.7 |       190
+   2 |    -109.17 |       704 |     93.1 |       283
+   3 |    -107.62 |       707 |     92.7 |       376
+   4 |    -106.15 |       703 |     93.2 |       469
+   5 |    -106.81 |       701 |     93.4 |       563
+   6 |    -104.51 |       706 |     92.8 |       656
+   7 |    -102.80 |       702 |     93.4 |       749
+   8 |    -103.43 |       705 |     93.0 |       842
+   9 |    -101.46 |       702 |     93.4 |       935
+  10 |     -98.69 |       702 |     93.4 |      1029
+  11 |     -94.73 |       705 |     93.0 |      1122
+  12 |     -99.27 |       702 |     93.4 |      1215
+  13 |     -93.19 |       706 |     92.8 |      1308
+  14 |     -89.49 |       706 |     92.9 |      1401
+2026-08-22 16:29:52,178	WARNING play_game.py:264 -- DeprecationWarning: `compute_single_action` has been deprecated. `Algorithm.compute_single_action` should no longer be used. Get the RLModule instance through `Algorithm.get_module([module ID])`, then compute actions through `RLModule.forward_inference({'obs': [obs batch]})`. This will raise an error in the future!
+  [Evolution] Iter 15 | nagrada≈-99
+  15 |     -82.81 |       706 |     92.8 |      1494
+  16 |     -91.02 |       708 |     92.5 |      1586
+  17 |     -83.11 |       707 |     92.6 |      1679
+  18 |     -78.68 |       708 |     92.5 |      1772
+  19 |     -72.85 |       709 |     92.5 |      1864
+  20 |     -72.07 |       709 |     92.4 |      1956
+  21 |     -69.19 |       712 |     92.0 |      2048
+  22 |     -57.03 |       712 |     92.0 |      2141
+  23 |     -36.11 |       707 |     92.7 |      2233
+  24 |     -23.01 |       708 |     92.6 |      2326
+  25 |     -16.97 |       710 |     92.2 |      2418
+  26 |     -10.18 |       712 |     92.0 |      2510
+  27 |      -0.77 |       712 |     92.0 |      2602
+  28 |      15.28 |       711 |     92.1 |      2694
+  29 |      25.76 |       712 |     92.0 |      2786
+  [Evolution] Iter 30 | nagrada≈-113
+  30 |      28.43 |       716 |     91.6 |      2878
+  31 |      42.64 |       715 |     91.6 |      2970
+  32 |      74.20 |       716 |     91.6 |      3061
+  33 |      69.39 |       714 |     91.8 |      3153
+  34 |      76.32 |       716 |     91.6 |      3245
+  35 |      99.31 |       713 |     91.9 |      3336
+  36 |     107.10 |       715 |     91.7 |      3428
+  37 |     114.42 |       713 |     91.9 |      3520
+  38 |     125.18 |       716 |     91.5 |      3611
+  39 |     135.61 |       713 |     91.9 |      3703
+  40 |     153.67 |       717 |     91.4 |      3795
+  41 |     163.04 |       713 |     91.9 |      3887
+  42 |     158.43 |       715 |     91.7 |      3978
+  43 |     161.95 |       715 |     91.6 |      4070
+  44 |     175.28 |       714 |     91.8 |      4162
+  [Evolution] Iter 45 | nagrada≈-2
+  45 |     179.71 |       716 |     91.6 |      4255
+  46 |     182.09 |       713 |     91.9 |      4347
+  47 |     175.92 |       715 |     91.6 |      4438
+  48 |     175.31 |       715 |     91.7 |      4530
+  49 |     176.42 |       714 |     91.8 |      4622
+  50 |     167.66 |       714 |     91.8 |      4713
+  51 |     172.58 |       714 |     91.7 |      4805
+  52 |     191.52 |       715 |     91.7 |      4897
+  53 |     190.99 |       716 |     91.6 |      4988
+  54 |     196.47 |       718 |     91.3 |      5080
+  55 |     186.06 |       718 |     91.3 |      5171
+  56 |     187.23 |       715 |     91.6 |      5263
+  57 |     194.61 |       716 |     91.6 |      5354
+  58 |     200.02 |       716 |     91.5 |      5446
+  59 |     180.93 |       714 |     91.8 |      5538
+  [Evolution] Iter 60 | nagrada≈-3
+  60 |     175.83 |       713 |     91.9 |      5631
+  61 |     188.11 |       710 |     92.3 |      5723
+  62 |     185.00 |       715 |     91.6 |      5815
+  63 |     138.60 |       711 |     92.1 |      5907
+  64 |     154.72 |       715 |     91.7 |      5999
+  65 |     190.94 |       712 |     92.0 |      6091
+  66 |     206.93 |       717 |     91.5 |      6182
+  67 |     209.86 |       709 |     92.4 |      6275
+  68 |     208.46 |       714 |     91.8 |      6366
+  69 |     213.03 |       713 |     91.9 |      6458
+  70 |     212.74 |       714 |     91.8 |      6550
+  71 |     207.74 |       713 |     91.9 |      6642
+  72 |     184.77 |       717 |     91.4 |      6733
+  73 |     182.86 |       711 |     92.2 |      6825
+  74 |     213.13 |       714 |     91.8 |      6917
+  [Evolution] Iter 75 | nagrada≈-13
+  75 |     216.17 |       715 |     91.7 |      7010
+  76 |     183.39 |       717 |     91.4 |      7102
+  77 |     176.60 |       716 |     91.5 |      7193
+  78 |     185.10 |       715 |     91.6 |      7285
+  79 |     159.81 |       712 |     92.0 |      7377
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w1
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Slučajan agent: nagrada=-116
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/random_agent.gif  (80 frejmova, 218 KB)
+    Naučen agent (Ray w=1): nagrada=-20
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w1_trained.gif  (500 frejmova, 609 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w1_evolution.gif  (1577 frejmova, 2524 KB)
+
+Prosečni throughput: 712 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_BipedalWalker-v3_w1.json
+
+>>> Evaluacija (10 epizoda) | ppo_w1
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w1
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |    -115.26
+       2 |    -115.53
+       3 |    -117.33
+       4 |    -115.70
+       5 |    -115.36
+       6 |    -115.60
+       7 |    -115.65
+       8 |    -115.55
+       9 |    -115.34
+      10 |    -115.48
+
+────────────────────────────────────────
+  Prosek:  -115.68  ±  0.57  (std)
+  Min:     -117.33
+  Max:     -115.26
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w1_best.gif  (71 frejmova, 223 KB)
+  Best epizoda (-115) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w1_best.gif
+  ppo_w1: mean=-115.68 ± 0.57
+
+>>> PPO | env_runners=2 | BipedalWalker-v3
+2026-08-22 18:10:25,628	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.14:6379...
+2026-08-22 18:10:25,637	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 18:10:28,987	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  2  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-10
+   0 |    -111.59 |      1279 |     51.3 |        55
+   1 |    -112.87 |      1297 |     50.5 |       106
+   2 |    -110.65 |      1295 |     50.6 |       157
+   3 |    -107.74 |      1291 |     50.8 |       207
+   4 |    -104.14 |      1292 |     50.7 |       258
+   5 |    -104.80 |      1288 |     50.9 |       309
+   6 |    -100.68 |      1289 |     50.8 |       360
+   7 |    -100.85 |      1281 |     51.2 |       411
+   8 |     -98.88 |      1274 |     51.5 |       462
+   9 |     -96.07 |      1276 |     51.4 |       514
+  10 |     -92.10 |      1280 |     51.2 |       565
+  11 |     -89.28 |      1282 |     51.1 |       616
+  12 |     -86.75 |      1280 |     51.2 |       667
+  13 |     -83.81 |      1272 |     51.5 |       719
+  14 |     -85.12 |      1270 |     51.6 |       770
+  [Evolution] Iter 15 | nagrada≈-98
+  15 |     -79.52 |      1296 |     50.6 |       821
+  16 |     -73.07 |      1290 |     50.8 |       872
+  17 |     -72.35 |      1296 |     50.6 |       923
+  18 |     -69.37 |      1294 |     50.6 |       973
+  19 |     -59.35 |      1280 |     51.2 |      1025
+  20 |     -45.64 |      1288 |     50.9 |      1076
+  21 |     -31.57 |      1278 |     51.3 |      1127
+  22 |     -23.24 |      1286 |     51.0 |      1178
+  23 |     -24.59 |      1301 |     50.4 |      1228
+  24 |     -10.97 |      1296 |     50.6 |      1279
+  25 |       1.41 |      1310 |     50.0 |      1329
+  26 |      11.58 |      1307 |     50.2 |      1379
+  27 |      33.07 |      1284 |     51.0 |      1430
+  28 |      49.67 |      1303 |     50.3 |      1480
+  29 |      72.23 |      1310 |     50.0 |      1530
+  [Evolution] Iter 30 | nagrada≈-99
+  30 |      83.55 |      1308 |     50.1 |      1581
+  31 |      97.65 |      1311 |     50.0 |      1631
+  32 |      99.73 |      1309 |     50.1 |      1681
+  33 |      80.32 |      1315 |     49.8 |      1731
+  34 |      86.77 |      1304 |     50.3 |      1781
+  35 |     121.87 |      1301 |     50.4 |      1832
+  36 |     145.24 |      1314 |     49.9 |      1881
+  37 |     123.31 |      1314 |     49.9 |      1931
+  38 |     125.83 |      1307 |     50.1 |      1981
+  39 |     145.75 |      1311 |     50.0 |      2031
+  40 |     138.52 |      1312 |     49.9 |      2081
+  41 |     139.07 |      1314 |     49.9 |      2131
+  42 |     151.71 |      1311 |     50.0 |      2181
+  43 |     144.83 |      1314 |     49.9 |      2231
+  44 |     164.01 |      1319 |     49.7 |      2281
+  [Evolution] Iter 45 | nagrada≈-126
+  45 |     176.39 |      1309 |     50.1 |      2331
+  46 |     185.44 |      1304 |     50.3 |      2382
+  47 |     172.93 |      1290 |     50.8 |      2432
+  48 |     177.58 |      1301 |     50.4 |      2483
+  49 |     174.21 |      1308 |     50.1 |      2533
+  50 |     169.79 |      1314 |     49.9 |      2583
+  51 |     168.95 |      1308 |     50.1 |      2633
+  52 |     184.62 |      1316 |     49.8 |      2683
+  53 |     201.03 |      1318 |     49.7 |      2732
+  54 |     206.45 |      1290 |     50.8 |      2783
+  55 |     193.00 |      1293 |     50.7 |      2834
+  56 |     196.40 |      1303 |     50.3 |      2884
+  57 |     193.88 |      1319 |     49.7 |      2934
+  58 |     192.67 |      1293 |     50.7 |      2985
+  59 |     175.48 |      1305 |     50.2 |      3035
+  [Evolution] Iter 60 | nagrada≈-18
+  60 |     179.50 |      1286 |     50.9 |      3087
+  61 |     172.59 |      1303 |     50.3 |      3137
+  62 |     141.67 |      1304 |     50.3 |      3188
+  63 |     150.36 |      1302 |     50.3 |      3238
+  64 |     152.61 |      1292 |     50.7 |      3289
+  65 |     152.37 |      1299 |     50.5 |      3339
+  66 |     151.57 |      1298 |     50.5 |      3390
+  67 |     157.30 |      1305 |     50.2 |      3440
+  68 |     148.24 |      1300 |     50.4 |      3490
+  69 |     139.05 |      1289 |     50.8 |      3541
+  70 |     143.74 |      1306 |     50.2 |      3591
+  71 |      96.04 |      1292 |     50.7 |      3642
+  72 |     116.73 |      1289 |     50.8 |      3693
+  73 |     151.65 |      1290 |     50.8 |      3744
+  74 |     139.51 |      1287 |     50.9 |      3794
+  [Evolution] Iter 75 | nagrada≈-113
+  75 |     140.59 |      1298 |     50.5 |      3845
+  76 |     116.72 |      1289 |     50.9 |      3896
+  77 |      93.35 |      1298 |     50.5 |      3946
+  78 |     103.62 |      1310 |     50.0 |      3996
+  79 |     119.41 |      1302 |     50.3 |      4047
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w2
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Naučen agent (Ray w=2): nagrada=-112
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w2_trained.gif  (40 frejmova, 141 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w2_evolution.gif  (1020 frejmova, 2753 KB)
+
+Prosečni throughput: 1298 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_BipedalWalker-v3_w2.json
+
+>>> Evaluacija (10 epizoda) | ppo_w2
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w2
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |    -115.21
+       2 |    -115.32
+       3 |    -127.05
+       4 |    -125.22
+       5 |    -126.16
+       6 |    -114.66
+       7 |    -115.44
+       8 |    -125.87
+       9 |    -115.74
+      10 |    -114.75
+
+────────────────────────────────────────
+  Prosek:  -119.54  ±  5.36  (std)
+  Min:     -127.05
+  Max:     -114.66
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w2_best.gif  (148 frejmova, 520 KB)
+  Best epizoda (-115) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w2_best.gif
+  ppo_w2: mean=-119.54 ± 5.36
+
+>>> PPO | env_runners=4 | BipedalWalker-v3
+2026-08-22 19:18:26,250	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.14:6379...
+2026-08-22 19:18:26,258	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 19:18:29,808	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  4  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-101
+   0 |    -112.63 |      2265 |     28.9 |        33
+   1 |    -113.24 |      2267 |     28.9 |        62
+   2 |    -110.24 |      2249 |     29.1 |        91
+   3 |    -106.85 |      2224 |     29.5 |       120
+   4 |    -104.05 |      2239 |     29.3 |       150
+   5 |    -103.27 |      2247 |     29.2 |       179
+   6 |    -100.29 |      2256 |     29.1 |       208
+   7 |     -98.14 |      2237 |     29.3 |       237
+   8 |     -98.27 |      2257 |     29.0 |       266
+   9 |     -94.68 |      2259 |     29.0 |       295
+  10 |     -95.21 |      2235 |     29.3 |       324
+  11 |     -91.27 |      2258 |     29.0 |       353
+  12 |     -93.84 |      2260 |     29.0 |       382
+  13 |     -87.40 |      2252 |     29.1 |       412
+  14 |     -80.61 |      2249 |     29.1 |       441
+  [Evolution] Iter 15 | nagrada≈-19
+  15 |     -77.67 |      2246 |     29.2 |       471
+  16 |     -71.88 |      2239 |     29.3 |       500
+  17 |     -68.17 |      2240 |     29.3 |       530
+  18 |     -60.84 |      2242 |     29.2 |       559
+  19 |     -52.51 |      2254 |     29.1 |       588
+  20 |     -46.95 |      2250 |     29.1 |       617
+  21 |     -35.30 |      2253 |     29.1 |       646
+  22 |     -25.63 |      2257 |     29.0 |       675
+  23 |     -15.73 |      2245 |     29.2 |       704
+  24 |      -8.60 |      2246 |     29.2 |       734
+  25 |      -3.07 |      2261 |     29.0 |       763
+  26 |      17.64 |      2246 |     29.2 |       792
+  27 |      26.56 |      2252 |     29.1 |       821
+  28 |      16.74 |      2252 |     29.1 |       850
+  29 |      19.10 |      2256 |     29.0 |       879
+  [Evolution] Iter 30 | nagrada≈19
+  30 |      13.48 |      2240 |     29.3 |       910
+  31 |      15.00 |      2255 |     29.1 |       939
+  32 |       7.58 |      2258 |     29.0 |       968
+  33 |      20.82 |      2245 |     29.2 |       997
+  34 |      24.44 |      2250 |     29.1 |      1026
+  35 |      36.82 |      2257 |     29.0 |      1055
+  36 |      58.81 |      2267 |     28.9 |      1084
+  37 |      56.42 |      2254 |     29.1 |      1113
+  38 |      66.54 |      2231 |     29.4 |      1142
+  39 |      86.35 |      2251 |     29.1 |      1172
+  40 |     112.38 |      2266 |     28.9 |      1201
+  41 |     115.85 |      2254 |     29.1 |      1230
+  42 |     110.68 |      2255 |     29.1 |      1259
+  43 |     131.97 |      2265 |     28.9 |      1288
+  44 |     148.28 |      2269 |     28.9 |      1316
+  [Evolution] Iter 45 | nagrada≈-2
+  45 |     150.68 |      2241 |     29.3 |      1347
+  46 |     156.56 |      2237 |     29.3 |      1376
+  47 |     166.07 |      2260 |     29.0 |      1405
+  48 |     186.98 |      2271 |     28.9 |      1434
+  49 |     181.44 |      2277 |     28.8 |      1463
+  50 |     171.05 |      2273 |     28.8 |      1492
+  51 |     159.11 |      2266 |     28.9 |      1521
+  52 |     182.06 |      2263 |     29.0 |      1550
+  53 |     202.85 |      2248 |     29.2 |      1579
+  54 |     221.59 |      2264 |     28.9 |      1608
+  55 |     224.24 |      2277 |     28.8 |      1637
+  56 |     228.01 |      2263 |     29.0 |      1666
+  57 |     213.50 |      2267 |     28.9 |      1694
+  58 |     210.70 |      2265 |     28.9 |      1723
+  59 |     218.67 |      2258 |     29.0 |      1752
+  [Evolution] Iter 60 | nagrada≈16
+  60 |     224.31 |      2233 |     29.4 |      1783
+  61 |     231.27 |      2247 |     29.2 |      1812
+  62 |     240.00 |      2271 |     28.9 |      1841
+  63 |     245.13 |      2258 |     29.0 |      1870
+  64 |     228.80 |      2266 |     28.9 |      1899
+  65 |     235.82 |      2249 |     29.1 |      1928
+  66 |     241.40 |      2262 |     29.0 |      1957
+  67 |     239.13 |      2240 |     29.3 |      1987
+  68 |     228.03 |      2248 |     29.2 |      2016
+  69 |     226.18 |      2257 |     29.0 |      2045
+  70 |     240.65 |      2257 |     29.0 |      2074
+  71 |     250.09 |      2280 |     28.7 |      2103
+  72 |     254.51 |      2275 |     28.8 |      2131
+  73 |     252.94 |      2240 |     29.3 |      2161
+  74 |     246.63 |      2266 |     28.9 |      2190
+  [Evolution] Iter 75 | nagrada≈29
+  75 |     235.79 |      2263 |     29.0 |      2220
+  76 |     238.51 |      2225 |     29.4 |      2249
+  77 |     248.59 |      2258 |     29.0 |      2278
+  78 |     241.64 |      2249 |     29.1 |      2308
+  79 |     232.84 |      2245 |     29.2 |      2337
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w4
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Naučen agent (Ray w=4): nagrada=-96
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w4_trained.gif  (203 frejmova, 674 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w4_evolution.gif  (1818 frejmova, 6185 KB)
+
+Prosečni throughput: 2254 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_BipedalWalker-v3_w4.json
+
+>>> Evaluacija (10 epizoda) | ppo_w4
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w4
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |    -121.79
+       2 |    -121.85
+       3 |    -122.10
+       4 |    -122.19
+       5 |    -122.33
+       6 |    -122.25
+       7 |    -123.18
+       8 |    -124.03
+       9 |    -122.14
+      10 |    -121.97
+
+────────────────────────────────────────
+  Prosek:  -122.38  ±  0.66  (std)
+  Min:     -124.03
+  Max:     -121.79
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w4_best.gif  (92 frejmova, 303 KB)
+  Best epizoda (-122) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w4_best.gif
+  ppo_w4: mean=-122.38 ± 0.66
+
+>>> PPO | env_runners=8 | BipedalWalker-v3
+2026-08-22 19:58:20,732	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.14:6379...
+2026-08-22 19:58:20,740	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 19:58:26,673	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  8  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-10
+   0 |    -113.72 |      2688 |     24.4 |        31
+   1 |    -109.97 |      2669 |     24.6 |        56
+   2 |    -109.91 |      2670 |     24.5 |        80
+   3 |    -107.48 |      2683 |     24.4 |       105
+   4 |    -105.52 |      2690 |     24.4 |       129
+   5 |    -103.89 |      2663 |     24.6 |       154
+   6 |    -103.25 |      2660 |     24.6 |       178
+   7 |    -101.38 |      2663 |     24.6 |       203
+   8 |    -100.64 |      2670 |     24.5 |       227
+   9 |     -98.71 |      2676 |     24.5 |       252
+  10 |     -98.70 |      2674 |     24.5 |       276
+  11 |     -97.54 |      2644 |     24.8 |       301
+  12 |     -95.94 |      2661 |     24.6 |       326
+  13 |     -90.10 |      2659 |     24.6 |       351
+  14 |     -89.22 |      2658 |     24.7 |       375
+  [Evolution] Iter 15 | nagrada≈-96
+  15 |     -87.89 |      2653 |     24.7 |       400
+  16 |     -79.23 |      2658 |     24.7 |       425
+  17 |     -76.29 |      2660 |     24.6 |       450
+  18 |     -77.04 |      2660 |     24.6 |       474
+  19 |     -74.26 |      2654 |     24.7 |       499
+  20 |     -74.68 |      2652 |     24.7 |       524
+  21 |     -71.22 |      2650 |     24.7 |       548
+  22 |     -64.45 |      2670 |     24.5 |       573
+  23 |     -59.85 |      2667 |     24.6 |       597
+  24 |     -49.95 |      2671 |     24.5 |       622
+  25 |     -35.03 |      2648 |     24.8 |       647
+  26 |     -23.50 |      2677 |     24.5 |       671
+  27 |      -2.32 |      2679 |     24.5 |       696
+  28 |      20.30 |      2677 |     24.5 |       720
+  29 |      26.16 |      2670 |     24.5 |       745
+  [Evolution] Iter 30 | nagrada≈-95
+  30 |      36.26 |      2674 |     24.5 |       770
+  31 |      52.59 |      2692 |     24.3 |       794
+  32 |      64.05 |      2669 |     24.6 |       819
+  33 |      66.16 |      2678 |     24.5 |       843
+  34 |      65.31 |      2677 |     24.5 |       867
+  35 |      72.99 |      2668 |     24.6 |       892
+  36 |      81.33 |      2664 |     24.6 |       917
+  37 |      88.13 |      2674 |     24.5 |       941
+  38 |      86.65 |      2677 |     24.5 |       966
+  39 |      92.16 |      2675 |     24.5 |       990
+  40 |     100.14 |      2667 |     24.6 |      1015
+  41 |     114.57 |      2661 |     24.6 |      1039
+  42 |     139.68 |      2682 |     24.4 |      1064
+  43 |     154.42 |      2664 |     24.6 |      1088
+  44 |     173.93 |      2682 |     24.4 |      1113
+  [Evolution] Iter 45 | nagrada≈-87
+  45 |     186.61 |      2657 |     24.7 |      1138
+  46 |     184.64 |      2674 |     24.5 |      1163
+  47 |     197.44 |      2673 |     24.5 |      1187
+  48 |     205.77 |      2655 |     24.7 |      1212
+  49 |     201.21 |      2672 |     24.5 |      1236
+  50 |     208.41 |      2660 |     24.6 |      1261
+  51 |     210.53 |      2651 |     24.7 |      1286
+  52 |     223.41 |      2641 |     24.8 |      1310
+  53 |     217.74 |      2676 |     24.5 |      1335
+  54 |     224.44 |      2673 |     24.5 |      1359
+  55 |     236.11 |      2682 |     24.4 |      1384
+  56 |     228.26 |      2666 |     24.6 |      1408
+  57 |     236.92 |      2662 |     24.6 |      1433
+  58 |     244.46 |      2669 |     24.6 |      1458
+  59 |     244.08 |      2669 |     24.6 |      1482
+  [Evolution] Iter 60 | nagrada≈-116
+  60 |     237.90 |      2671 |     24.5 |      1507
+  61 |     237.47 |      2674 |     24.5 |      1531
+  62 |     236.97 |      2668 |     24.6 |      1556
+  63 |     237.49 |      2681 |     24.4 |      1580
+  64 |     227.57 |      2663 |     24.6 |      1605
+  65 |     234.56 |      2672 |     24.5 |      1630
+  66 |     240.41 |      2672 |     24.5 |      1654
+  67 |     239.49 |      2661 |     24.6 |      1679
+  68 |     238.17 |      2664 |     24.6 |      1703
+  69 |     226.13 |      2667 |     24.6 |      1728
+  70 |     228.18 |      2670 |     24.5 |      1752
+  71 |     222.98 |      2668 |     24.6 |      1777
+  72 |     216.76 |      2661 |     24.6 |      1802
+  73 |     225.85 |      2669 |     24.6 |      1826
+  74 |     232.56 |      2682 |     24.4 |      1851
+  [Evolution] Iter 75 | nagrada≈23
+  75 |     232.84 |      2678 |     24.5 |      1877
+  76 |     214.66 |      2669 |     24.6 |      1901
+  77 |     215.23 |      2664 |     24.6 |      1926
+  78 |     218.08 |      2671 |     24.5 |      1950
+  79 |     222.69 |      2663 |     24.6 |      1975
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w8
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/bipedalwalker
+    Naučen agent (Ray w=8): nagrada=-92
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w8_trained.gif  (218 frejmova, 804 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ray_w8_evolution.gif  (1128 frejmova, 4201 KB)
+
+Prosečni throughput: 2668 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_BipedalWalker-v3_w8.json
+
+>>> Evaluacija (10 epizoda) | ppo_w8
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_bipedalwalker_w8
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |      -1.69
+       2 |      -7.18
+       3 |      -5.59
+       4 |      -1.65
+       5 |      -5.86
+       6 |      -4.48
+       7 |       1.54
+       8 |      -7.07
+       9 |      -0.06
+      10 |      -0.43
+
+────────────────────────────────────────
+  Prosek:  -3.25  ±  3.00  (std)
+  Min:     -7.18
+  Max:     1.54
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w8_best.gif  (500 frejmova, 1063 KB)
+  Best epizoda (2) sačuvana: /home/ubuntu/master-rad/results/gifs/bipedalwalker/ppo_w8_best.gif
+  ppo_w8: mean=-3.25 ± 3.00
+
+>>> PPO | env_runners=16 | BipedalWalker-v3
+2026-08-22 20:32:21,291	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.14:6379...
+2026-08-22 20:32:21,299	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+[33m(raylet)[0m There are tasks with infeasible resource requests that cannot be scheduled. See https://docs.ray.io/en/latest/ray-core/scheduling/index.html#ray-scheduling-resources for more details. Possible solutions: 1. Updating the ray cluster to include nodes with all required resources 2. To cause the tasks with infeasible requests to raise an error instead of hanging, set the 'RAY_enable_infeasible_task_early_exit=true'. This feature will be turned on by default in a future release of Ray.
+[36m(autoscaler +4h25m54s)[0m Tip: use `ray status` to view detailed cluster status. To disable these messages, set RAY_SCHEDULER_EVENTS=0.
+[36m(autoscaler +4h25m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h25m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h26m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h27m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h28m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h29m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h30m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m6s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m11s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m32s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h31m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h32m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h33m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h34m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h35m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h36m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m6s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h37m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h38m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m6s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m32s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h39m58s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h40m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m24s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m50s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h41m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m11s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m32s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m37s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h42m58s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m24s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m50s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h43m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m6s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m11s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m32s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m37s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h44m58s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m24s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m50s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h45m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m6s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m11s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m32s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m37s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h46m58s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m24s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m50s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h47m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m11s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m37s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h48m58s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m24s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m50s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h49m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m37s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h50m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m24s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m50s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h51m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m11s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m37s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h52m58s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h53m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h54m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h55m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h56m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h57m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h58m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +4h59m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h1m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h2m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h3m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h4m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h5m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h6m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h7m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h8m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h9m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h10m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m6s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m32s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h11m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h12m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m6s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m11s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h13m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m19s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h14m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m27s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m48s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m53s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h15m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m40s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m45s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h16m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m1s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h17m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m35s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h18m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h19m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h20m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h21m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h22m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h23m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h24m58s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m3s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m24s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m29s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m50s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h25m55s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m16s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m42s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h26m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h27m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m21s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m47s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h28m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m8s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m13s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m34s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h29m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m0s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m26s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h30m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h31m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h32m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h33m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h34m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h35m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m5s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m31s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m52s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h36m57s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m18s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m23s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m39s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m44s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h37m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m10s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m15s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m30s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m36s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m41s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m46s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m51s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h38m56s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m2s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m7s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m12s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m17s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m22s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m28s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m33s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m38s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m43s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m49s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m54s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h39m59s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h40m4s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h40m9s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h40m14s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h40m20s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.
+[36m(autoscaler +5h40m25s)[0m No available node types can fulfill resource requests {'CPU': 1.0}*8. Add suitable node types to this cluster to resolve this issue.

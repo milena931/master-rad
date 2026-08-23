@@ -1,0 +1,8 @@
+fajl:        /home/ubuntu/master-rad/results/monitor_bipedalwalker_ppo_appo_sac_20260822_160533.csv
+uzoraka:     27
+trajanje:    52s
+CPU mean:    14.5%
+CPU max:     49.7%
+RAM mean:    7.6%  (2.38 GB)
+RAM max:     7.7%  (2.42 GB)
+vCPU:        8

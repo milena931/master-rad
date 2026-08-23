@@ -1,0 +1,8 @@
+fajl:        /home/milena/Documents/etf/master/master-rad/results/monitor_bipedalwalker_ppo_20260822_181407.csv
+uzoraka:     175
+trajanje:    348s
+CPU mean:    21.4%
+CPU max:     72.3%
+RAM mean:    72.5%  (11.17 GB)
+RAM max:     73.5%  (11.33 GB)
+vCPU:        8

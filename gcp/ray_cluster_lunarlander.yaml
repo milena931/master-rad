@@ -33,7 +33,7 @@ max_workers: 0   # nema worker VM-ova, sve na head nodeu
 provider:
     type: gcp
     region: us-central1
-    availability_zone: us-central1-a
+    availability_zone: us-central1-b # ovo nekad mora da se promeni ako nema slobodnih vmova
     project_id: master-rad-501412   # project id
 
 auth:

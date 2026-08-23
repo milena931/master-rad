@@ -1,0 +1,903 @@
+
+#################################################################
+  MASTER RAD — SKALABILNOST EKSPERIMENTI
+  Okruženja: ['lunarlander']
+  Algoritmi: ['ppo', 'appo', 'dqn']
+  Workers:   [0, 1, 2, 4, 8, 16]
+  GIF-ovi:   da
+  Evaluacija: 10 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+  Monitor:   CPU/RAM CSV u output dir
+#################################################################
+
+=================================================================
+  Okruženje: LunarLander-v3
+  Sletanje rakete — srednja zahtevnost, bez GPU
+=================================================================
+
+>>> PPO | env_runners=0 | LunarLander-v3
+2026-08-22 15:22:09,001	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.12:6379...
+2026-08-22 15:22:09,018	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+  [monitor] CPU/RAM → /home/ubuntu/master-rad/results/monitor_lunarlander_ppo_appo_dqn_20260822_152208.csv  (interval 2.0s)
+2026-08-22 15:22:10,924	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         LunarLander-v3
+  EnvRunners:  0  ← paralelni procesi
+  BatchSize:   16384 koraka/iter
+  MiniBatch:   64  (SB3: batch_size)
+  SGD itera.:  4  (SB3: n_epochs)
+  NormObs:     False
+  Cilj:        nagrada >= 200
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.01, clip=0.2
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/lunarlander
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-320
+2026-08-22 15:22:25,385	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
+   0 |    -188.51 |       919 |     17.8 |        20
+[33m(raylet)[0m There are tasks with infeasible resource requests that cannot be scheduled. See https://docs.ray.io/en/latest/ray-core/scheduling/index.html#ray-scheduling-resources for more details. Possible solutions: 1. Updating the ray cluster to include nodes with all required resources 2. To cause the tasks with infeasible requests to raise an error instead of hanging, set the 'RAY_enable_infeasible_task_early_exit=true'. This feature will be turned on by default in a future release of Ray.
+   1 |    -137.73 |       915 |     17.9 |        37
+   2 |    -102.97 |       921 |     17.8 |        55
+   3 |     -81.42 |       919 |     17.8 |        73
+   4 |     -63.80 |       926 |     17.7 |        91
+   5 |     -45.88 |       917 |     17.9 |       109
+   6 |     -29.83 |       925 |     17.7 |       126
+   7 |     -16.43 |       927 |     17.7 |       144
+   8 |     -10.02 |       923 |     17.7 |       162
+   9 |      -4.71 |       909 |     18.0 |       180
+  10 |       5.25 |       922 |     17.8 |       198
+  11 |      10.91 |       922 |     17.8 |       215
+  12 |      15.71 |       922 |     17.8 |       233
+  13 |       6.69 |       924 |     17.7 |       251
+  14 |      14.48 |       913 |     18.0 |       269
+  [UPOZORENJE] MeanStdFilter nije pronađen — obs se šalju nenormalizovane.
+2026-08-22 15:26:38,254	WARNING play_game.py:264 -- DeprecationWarning: `compute_single_action` has been deprecated. `Algorithm.compute_single_action` should no longer be used. Get the RLModule instance through `Algorithm.get_module([module ID])`, then compute actions through `RLModule.forward_inference({'obs': [obs batch]})`. This will raise an error in the future!
+  [Evolution] Iter 15 | nagrada≈118
+  15 |      22.69 |       922 |     17.8 |       288
+  16 |      24.66 |       922 |     17.8 |       305
+  17 |      34.01 |       922 |     17.8 |       323
+  18 |      48.98 |       912 |     18.0 |       341
+  19 |      48.26 |       922 |     17.8 |       359
+  20 |      49.14 |       921 |     17.8 |       377
+  21 |      59.82 |       923 |     17.7 |       394
+  22 |      57.95 |       912 |     18.0 |       412
+  23 |      61.86 |       924 |     17.7 |       430
+  24 |      66.45 |       921 |     17.8 |       448
+  25 |      62.86 |       922 |     17.8 |       466
+  26 |      63.93 |       913 |     17.9 |       484
+  27 |      61.24 |       923 |     17.8 |       501
+  28 |      54.24 |       924 |     17.7 |       519
+  29 |      62.27 |       922 |     17.8 |       537
+  [Evolution] Iter 30 | nagrada≈100
+  30 |      67.44 |       924 |     17.7 |       556
+  31 |      72.70 |       914 |     17.9 |       573
+  32 |      71.56 |       925 |     17.7 |       591
+  33 |      80.44 |       923 |     17.8 |       609
+  34 |      83.06 |       923 |     17.7 |       627
+  35 |      76.05 |       924 |     17.7 |       644
+  36 |      79.92 |       914 |     17.9 |       662
+  37 |      84.70 |       919 |     17.8 |       680
+  38 |      78.12 |       921 |     17.8 |       698
+  39 |      76.85 |       920 |     17.8 |       716
+  40 |      80.50 |       904 |     18.1 |       734
+  41 |      72.89 |       921 |     17.8 |       752
+  42 |      71.99 |       928 |     17.7 |       769
+  43 |      79.27 |       926 |     17.7 |       787
+  44 |      79.15 |       919 |     17.8 |       805
+  [Evolution] Iter 45 | nagrada≈43
+  45 |      79.71 |       925 |     17.7 |       824
+  46 |      79.84 |       927 |     17.7 |       841
+  47 |      85.05 |       926 |     17.7 |       859
+  48 |      85.52 |       926 |     17.7 |       877
+  49 |      83.38 |       916 |     17.9 |       894
+  50 |      88.69 |       925 |     17.7 |       912
+  51 |      91.58 |       927 |     17.7 |       930
+  52 |      93.27 |       926 |     17.7 |       948
+  53 |      88.11 |       926 |     17.7 |       965
+  54 |      89.09 |       918 |     17.9 |       983
+  55 |      89.80 |       925 |     17.7 |      1001
+  56 |      95.37 |       930 |     17.6 |      1018
+  57 |      95.83 |       924 |     17.7 |      1036
+  58 |      99.20 |       920 |     17.8 |      1054
+  59 |     103.60 |       929 |     17.6 |      1072
+  [Evolution] Iter 60 | nagrada≈21
+  60 |     105.62 |       928 |     17.7 |      1090
+  61 |     107.13 |       927 |     17.7 |      1108
+  62 |     107.67 |       925 |     17.7 |      1126
+  63 |     105.17 |       917 |     17.9 |      1143
+  64 |     105.60 |       926 |     17.7 |      1161
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w0
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/lunarlander
+    Slučajan agent: nagrada=-86
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/random_agent.gif  (78 frejmova, 178 KB)
+    Naučen agent (Ray w=0): nagrada=82
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w0_trained.gif  (500 frejmova, 1010 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w0_evolution.gif  (1757 frejmova, 3881 KB)
+
+Prosečni throughput: 922 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_LunarLander-v3_w0.json
+
+>>> Evaluacija (10 epizoda) | ppo_w0
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w0
+  Env:         LunarLander-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |      86.79
+       2 |      86.01
+       3 |     205.32
+       4 |     106.45
+       5 |      58.58
+       6 |      71.28
+       7 |      64.45
+       8 |     273.13
+       9 |      62.12
+      10 |      56.43
+
+────────────────────────────────────────
+  Prosek:  107.06  ±  69.37  (std)
+  Min:     56.43
+  Max:     273.13
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w0_best.gif  (464 frejmova, 912 KB)
+  Best epizoda (273) sačuvana: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w0_best.gif
+  ppo_w0: mean=107.06 ± 69.37
+
+>>> PPO | env_runners=1 | LunarLander-v3
+2026-08-22 15:42:35,060	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.12:6379...
+2026-08-22 15:42:35,073	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+[2026-08-22 15:42:35,125 E 4379 4379] core_worker.cc:2236: Actor with class name: 'RolloutWorker' and ID: '1e6bd9d4d2bd8416a3dd8e8002000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
+2026-08-22 15:42:38,122	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         LunarLander-v3
+  EnvRunners:  1  ← paralelni procesi
+  BatchSize:   16384 koraka/iter
+  MiniBatch:   64  (SB3: batch_size)
+  SGD itera.:  4  (SB3: n_epochs)
+  NormObs:     False
+  Cilj:        nagrada >= 200
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.01, clip=0.2
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/lunarlander
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-125
+   0 |    -191.23 |       907 |     18.1 |        21
+   1 |    -131.11 |       909 |     18.0 |        39
+   2 |    -106.28 |       898 |     18.2 |        58
+   3 |     -79.18 |       907 |     18.1 |        76
+   4 |     -61.79 |       900 |     18.2 |        94
+   5 |     -42.44 |       913 |     17.9 |       112
+   6 |     -21.79 |       913 |     17.9 |       130
+   7 |     -14.91 |       912 |     18.0 |       148
+   8 |      -3.22 |       903 |     18.1 |       166
+   9 |       2.10 |       910 |     18.0 |       184
+  10 |       8.08 |       911 |     18.0 |       202
+  11 |       7.93 |       907 |     18.1 |       220
+  12 |      11.40 |       910 |     18.0 |       238
+  13 |      28.59 |       909 |     18.0 |       256
+  14 |      35.19 |       900 |     18.2 |       274
+  [UPOZORENJE] MeanStdFilter nije pronađen — obs se šalju nenormalizovane.
+  [Evolution] Iter 15 | nagrada≈53
+  15 |      44.49 |       908 |     18.0 |       293
+  16 |      52.49 |       911 |     18.0 |       311
+  17 |      62.20 |       917 |     17.9 |       329
+  18 |      65.29 |       900 |     18.2 |       347
+  19 |      70.74 |       912 |     18.0 |       365
+  20 |      81.11 |       899 |     18.2 |       383
+  21 |      78.71 |       913 |     17.9 |       401
+  22 |      73.00 |       905 |     18.1 |       419
+  23 |      70.54 |       910 |     18.0 |       437
+  24 |      78.36 |       907 |     18.1 |       455
+  25 |      77.92 |       902 |     18.2 |       473
+  26 |      77.00 |       901 |     18.2 |       492
+  27 |      74.75 |       901 |     18.2 |       510
+  28 |      75.70 |       902 |     18.2 |       528
+  29 |      73.04 |       909 |     18.0 |       546
+  [Evolution] Iter 30 | nagrada≈67
+  30 |      76.77 |       910 |     18.0 |       565
+  31 |      80.28 |       910 |     18.0 |       583
+  32 |      83.79 |       902 |     18.2 |       601
+  33 |      91.62 |       910 |     18.0 |       619
+  34 |     100.40 |       911 |     18.0 |       637
+  35 |      98.75 |       910 |     18.0 |       655
+  36 |      97.37 |       898 |     18.2 |       673
+  37 |      97.64 |       891 |     18.4 |       692
+  38 |      97.00 |       908 |     18.0 |       710
+  39 |      97.11 |       907 |     18.1 |       728
+  40 |      99.02 |       906 |     18.1 |       746
+  41 |      91.75 |       909 |     18.0 |       764
+  42 |      94.40 |       908 |     18.0 |       782
+  43 |      94.32 |       910 |     18.0 |       800
+  44 |      96.62 |       902 |     18.2 |       818
+  [Evolution] Iter 45 | nagrada≈108
+  45 |      91.56 |       909 |     18.0 |       837
+  46 |      94.71 |       911 |     18.0 |       855
+  47 |      91.27 |       911 |     18.0 |       873
+  48 |      90.56 |       912 |     18.0 |       891
+  49 |      88.06 |       903 |     18.1 |       909
+  50 |      86.95 |       914 |     17.9 |       927
+  51 |      89.07 |       908 |     18.1 |       945
+  52 |      87.82 |       906 |     18.1 |       963
+  53 |      91.33 |       907 |     18.1 |       981
+  54 |      94.64 |       900 |     18.2 |       999
+  55 |      93.67 |       910 |     18.0 |      1017
+  56 |      98.85 |       901 |     18.2 |      1036
+  57 |     103.09 |       909 |     18.0 |      1054
+  58 |     107.84 |       911 |     18.0 |      1072
+  59 |     106.22 |       910 |     18.0 |      1090
+  [Evolution] Iter 60 | nagrada≈106
+  60 |      98.81 |       911 |     18.0 |      1109
+  61 |      99.86 |       905 |     18.1 |      1127
+  62 |     100.24 |       910 |     18.0 |      1145
+  63 |      99.43 |       911 |     18.0 |      1163
+  64 |      95.43 |       905 |     18.1 |      1181
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w1
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/lunarlander
+    Naučen agent (Ray w=1): nagrada=181
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w1_trained.gif  (451 frejmova, 891 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w1_evolution.gif  (1725 frejmova, 3876 KB)
+
+Prosečni throughput: 907 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_LunarLander-v3_w1.json
+
+>>> Evaluacija (10 epizoda) | ppo_w1
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w1
+  Env:         LunarLander-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     -24.66
+       2 |     221.73
+       3 |     128.53
+       4 |     182.09
+       5 |     144.79
+       6 |     178.73
+       7 |      88.61
+       8 |     183.52
+       9 |      88.09
+      10 |     127.30
+
+────────────────────────────────────────
+  Prosek:  131.87  ±  66.29  (std)
+  Min:     -24.66
+  Max:     221.73
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w1_best.gif  (469 frejmova, 967 KB)
+  Best epizoda (222) sačuvana: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w1_best.gif
+  ppo_w1: mean=131.87 ± 66.29
+
+>>> PPO | env_runners=2 | LunarLander-v3
+2026-08-22 16:03:15,503	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.12:6379...
+2026-08-22 16:03:15,515	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 16:03:18,702	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         LunarLander-v3
+  EnvRunners:  2  ← paralelni procesi
+  BatchSize:   16384 koraka/iter
+  MiniBatch:   64  (SB3: batch_size)
+  SGD itera.:  4  (SB3: n_epochs)
+  NormObs:     False
+  Cilj:        nagrada >= 200
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.01, clip=0.2
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/lunarlander
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-87
+   0 |    -189.60 |      1492 |     11.0 |        14
+   1 |    -140.30 |      1502 |     10.9 |        25
+   2 |     -95.03 |      1482 |     11.1 |        36
+   3 |     -84.19 |      1502 |     10.9 |        47
+   4 |     -64.64 |      1503 |     10.9 |        58
+   5 |     -55.74 |      1509 |     10.9 |        69
+   6 |     -41.09 |      1512 |     10.8 |        80
+   7 |     -31.94 |      1483 |     11.0 |        91
+   8 |     -12.57 |      1500 |     10.9 |       102
+   9 |     -19.53 |      1485 |     11.0 |       113
+  10 |     -11.19 |      1502 |     10.9 |       124
+  11 |       0.41 |      1510 |     10.8 |       135
+  12 |      10.48 |      1508 |     10.9 |       145
+  13 |      20.16 |      1485 |     11.0 |       156
+  14 |      17.33 |      1509 |     10.9 |       167
+  [UPOZORENJE] MeanStdFilter nije pronađen — obs se šalju nenormalizovane.
+  [Evolution] Iter 15 | nagrada≈57
+  15 |      27.62 |      1505 |     10.9 |       179
+  16 |      35.45 |      1501 |     10.9 |       190
+  17 |      37.45 |      1496 |     11.0 |       201
+  18 |      52.40 |      1500 |     10.9 |       212
+  19 |      64.18 |      1468 |     11.2 |       223
+  20 |      65.15 |      1500 |     10.9 |       234
+  21 |      70.32 |      1503 |     10.9 |       245
+  22 |      73.14 |      1493 |     11.0 |       256
+  23 |      81.61 |      1493 |     11.0 |       267
+  24 |      85.11 |      1497 |     10.9 |       278
+  25 |      86.41 |      1446 |     11.3 |       289
+  26 |      90.61 |      1495 |     11.0 |       300
+  27 |      96.09 |      1497 |     10.9 |       311
+  28 |      95.78 |      1504 |     10.9 |       322
+  29 |      94.81 |      1503 |     10.9 |       333
+  [Evolution] Iter 30 | nagrada≈83
+  30 |      93.71 |      1509 |     10.9 |       344
+  31 |      96.30 |      1471 |     11.1 |       356
+  32 |      98.48 |      1504 |     10.9 |       367
+  33 |     102.27 |      1505 |     10.9 |       377
+  34 |     107.21 |      1509 |     10.9 |       388
+  35 |      99.95 |      1501 |     10.9 |       399
+  36 |     101.08 |      1507 |     10.9 |       410
+  37 |     100.59 |      1478 |     11.1 |       421
+  38 |     101.66 |      1498 |     10.9 |       432
+  39 |      98.32 |      1504 |     10.9 |       443
+  40 |     103.20 |      1499 |     10.9 |       454
+  41 |     114.18 |      1507 |     10.9 |       465
+  42 |     114.45 |      1477 |     11.1 |       476
+  43 |     116.21 |      1476 |     11.1 |       487
+  44 |     118.36 |      1501 |     10.9 |       498
+  [Evolution] Iter 45 | nagrada≈77
+  45 |     122.33 |      1508 |     10.9 |       510
+  46 |     116.80 |      1505 |     10.9 |       521
+  47 |     109.78 |      1498 |     10.9 |       531
+  48 |     113.61 |      1498 |     10.9 |       542
+  49 |     113.89 |      1503 |     10.9 |       553
+  50 |     112.16 |      1480 |     11.1 |       564
+  51 |     115.46 |      1506 |     10.9 |       575
+  52 |     117.65 |      1500 |     10.9 |       586
+  53 |     122.68 |      1504 |     10.9 |       597
+  54 |     123.50 |      1513 |     10.8 |       608
+  55 |     123.82 |      1480 |     11.1 |       619
+  56 |     124.17 |      1502 |     10.9 |       630
+  57 |     126.69 |      1511 |     10.8 |       641
+  58 |     124.23 |      1507 |     10.9 |       652
+  59 |     117.74 |      1507 |     10.9 |       662
+  [Evolution] Iter 60 | nagrada≈66
+  60 |     116.34 |      1499 |     10.9 |       674
+  61 |     117.96 |      1478 |     11.1 |       685
+  62 |     111.85 |      1507 |     10.9 |       696
+  63 |     112.87 |      1506 |     10.9 |       707
+  64 |     109.55 |      1497 |     10.9 |       718
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w2
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/lunarlander
+    Naučen agent (Ray w=2): nagrada=258
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w2_trained.gif  (301 frejmova, 587 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w2_evolution.gif  (1655 frejmova, 3676 KB)
+
+Prosečni throughput: 1498 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_LunarLander-v3_w2.json
+
+>>> Evaluacija (10 epizoda) | ppo_w2
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w2
+  Env:         LunarLander-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     213.86
+       2 |     253.85
+       3 |     250.55
+       4 |     250.78
+       5 |     226.48
+       6 |     228.36
+       7 |     248.48
+       8 |     201.42
+       9 |     249.47
+      10 |     246.06
+
+────────────────────────────────────────
+  Prosek:  236.93  ±  17.36  (std)
+  Min:     201.42
+  Max:     253.85
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w2_best.gif  (461 frejmova, 816 KB)
+  Best epizoda (254) sačuvana: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w2_best.gif
+  ppo_w2: mean=236.93 ± 17.36
+
+>>> PPO | env_runners=4 | LunarLander-v3
+2026-08-22 16:16:05,912	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.12:6379...
+2026-08-22 16:16:05,923	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 16:16:09,284	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         LunarLander-v3
+  EnvRunners:  4  ← paralelni procesi
+  BatchSize:   16384 koraka/iter
+  MiniBatch:   64  (SB3: batch_size)
+  SGD itera.:  4  (SB3: n_epochs)
+  NormObs:     False
+  Cilj:        nagrada >= 200
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.01, clip=0.2
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/lunarlander
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-322
+   0 |    -183.15 |      2250 |      7.3 |        11
+   1 |    -144.25 |      2246 |      7.3 |        18
+   2 |    -111.61 |      2197 |      7.5 |        26
+   3 |     -95.69 |      2247 |      7.3 |        33
+   4 |     -73.87 |      2253 |      7.3 |        40
+   5 |     -63.29 |      2241 |      7.3 |        47
+   6 |     -44.95 |      2248 |      7.3 |        55
+   7 |     -28.91 |      2238 |      7.3 |        62
+   8 |     -22.14 |      2196 |      7.5 |        70
+   9 |     -19.21 |      2242 |      7.3 |        77
+  10 |     -16.52 |      2246 |      7.3 |        84
+  11 |     -20.18 |      2244 |      7.3 |        91
+  12 |     -22.38 |      2251 |      7.3 |        99
+  13 |     -18.03 |      2237 |      7.3 |       106
+  14 |     -12.73 |      2188 |      7.5 |       114
+  [UPOZORENJE] MeanStdFilter nije pronađen — obs se šalju nenormalizovane.
+  [Evolution] Iter 15 | nagrada≈-185
+  15 |     -16.46 |      2245 |      7.3 |       122
+  16 |      -8.92 |      2232 |      7.3 |       129
+  17 |     -12.76 |      2248 |      7.3 |       136
+  18 |      -9.06 |      2234 |      7.3 |       144
+  19 |       9.98 |      2235 |      7.3 |       151
+  20 |      22.14 |      2131 |      7.7 |       159
+  21 |      27.70 |      2241 |      7.3 |       166
+  22 |      43.38 |      2241 |      7.3 |       173
+  23 |      51.36 |      2246 |      7.3 |       181
+  24 |      46.94 |      2235 |      7.3 |       188
+  25 |      49.64 |      2233 |      7.3 |       195
+  26 |      54.56 |      2189 |      7.5 |       203
+  27 |      63.35 |      2243 |      7.3 |       210
+  28 |      71.59 |      2231 |      7.3 |       217
+  29 |      79.01 |      2237 |      7.3 |       225
+  [Evolution] Iter 30 | nagrada≈52
+  30 |      88.80 |      2225 |      7.4 |       233
+  31 |      97.51 |      2234 |      7.3 |       240
+  32 |     102.51 |      2189 |      7.5 |       248
+  33 |     106.40 |      2246 |      7.3 |       255
+  34 |     110.14 |      2242 |      7.3 |       262
+  35 |     110.22 |      2243 |      7.3 |       270
+  36 |     105.56 |      2249 |      7.3 |       277
+  37 |     104.99 |      2234 |      7.3 |       284
+  38 |     103.98 |      2199 |      7.5 |       292
+  39 |     100.56 |      2226 |      7.4 |       299
+  40 |      97.82 |      2250 |      7.3 |       306
+  41 |     100.51 |      2251 |      7.3 |       314
+  42 |     104.65 |      2248 |      7.3 |       321
+  43 |     103.35 |      2251 |      7.3 |       328
+  44 |     107.26 |      2191 |      7.5 |       336
+  [Evolution] Iter 45 | nagrada≈95
+  45 |     110.14 |      2238 |      7.3 |       344
+  46 |     110.59 |      2245 |      7.3 |       351
+  47 |     116.65 |      2238 |      7.3 |       359
+  48 |     122.51 |      2243 |      7.3 |       366
+  49 |     125.17 |      2242 |      7.3 |       373
+  50 |     128.42 |      2249 |      7.3 |       380
+  51 |     130.90 |      2200 |      7.4 |       388
+  52 |     134.41 |      2248 |      7.3 |       395
+  53 |     131.74 |      2249 |      7.3 |       402
+  54 |     125.64 |      2247 |      7.3 |       410
+  55 |     123.66 |      2228 |      7.4 |       417
+  56 |     123.55 |      2180 |      7.5 |       425
+  57 |     114.49 |      2228 |      7.4 |       432
+  58 |     115.11 |      2233 |      7.3 |       439
+  59 |     114.81 |      2230 |      7.3 |       447
+  [Evolution] Iter 60 | nagrada≈111
+  60 |     119.13 |      2230 |      7.3 |       455
+  61 |     117.70 |      2236 |      7.3 |       462
+  62 |     116.33 |      2185 |      7.5 |       470
+  63 |     121.29 |      2249 |      7.3 |       477
+  64 |     119.47 |      2250 |      7.3 |       484
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w4
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/lunarlander
+    Naučen agent (Ray w=4): nagrada=200
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w4_trained.gif  (456 frejmova, 829 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w4_evolution.gif  (1751 frejmova, 3933 KB)
+
+Prosečni throughput: 2232 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_LunarLander-v3_w4.json
+
+>>> Evaluacija (10 epizoda) | ppo_w4
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w4
+  Env:         LunarLander-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     216.13
+       2 |     247.63
+       3 |     254.53
+       4 |     235.32
+       5 |     221.03
+       6 |     225.73
+       7 |     260.10
+       8 |     255.81
+       9 |     125.67
+      10 |     262.31
+
+────────────────────────────────────────
+  Prosek:  230.43  ±  38.38  (std)
+  Min:     125.67
+  Max:     262.31
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w4_best.gif  (458 frejmova, 888 KB)
+  Best epizoda (262) sačuvana: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w4_best.gif
+  ppo_w4: mean=230.43 ± 38.38
+
+>>> PPO | env_runners=8 | LunarLander-v3
+2026-08-22 16:25:10,257	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.12:6379...
+2026-08-22 16:25:10,269	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 16:25:14,008	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         LunarLander-v3
+  EnvRunners:  8  ← paralelni procesi
+  BatchSize:   16384 koraka/iter
+  MiniBatch:   64  (SB3: batch_size)
+  SGD itera.:  4  (SB3: n_epochs)
+  NormObs:     False
+  Cilj:        nagrada >= 200
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.01, clip=0.2
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/lunarlander
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=13
+   0 |    -178.55 |      2928 |      5.6 |         9
+   1 |    -136.69 |      2959 |      5.5 |        15
+   2 |     -97.41 |      2965 |      5.5 |        21
+   3 |     -77.51 |      2842 |      5.8 |        26
+   4 |     -64.92 |      2950 |      5.6 |        32
+   5 |     -53.40 |      2944 |      5.6 |        37
+   6 |     -43.59 |      2949 |      5.6 |        43
+   7 |     -30.04 |      2953 |      5.5 |        49
+   8 |     -14.71 |      2868 |      5.7 |        54
+   9 |      -7.43 |      2949 |      5.6 |        60
+  10 |       1.45 |      2951 |      5.6 |        65
+  11 |       4.90 |      2943 |      5.6 |        71
+  12 |      14.31 |      2933 |      5.6 |        77
+  13 |      24.78 |      2950 |      5.6 |        82
+  14 |      22.13 |      2852 |      5.7 |        88
+  [UPOZORENJE] MeanStdFilter nije pronađen — obs se šalju nenormalizovane.
+  [Evolution] Iter 15 | nagrada≈69
+  15 |      22.68 |      2949 |      5.6 |        94
+  16 |      22.95 |      2939 |      5.6 |       100
+  17 |      24.05 |      2954 |      5.5 |       105
+  18 |      37.49 |      2920 |      5.6 |       111
+  19 |      50.55 |      2944 |      5.6 |       117
+  20 |      64.46 |      2859 |      5.7 |       122
+  21 |      72.28 |      2952 |      5.6 |       128
+  22 |      77.33 |      2948 |      5.6 |       133
+  23 |      80.66 |      2954 |      5.5 |       139
+  24 |      80.54 |      2952 |      5.6 |       144
+  25 |      87.78 |      2928 |      5.6 |       150
+  26 |      95.92 |      2960 |      5.5 |       156
+  27 |      98.76 |      2851 |      5.7 |       161
+  28 |     103.51 |      2962 |      5.5 |       167
+  29 |     109.96 |      2936 |      5.6 |       172
+  [Evolution] Iter 30 | nagrada≈93
+  30 |     112.89 |      2950 |      5.6 |       179
+  31 |     108.80 |      2961 |      5.5 |       184
+  32 |     109.39 |      2859 |      5.7 |       190
+  33 |     111.87 |      2939 |      5.6 |       196
+  34 |     113.02 |      2961 |      5.5 |       201
+  35 |     104.65 |      2951 |      5.6 |       207
+  36 |     105.07 |      2932 |      5.6 |       212
+  37 |     106.79 |      2941 |      5.6 |       218
+  38 |     105.87 |      2928 |      5.6 |       224
+  39 |     100.40 |      2855 |      5.7 |       229
+  40 |      99.14 |      2946 |      5.6 |       235
+  41 |      99.38 |      2954 |      5.5 |       240
+  42 |      98.11 |      2962 |      5.5 |       246
+  43 |      97.35 |      2936 |      5.6 |       252
+  44 |     100.73 |      2855 |      5.7 |       257
+  [Evolution] Iter 45 | nagrada≈56
+  45 |     102.48 |      2853 |      5.7 |       264
+  46 |     102.90 |      2861 |      5.7 |       270
+  47 |     104.27 |      2847 |      5.8 |       275
+  48 |     106.64 |      2941 |      5.6 |       281
+  49 |     107.26 |      2938 |      5.6 |       287
+  50 |     103.49 |      2848 |      5.8 |       292
+  51 |     107.11 |      2941 |      5.6 |       298
+  52 |     110.25 |      2947 |      5.6 |       303
+  53 |     113.35 |      2953 |      5.5 |       309
+  54 |     112.62 |      2954 |      5.5 |       315
+  55 |     111.89 |      2933 |      5.6 |       320
+  56 |     116.91 |      2957 |      5.5 |       326
+  57 |     116.03 |      2866 |      5.7 |       331
+  58 |     117.47 |      2929 |      5.6 |       337
+  59 |     109.77 |      2925 |      5.6 |       343
+  [Evolution] Iter 60 | nagrada≈62
+  60 |     109.35 |      2938 |      5.6 |       349
+  61 |     110.09 |      2943 |      5.6 |       355
+  62 |     110.64 |      2844 |      5.8 |       360
+  63 |     108.84 |      2950 |      5.6 |       366
+  64 |     109.95 |      2947 |      5.6 |       371
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w8
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/lunarlander
+    Naučen agent (Ray w=8): nagrada=232
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w8_trained.gif  (445 frejmova, 875 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w8_evolution.gif  (1733 frejmova, 3946 KB)
+
+Prosečni throughput: 2926 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_LunarLander-v3_w8.json
+
+>>> Evaluacija (10 epizoda) | ppo_w8
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w8
+  Env:         LunarLander-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |      68.37
+       2 |     180.58
+       3 |     230.89
+       4 |     226.78
+       5 |     221.21
+       6 |     214.13
+       7 |     178.33
+       8 |     132.65
+       9 |     225.94
+      10 |     201.46
+
+────────────────────────────────────────
+  Prosek:  188.03  ±  49.27  (std)
+  Min:     68.37
+  Max:     230.89
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w8_best.gif  (427 frejmova, 832 KB)
+  Best epizoda (231) sačuvana: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w8_best.gif
+  ppo_w8: mean=188.03 ± 49.27
+
+>>> PPO | env_runners=16 | LunarLander-v3
+2026-08-22 16:32:20,561	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.12:6379...
+2026-08-22 16:32:20,572	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 16:32:26,314	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         LunarLander-v3
+  EnvRunners:  16  ← paralelni procesi
+  BatchSize:   16384 koraka/iter
+  MiniBatch:   64  (SB3: batch_size)
+  SGD itera.:  4  (SB3: n_epochs)
+  NormObs:     False
+  Cilj:        nagrada >= 200
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.01, clip=0.2
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/lunarlander
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-120
+   0 |    -183.93 |      3034 |      5.4 |        11
+   1 |    -149.36 |      3061 |      5.4 |        17
+   2 |    -110.41 |      2953 |      5.5 |        22
+   3 |     -87.82 |      3061 |      5.4 |        28
+   4 |     -75.91 |      3068 |      5.3 |        33
+   5 |     -61.41 |      3068 |      5.3 |        38
+   6 |     -48.05 |      3024 |      5.4 |        44
+   7 |     -38.67 |      3036 |      5.4 |        49
+   8 |     -24.08 |      2937 |      5.6 |        55
+   9 |     -20.03 |      3062 |      5.4 |        60
+  10 |      -7.17 |      3034 |      5.4 |        65
+  11 |       6.40 |      3003 |      5.5 |        71
+  12 |      18.08 |      3017 |      5.4 |        76
+  13 |      19.85 |      3032 |      5.4 |        82
+  14 |      27.14 |      2940 |      5.6 |        87
+  [UPOZORENJE] MeanStdFilter nije pronađen — obs se šalju nenormalizovane.
+  [Evolution] Iter 15 | nagrada≈80
+  15 |      25.71 |      3007 |      5.4 |        94
+  16 |      30.07 |      3024 |      5.4 |        99
+  17 |      39.43 |      3043 |      5.4 |       104
+  18 |      47.47 |      3049 |      5.4 |       110
+  19 |      58.34 |      3047 |      5.4 |       115
+  20 |      66.33 |      2947 |      5.6 |       121
+  21 |      80.50 |      3063 |      5.3 |       126
+  22 |      83.39 |      3037 |      5.4 |       132
+  23 |      77.77 |      3053 |      5.4 |       137
+  24 |      80.87 |      3030 |      5.4 |       142
+  25 |      83.50 |      3039 |      5.4 |       148
+  26 |      84.67 |      2936 |      5.6 |       153
+  27 |      83.10 |      3043 |      5.4 |       159
+  28 |      78.03 |      3044 |      5.4 |       164
+  29 |      88.17 |      3030 |      5.4 |       169
+  [Evolution] Iter 30 | nagrada≈63
+  30 |      89.26 |      3034 |      5.4 |       176
+  31 |      92.43 |      3023 |      5.4 |       181
+  32 |      93.65 |      2914 |      5.6 |       187
+  33 |      96.54 |      3007 |      5.4 |       192
+  34 |     103.92 |      3039 |      5.4 |       198
+  35 |     105.75 |      3049 |      5.4 |       203
+  36 |     109.39 |      3009 |      5.4 |       208
+  37 |     110.27 |      3040 |      5.4 |       214
+  38 |     112.35 |      2948 |      5.6 |       219
+  39 |     115.67 |      3031 |      5.4 |       225
+  40 |     117.23 |      3002 |      5.5 |       230
+  41 |     117.41 |      3027 |      5.4 |       236
+  42 |     115.29 |      3032 |      5.4 |       241
+  43 |     111.96 |      3032 |      5.4 |       246
+  44 |     111.12 |      2932 |      5.6 |       252
+  [Evolution] Iter 45 | nagrada≈71
+  45 |     108.57 |      3042 |      5.4 |       258
+  46 |     107.86 |      3024 |      5.4 |       264
+  47 |     107.23 |      3048 |      5.4 |       269
+  48 |     110.50 |      3009 |      5.4 |       275
+  49 |     111.82 |      3042 |      5.4 |       280
+  50 |     111.15 |      2954 |      5.5 |       285
+  51 |     114.35 |      3030 |      5.4 |       291
+  52 |     116.57 |      3061 |      5.4 |       296
+  53 |     117.32 |      3024 |      5.4 |       302
+  54 |     115.00 |      3042 |      5.4 |       307
+  55 |     116.12 |      3057 |      5.4 |       312
+  56 |     117.13 |      2919 |      5.6 |       318
+  57 |     119.48 |      3038 |      5.4 |       323
+  58 |     118.94 |      3048 |      5.4 |       329
+  59 |     119.75 |      3044 |      5.4 |       334
+  [Evolution] Iter 60 | nagrada≈84
+  60 |     123.90 |      3045 |      5.4 |       340
+  61 |     126.57 |      3020 |      5.4 |       346
+  62 |     129.02 |      2952 |      5.5 |       351
+  63 |     128.30 |      3031 |      5.4 |       357
+  64 |     129.24 |      3000 |      5.5 |       362
+
+  Checkpoint sačuvan: /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w16
+
+  Generiše GIF-ove → /home/ubuntu/master-rad/results/gifs/lunarlander
+    Naučen agent (Ray w=16): nagrada=132
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w16_trained.gif  (500 frejmova, 1046 KB)
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ray_w16_evolution.gif  (1757 frejmova, 3987 KB)
+
+Prosečni throughput: 3020 koraka/sec
+Metrike: /home/ubuntu/master-rad/results/ray_rllib_LunarLander-v3_w16.json
+
+>>> Evaluacija (10 epizoda) | ppo_w16
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/ubuntu/master-rad/results/checkpoints/ppo_lunarlander_w16
+  Env:         LunarLander-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |     138.49
+       2 |     121.87
+       3 |     113.37
+       4 |     131.60
+       5 |     126.08
+       6 |     102.83
+       7 |     123.51
+       8 |     169.64
+       9 |     107.62
+      10 |     157.19
+
+────────────────────────────────────────
+  Prosek:  129.22  ±  20.05  (std)
+  Min:     102.83
+  Max:     169.64
+────────────────────────────────────────
+
+  GIF: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w16_best.gif  (500 frejmova, 1059 KB)
+  Best epizoda (170) sačuvana: /home/ubuntu/master-rad/results/gifs/lunarlander/ppo_w16_best.gif
+  ppo_w16: mean=129.22 ± 20.05
+
+>>> APPO | env_runners=0 | LunarLander-v3
+  [INFO] APPO zahteva num_env_runners >= 1. Postavljam na 1 (bilo: 0).
+2026-08-22 16:39:24,850	INFO worker.py:1833 -- Connecting to existing Ray cluster at address: 10.128.0.12:6379...
+2026-08-22 16:39:24,861	INFO worker.py:2024 -- Connected to Ray cluster.
+Lokalni Ray klaster podignut.
+2026-08-22 16:39:27,932	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib APPO  (async PPO)
+  Env:              LunarLander-v3
+  EnvRunners:       1  ← asinhroni procesi
+  BatchSize:        16384 koraka/iter
+  RolloutFragment:  200 koraka/worker/slanje
+  Cilj:             nagrada >= 200
+  NormObs:          False
+  lr:               0.0005
+  num_sgd_iter:     1  ← SGD prolaza/batchu
+  clip_param:       0.4  ← PPO clipping
+  vtrace:           True  ← RLlib APPO zahteva V-trace
+  entropy_coeff:    0.01
+  gae_lambda:       0.98
+  grad_clip:        40
+  min_sample/iter:  16384 koraka
+  Ukupno koraka:    ~1065k (65 itera)
+  GIF-ovi:          /home/ubuntu/master-rad/results/gifs/lunarlander
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-285
+   0 |    -181.42 |      1199 |     13.7 |        17
+   1 |    -178.03 |      1194 |     13.7 |        31
+   2 |    -176.15 |      1192 |     13.8 |        44
+   3 |    -158.05 |      1190 |     13.8 |        58
+   4 |    -180.09 |      1196 |     13.7 |        72
+   5 |    -160.28 |      1186 |     13.8 |        86
+   6 |    -160.05 |      1191 |     13.8 |       100
+   7 |    -159.27 |      1179 |     13.9 |       113
+   8 |    -163.24 |      1194 |     13.7 |       127
+   9 |    -149.70 |      1192 |     13.8 |       141
+  10 |    -142.90 |      1188 |     13.8 |       155
+  11 |    -151.64 |      1190 |     13.8 |       169
+  12 |    -144.00 |      1190 |     13.8 |       182
+  13 |    -135.05 |      1186 |     13.8 |       196
+  14 |    -151.21 |      1184 |     13.8 |       210
+  [UPOZORENJE] MeanStdFilter nije pronađen — obs se šalju nenormalizovane.
+  [Evolution] Iter 15 | nagrada≈-2795
+  15 |    -152.53 |      1190 |     13.8 |       226
+  16 |    -157.98 |      1194 |     13.7 |       239
+  17 |    -163.88 |      1180 |     13.9 |       253
+  18 |    -164.87 |      1190 |     13.8 |       267
+  19 |    -192.53 |      1185 |     13.8 |       281
+  20 |    -171.45 |      1189 |     13.8 |       295
+  21 |    -172.93 |      1190 |     13.8 |       308
+  22 |    -186.33 |      1168 |     14.0 |       322
