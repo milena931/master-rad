@@ -1,0 +1,125 @@
+
+#################################################################
+  MASTER RAD — SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo']
+  Workers:   [1, 2, 4, 8, 16]
+  GIF-ovi:   da
+  Evaluacija: 10 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+  Monitor:   CPU/RAM CSV u output dir
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO | env_runners=1 | BipedalWalker-v3
+Lokalni Ray klaster podignut.
+  [monitor] CPU/RAM → /home/ubuntu/master-rad/results/monitor_bipedalwalker_ppo_20260823_194321.csv  (interval 2.0s)
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  1  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+  GIF-ovi:     /home/ubuntu/master-rad/results/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-13
+   0 |    -109.03 |       722 |     90.7 |        96
+   1 |    -109.16 |       720 |     91.0 |       187
+   2 |    -110.57 |       721 |     90.8 |       278
+   3 |    -106.97 |       723 |     90.7 |       369
+   4 |    -104.82 |       723 |     90.6 |       460
+   5 |    -101.87 |       722 |     90.8 |       550
+   6 |    -102.71 |       721 |     91.0 |       641
+   7 |     -99.34 |       719 |     91.2 |       732
+   8 |     -98.88 |       723 |     90.6 |       823
+   9 |     -98.26 |       720 |     91.0 |       914
+  10 |     -96.81 |       718 |     91.2 |      1005
+  11 |     -95.03 |       719 |     91.2 |      1096
+  12 |     -94.83 |       722 |     90.8 |      1187
+  13 |     -89.48 |       723 |     90.6 |      1278
+  14 |     -82.94 |       722 |     90.8 |      1369
+  [Evolution] Iter 15 | nagrada≈-3
+  15 |     -76.43 |       723 |     90.6 |      1461
+  16 |     -70.81 |       724 |     90.5 |      1551
+  17 |     -64.74 |       725 |     90.4 |      1642
+  18 |     -59.49 |       727 |     90.2 |      1732
+  19 |     -52.32 |       727 |     90.1 |      1822
+  20 |     -40.64 |       730 |     89.8 |      1912
+  21 |     -25.43 |       726 |     90.2 |      2002
+  22 |     -12.41 |       730 |     89.8 |      2092
+  23 |      -4.49 |       731 |     89.6 |      2181
+  24 |       7.42 |       727 |     90.1 |      2271
+  25 |      17.25 |       731 |     89.7 |      2361
+  26 |      34.19 |       733 |     89.4 |      2451
+  27 |      50.39 |       731 |     89.6 |      2540
+  28 |      62.55 |       734 |     89.3 |      2629
+  29 |      71.80 |       732 |     89.5 |      2719
+  [Evolution] Iter 30 | nagrada≈-97
+  30 |      65.48 |       729 |     89.9 |      2809
+  31 |      78.67 |       729 |     89.8 |      2899
+  32 |     109.38 |       728 |     90.1 |      2989
+  33 |     103.52 |       734 |     89.3 |      3078
+  34 |     110.12 |       734 |     89.3 |      3168
+  35 |     117.53 |       736 |     89.0 |      3257
+  36 |      98.81 |       731 |     89.6 |      3346
+  37 |     118.91 |       735 |     89.2 |      3436
+  38 |     136.32 |       733 |     89.4 |      3525
+  39 |     141.95 |       732 |     89.5 |      3615
+  40 |     149.85 |       729 |     89.9 |      3704
+[33m(raylet)[0m There are tasks with infeasible resource requests that cannot be scheduled. See https://docs.ray.io/en/latest/ray-core/scheduling/index.html#ray-scheduling-resources for more details. Possible solutions: 1. Updating the ray cluster to include nodes with all required resources 2. To cause the tasks with infeasible requests to raise an error instead of hanging, set the 'RAY_enable_infeasible_task_early_exit=true'. This feature will be turned on by default in a future release of Ray.
+  41 |     158.36 |       734 |     89.3 |      3794
+  42 |     177.51 |       733 |     89.4 |      3883
+  43 |     195.32 |       732 |     89.6 |      3973
+  44 |     191.74 |       729 |     89.9 |      4063
+  [Evolution] Iter 45 | nagrada≈-116
+  45 |     192.16 |       734 |     89.3 |      4152
+  46 |     195.93 |       726 |     90.2 |      4242
+  47 |     193.06 |       727 |     90.1 |      4332
+  48 |     193.75 |       726 |     90.3 |      4423
+  49 |     205.25 |       729 |     89.9 |      4513
+  50 |     210.43 |       728 |     90.0 |      4603
+  51 |     217.41 |       730 |     89.8 |      4692
+  52 |     230.10 |       733 |     89.4 |      4782
+  53 |     236.13 |       729 |     89.9 |      4872
+  54 |     228.49 |       727 |     90.2 |      4962
+  55 |     200.73 |       730 |     89.8 |      5052
+  56 |     201.59 |       732 |     89.6 |      5141
+  57 |     225.22 |       731 |     89.7 |      5231
+  58 |     233.12 |       733 |     89.4 |      5320
+  59 |     227.76 |       726 |     90.2 |      5411
+  [Evolution] Iter 60 | nagrada≈-114
+  60 |     226.55 |       732 |     89.5 |      5500
+  61 |     224.56 |       728 |     90.0 |      5590
+  62 |     228.75 |       732 |     89.6 |      5680
+  63 |     238.08 |       734 |     89.3 |      5769
+  64 |     241.56 |       735 |     89.2 |      5858
+  65 |     228.27 |       729 |     89.9 |      5948
+  66 |     217.25 |       733 |     89.5 |      6038
+[33m(raylet)[0m There are tasks with infeasible resource requests that cannot be scheduled. See https://docs.ray.io/en/latest/ray-core/scheduling/index.html#ray-scheduling-resources for more details. Possible solutions: 1. Updating the ray cluster to include nodes with all required resources 2. To cause the tasks with infeasible requests to raise an error instead of hanging, set the 'RAY_enable_infeasible_task_early_exit=true'. This feature will be turned on by default in a future release of Ray.
+  67 |     232.74 |       730 |     89.8 |      6128
+  68 |     230.84 |       730 |     89.7 |      6217
+  69 |     214.65 |       729 |     89.9 |      6307
+  70 |     219.84 |       730 |     89.8 |      6397
+  71 |     234.16 |       732 |     89.5 |      6486
+  72 |     230.45 |       732 |     89.6 |      6576
+  73 |     229.11 |       733 |     89.4 |      6665
+  74 |     224.56 |       731 |     89.6 |      6755
+  [Evolution] Iter 75 | nagrada≈-117
+  75 |     218.88 |       730 |     89.8 |      6845
+  76 |     230.03 |       731 |     89.6 |      6935
+  77 |     225.08 |       735 |     89.1 |      7024
+  78 |     216.83 |       729 |     89.9 |      7114

@@ -8,6 +8,9 @@ Pokretanje:
   python src/plot_results.py --lunarlander-gcp
       # agregira results/gcp_lunarlander_* → results/plots/lunarlander/
 
+  python src/plot_results.py --bipedalwalker-gcp
+      # agregira results/gcp_bipedalwalker_* → results/plots/bipedalwalker/
+
   python src/plot_results.py --results results/gcp_cartpole_1/results
       # jedan folder sa JSON-ovima (stari 3-panel, samo PPO)
 
@@ -19,6 +22,7 @@ from __future__ import annotations
 import argparse
 import csv
 import json
+import re
 import statistics
 from collections import defaultdict
 from pathlib import Path
@@ -430,9 +434,11 @@ def _plot_eval(
 ) -> None:
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
     ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
-    offsets = {"ray_rllib": -0.16, "appo": 0.0, "dqn": 0.16}
+    offsets = {"ray_rllib": -0.16, "appo": 0.0, "dqn": 0.16, "sac": 0.16}
     for fw in algos:
-        ws = _workers_in_ticks(buckets[fw])
+        ws = [w for w in _workers_in_ticks(buckets[fw]) if buckets[fw][w]["eval"]]
+        if not ws:
+            continue
         means = []
         for w in ws:
             vals = buckets[fw][w]["eval"]
@@ -454,18 +460,24 @@ def _plot_eval(
     _save(fig, out / f"{prefix}_eval.png")
 
 
-def _plot_learning_ppo(runs: list[dict], path: Path, target: float) -> None:
-    ppo = sorted(
-        [r for r in runs if r["framework"] == "ray_rllib" and int(r["num_workers"]) in [0, 1, 2, 4, 8, 16]],
+def _plot_learning_ppo(
+    runs: list[dict],
+    path: Path,
+    target: float,
+    framework: str = "ray_rllib",
+    title: str | None = None,
+) -> None:
+    series = sorted(
+        [r for r in runs if r["framework"] == framework and int(r["num_workers"]) in N_TICKS + [0]],
         key=lambda r: r["num_workers"],
     )
-    if not ppo:
+    if not series:
         return
     palette = ["#56B4E9", "#0072B2", "#009E73", "#E69F00", "#D55E00", "#CC79A7"]
     styles = ["-", "-", "--", "--", "-.", "-."]
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
     ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
-    for i, run in enumerate(ppo):
+    for i, run in enumerate(series):
         it = [x["iteration"] for x in run["iterations"]]
         rw = [x["episode_return_mean"] for x in run["iterations"]]
         ax.plot(
@@ -474,7 +486,7 @@ def _plot_learning_ppo(runs: list[dict], path: Path, target: float) -> None:
             linewidth=1.9,
             label=f"N = {run['num_workers']}",
         )
-    ax.set_title("PPO — kriva učenja")
+    ax.set_title(title or f"{ALGO_LABEL[framework]} — kriva učenja")
     ax.set_xlabel("Iteracija")
     ax.set_ylabel("Srednja nagrada epizode")
     ax.set_xlim(left=0)
@@ -604,6 +616,151 @@ def plot_lunarlander_gcp(results_root: Path) -> None:
     print(f"  Runovi: {', '.join(n for n, _ in seeds)}")
 
 
+_EVAL_LOG_RE = re.compile(
+    r"(ppo|appo|sac|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
+)
+_FW_TO_ALGO = {"ray_rllib": "ppo", "appo": "appo", "dqn": "dqn", "sac": "sac"}
+
+
+def _parse_eval_from_runlog(folder: Path) -> dict[tuple[str, int], tuple[float, float]]:
+    """algo, N → (mean, std) iz linija 'ppo_w1: mean=... ± ...'."""
+    found: dict[tuple[str, int], tuple[float, float]] = {}
+    logs = list(folder.glob("run.log")) + list(folder.glob("results/run.log"))
+    for log in logs:
+        text = log.read_text(encoding="utf-8", errors="replace")
+        for m in _EVAL_LOG_RE.finditer(text):
+            found[(m.group(1), int(m.group(2)))] = (float(m.group(3)), float(m.group(4)))
+    return found
+
+
+def _bipedalwalker_json_dirs(folder: Path) -> list[Path]:
+    dirs = []
+    nested = folder / "results"
+    if nested.is_dir():
+        dirs.append(nested)
+    dirs.append(folder)
+    return dirs
+
+
+def load_bipedalwalker_gcp_seeds(results_root: Path) -> list[tuple[str, list[dict]]]:
+    """
+    gcp_bipedalwalker_1 (PPO), _2 (PPO+APPO), gcp_bipedalwalkler_3 (SAC + kopija _2).
+    Kopije se preskaču po start_time.
+    """
+    folders = sorted(
+        set(results_root.glob("gcp_bipedalwalker_*"))
+        | set(results_root.glob("gcp_bipedalwalkler_*"))
+    )
+    seen_starts: set[tuple[str, int, float]] = set()
+    seeds: list[tuple[str, list[dict]]] = []
+    for folder in folders:
+        eval_by = _parse_eval_from_runlog(folder)
+        runs: list[dict] = []
+        seen_files: set[Path] = set()
+        for d in _bipedalwalker_json_dirs(folder):
+            for path in sorted(d.glob("*BipedalWalker*.json")):
+                if path in seen_files or path.name.startswith("summary_"):
+                    continue
+                seen_files.add(path)
+                data = json.loads(path.read_text(encoding="utf-8"))
+                n = int(data["num_workers"])
+                if n not in N_TICKS:
+                    continue
+                fw = data.get("framework", "")
+                key = (fw, n, round(float(data.get("start_time", 0)), 1))
+                if key in seen_starts:
+                    continue
+                seen_starts.add(key)
+                algo = _FW_TO_ALGO.get(fw, "")
+                ev = eval_by.get((algo, n))
+                if ev is not None:
+                    data["evaluation"] = {"mean_reward": ev[0], "std_reward": ev[1]}
+                runs.append(data)
+        if runs:
+            seeds.append((folder.name, runs))
+    return seeds
+
+
+def _find_bipedalwalker_monitor_csv(results_root: Path) -> Path | None:
+    """PPO seed 2 (w=1–16), najbliži lunarlander 'punom' monitoru."""
+    preferred = list(
+        results_root.glob(
+            "gcp_bipedalwalker_2/**/monitor_bipedalwalker_ppo_appo_sac_*.csv"
+        )
+    )
+    preferred = [p for p in preferred if p.stat().st_size > 10_000]
+    if preferred:
+        return max(preferred, key=lambda p: p.stat().st_size)
+    any_bw = [
+        p for p in results_root.glob("**/monitor_bipedalwalker_*.csv")
+        if p.stat().st_size > 10_000
+    ]
+    return max(any_bw, key=lambda p: p.stat().st_size) if any_bw else None
+
+
+def _write_runs_csv(seeds: list[tuple[str, list[dict]]], path: Path) -> None:
+    lines = [
+        "run,algo,N,duration_s,throughput_steps_s,train_best,train_final,n_iters,eval_mean,eval_std"
+    ]
+    for name, runs in seeds:
+        run_id = name.rsplit("_", 1)[-1]
+        for r in sorted(runs, key=lambda x: (_FW_TO_ALGO.get(x["framework"], ""), x["num_workers"])):
+            ev = r.get("evaluation") or {}
+            em = ev.get("mean_reward", "")
+            es = ev.get("std_reward", "")
+            em_s = f"{em:.2f}" if em != "" else ""
+            es_s = f"{es:.2f}" if es != "" else ""
+            lines.append(
+                f"{run_id},{_FW_TO_ALGO.get(r['framework'], r['framework'])},"
+                f"{int(r['num_workers'])},{r['duration_sec']:.1f},"
+                f"{r.get('avg_throughput_steps_per_sec', 0):.1f},"
+                f"{r.get('best_reward', 0):.2f},{r.get('final_reward', 0):.2f},"
+                f"{len(r.get('iterations') or [])},{em_s},{es_s}"
+            )
+    path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    print(f"  Runovi CSV: {path}")
+
+
+def plot_bipedalwalker_gcp(results_root: Path) -> None:
+    """Grafici za poglavlje 6.3 iz results/gcp_bipedalwalker_*/."""
+    seeds = load_bipedalwalker_gcp_seeds(results_root)
+    if not seeds:
+        print("  Nema results/gcp_bipedalwalker_*/*BipedalWalker*.json")
+        return
+
+    out = results_root / "plots" / "bipedalwalker"
+    out.mkdir(parents=True, exist_ok=True)
+    _thesis_style()
+
+    seeds = [(n, [r for r in runs if r["framework"] != "sac"]) for n, runs in seeds]
+    seeds = [(n, runs) for n, runs in seeds if runs]
+    buckets = aggregate_seeds(seeds)
+    algos = [a for a in ALGO_ORDER if a in buckets]
+    _plot_thr_speed_eff(buckets, algos, out, "bipedalwalker")
+    _plot_eval(buckets, algos, out, prefix="bipedalwalker", target=300, ylim=(-160, 340))
+
+    ppo_seeds = [runs for _n, runs in seeds if any(r["framework"] == "ray_rllib" for r in runs)]
+    ppo_seed = max(
+        ppo_seeds,
+        key=lambda runs: sum(1 for r in runs if r["framework"] == "ray_rllib"),
+    )
+    _plot_learning_ppo(ppo_seed, out / "bipedalwalker_ppo_kriva_ucenja.png", target=300)
+    appo_seed = next((runs for _n, runs in seeds if any(r["framework"] == "appo" for r in runs)), None)
+    if appo_seed:
+        _plot_learning_ppo(
+            appo_seed, out / "bipedalwalker_appo_kriva_ucenja.png",
+            target=300, framework="appo",
+        )
+
+    monitor_csv = _find_bipedalwalker_monitor_csv(results_root)
+    if monitor_csv is not None:
+        _plot_monitor(monitor_csv, out / "bipedalwalker_monitor.png")
+    _write_table(buckets, algos, out / "bipedalwalker_tabela.csv")
+    _write_runs_csv(seeds, results_root / "bipedalwalker_gcp_runs.csv")
+    print(f"\n  Grafici (poglavlje 6.3): {out}")
+    print(f"  Runovi: {', '.join(n for n, _ in seeds)}")
+
+
 def plot_all(results_dir: Path, env_filter: str | None = None) -> None:
     plots_dir = results_dir / "plots"
 
@@ -639,6 +796,11 @@ def main() -> None:
         action="store_true",
         help="Agregiraj results/gcp_lunarlander_* i nacrtaj grafike za poglavlje 6.2",
     )
+    parser.add_argument(
+        "--bipedalwalker-gcp",
+        action="store_true",
+        help="Agregiraj results/gcp_bipedalwalker_* i nacrtaj grafike za poglavlje 6.3",
+    )
     args = parser.parse_args()
 
     if args.cartpole_gcp:
@@ -646,6 +808,9 @@ def main() -> None:
         return
     if args.lunarlander_gcp:
         plot_lunarlander_gcp(Path(args.results))
+        return
+    if args.bipedalwalker_gcp:
+        plot_bipedalwalker_gcp(Path(args.results))
         return
 
     plot_all(Path(args.results), env_filter=args.env)
