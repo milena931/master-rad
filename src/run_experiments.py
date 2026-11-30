@@ -40,6 +40,8 @@ from train_ray import train as train_ray
 from train_appo import train as train_appo
 from train_sac import train as train_sac
 from train_dqn import train as train_dqn
+from ppo_vanilla import evaluate as evaluate_vanilla
+from ppo_vanilla import train as train_vanilla
 from evaluate_agent import evaluate as evaluate_agent
 
 ROOT = Path(__file__).parent.parent
@@ -182,6 +184,36 @@ def run_all_experiments(
                         ckpt_dir=ckpt_dir,
                     )
                     env_results.append(run_dict)
+
+            # ── Vanilla PPO (bez RLlib) ──────────────────────────────────────────
+            if "ppo_vanilla" in run_algos:
+                if "ppo_vanilla" not in env_cfg:
+                    print(f"\n  [PRESKAČEM] Vanilla PPO nije konfigurisan za {env_key}")
+                else:
+                    vanilla_params = dict(env_cfg["ppo_vanilla"])
+                    for n_workers in effective_workers:
+                        print(f"\n>>> Vanilla PPO | ray_actors={n_workers} | {env_id}")
+                        ckpt_dir = str(output_dir / "checkpoints" / f"ppo_vanilla_{env_key}_w{n_workers}")
+                        run = train_vanilla(
+                            env_id=env_id,
+                            num_workers=n_workers,
+                            max_iterations=effective_max_iter,
+                            target_reward=env_cfg["target_reward"],
+                            ray_address=ray_address,
+                            output_dir=str(output_dir),
+                            gif_dir=str(gif_dir) if gif_dir else None,
+                            evolution_every=env_cfg.get("evolution_every", 15),
+                            ppo_params=vanilla_params,
+                            checkpoint_dir=ckpt_dir,
+                        )
+                        run_dict = run.to_dict()
+                        _run_evaluation(
+                            run_dict, run, env_id, evaluate_episodes,
+                            gif_dir, algo_tag=f"ppo_vanilla_w{n_workers}",
+                            ckpt_dir=ckpt_dir,
+                            vanilla=True,
+                        )
+                        env_results.append(run_dict)
 
             # ── APPO run-ovi ─────────────────────────────────────────────────────
             if "appo" in run_algos:
@@ -363,6 +395,7 @@ def _run_evaluation(
     gif_dir,
     algo_tag: str,
     ckpt_dir: str,
+    vanilla: bool = False,
 ) -> None:
     """Pokreće post-trening evaluaciju i dodaje rezultate u run_dict."""
     if evaluate_episodes <= 0:
@@ -370,18 +403,27 @@ def _run_evaluation(
     ckpt = run.checkpoint_path
     if not ckpt or ckpt == "None":
         print(f"  [UPOZORENJE] Checkpoint nije sačuvan — evaluacija preskočena.")
-        print(f"  Proveri da li je {ckpt_dir} validan RLlib checkpoint.")
+        print(f"  Proveri da li je {ckpt_dir} validan checkpoint.")
         return
-    n_w = run_dict.get("num_workers", "?")
     print(f"\n>>> Evaluacija ({evaluate_episodes} epizoda) | {algo_tag}")
     try:
-        eval_result = evaluate_agent(
-            checkpoint_path=ckpt,
-            env_id=env_id,
-            n_episodes=evaluate_episodes,
-            gif_dir=str(gif_dir) if gif_dir else None,
-            gif_tag=algo_tag,
-        )
+        if vanilla:
+            eval_result = evaluate_vanilla(
+                checkpoint_path=ckpt,
+                env_id=env_id,
+                n_episodes=evaluate_episodes,
+                max_steps=1600,
+                gif_dir=str(gif_dir) if gif_dir else None,
+                gif_tag=algo_tag,
+            )
+        else:
+            eval_result = evaluate_agent(
+                checkpoint_path=ckpt,
+                env_id=env_id,
+                n_episodes=evaluate_episodes,
+                gif_dir=str(gif_dir) if gif_dir else None,
+                gif_tag=algo_tag,
+            )
         run_dict["evaluation"] = {
             "n_episodes": eval_result["n_episodes"],
             "mean_reward": eval_result["mean"],
@@ -418,6 +460,7 @@ def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
         print(line)
 
     _print_speedup_table(results, framework="ray_rllib", label="PPO")
+    _print_speedup_table(results, framework="ppo_vanilla", label="PPO vanilla")
     _print_speedup_table(results, framework="appo", label="APPO")
     _print_speedup_table(results, framework="sac", label="SAC")
     _print_speedup_table(results, framework="dqn", label="DQN")
@@ -499,8 +542,8 @@ def main() -> None:
         "--algo",
         nargs="+",
         default=["ppo"],
-        choices=["ppo", "appo", "sac", "dqn"],
-        help="Algoritmi za pokretanje. Primeri: --algo ppo  --algo appo  --algo dqn  --algo ppo appo sac dqn",
+        choices=["ppo", "appo", "sac", "dqn", "ppo_vanilla"],
+        help="Algoritmi. ppo_vanilla je PPO bez RLlib (samo BipedalWalker, HF hiperparametri).",
     )
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove za svaki env")
     parser.add_argument(

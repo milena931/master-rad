@@ -19,6 +19,9 @@
 #     (w=16 → 2 VM; w=32 → 4 VM)
 #     python src/run_experiments.py --envs bipedalwalker \
 #         --algo ppo appo sac --workers 1 2 4 8 16 32 --gif --evaluate 10
+#     Vanilla PPO (isti HF recept, Ray aktori, bez RLlib):
+#     python src/run_experiments.py --envs bipedalwalker \
+#         --algo ppo_vanilla --workers 1 2 4 8 16 32 --gif --evaluate 10
 #   Opšti multi-node (retko) — gcp/ray_cluster.yaml
 #     head: c3-standard-4 (4 vCPU, 16 GB)
 #     workers: c3-highcpu-8 preemptible
@@ -161,6 +164,25 @@ environments:
       sgd_minibatch_size: 4096
       num_sgd_iter: 10
       normalize_obs: true
+    # Vanilla PPO, bez RLlib. HF batch_size=64 (RLlib iznad drži 4096).
+    # n_envs=32 je fiksno; --workers samo deli env-e na Ray aktore.
+    ppo_vanilla:
+      lr: 0.0003
+      gamma: 0.999
+      gae_lambda: 0.95
+      ent_coef: 0.0
+      vf_coef: 0.5
+      max_grad_norm: 0.5
+      clip_range: 0.18
+      n_envs: 32
+      n_steps: 2048
+      batch_size: 64
+      n_epochs: 10
+      n_timesteps: 5_000_000
+      normalize_obs: true
+      clip_obs: 10.0
+      net_arch: [64, 64]
+      adam_eps: 1.0e-5
     appo_override:
       # Isti env-budžet kao PPO (80 × 65536), ali APPO hiperparametri.
       # clip 0.18 (PPO) na async podacima seče gradijent na 0 — zato plato −112.

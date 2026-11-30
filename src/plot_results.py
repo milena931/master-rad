@@ -42,6 +42,7 @@ RAY_COLOR = "steelblue"
 
 ALGO_LABEL = {
     "ray_rllib": "PPO",
+    "ppo_vanilla": "PPO vanilla",
     "appo": "APPO",
     "dqn": "DQN",
     "sac": "SAC",
@@ -49,17 +50,19 @@ ALGO_LABEL = {
 # Okabe–Ito, čitljivo u štampi i za daltonizam
 ALGO_COLOR = {
     "ray_rllib": "#0072B2",
+    "ppo_vanilla": "#882255",
     "appo": "#E69F00",
     "dqn": "#009E73",
     "sac": "#CC79A7",
 }
 ALGO_MARKER = {
     "ray_rllib": "o",
+    "ppo_vanilla": "P",
     "appo": "s",
     "dqn": "D",
     "sac": "^",
 }
-ALGO_ORDER = ["ray_rllib", "appo", "dqn", "sac"]
+ALGO_ORDER = ["ray_rllib", "ppo_vanilla", "appo", "dqn", "sac"]
 N_TICKS = [1, 2, 4, 8, 16]
 
 
@@ -434,7 +437,7 @@ def _plot_eval(
 ) -> None:
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
     ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
-    offsets = {"ray_rllib": -0.16, "appo": 0.0, "dqn": 0.16, "sac": 0.16}
+    offsets = {"ray_rllib": -0.16, "ppo_vanilla": 0.16, "appo": 0.0, "dqn": 0.16, "sac": 0.16}
     for fw in algos:
         ws = [w for w in _workers_in_ticks(buckets[fw]) if buckets[fw][w]["eval"]]
         if not ws:
@@ -617,9 +620,15 @@ def plot_lunarlander_gcp(results_root: Path) -> None:
 
 
 _EVAL_LOG_RE = re.compile(
-    r"(ppo|appo|sac|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
+    r"(ppo_vanilla|ppo|appo|sac|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
 )
-_FW_TO_ALGO = {"ray_rllib": "ppo", "appo": "appo", "dqn": "dqn", "sac": "sac"}
+_FW_TO_ALGO = {
+    "ray_rllib": "ppo",
+    "ppo_vanilla": "ppo_vanilla",
+    "appo": "appo",
+    "dqn": "dqn",
+    "sac": "sac",
+}
 
 
 def _parse_eval_from_runlog(folder: Path) -> dict[tuple[str, int], tuple[float, float]]:
