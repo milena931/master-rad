@@ -67,7 +67,7 @@ class TrainingRun:
 
 def save_run(run: TrainingRun, output_dir: Path) -> Path:
     output_dir.mkdir(parents=True, exist_ok=True)
-    # Ime fajla enkodira sve bitne parametre — lako za parsiranje
+    # Ime fajla enkodira sve bitne parametre - lako za parsiranje
     name = f"{run.framework}_{run.env_id.replace('/', '_')}_w{run.num_workers}.json"
     path = output_dir / name
     path.write_text(json.dumps(run.to_dict(), indent=2), encoding="utf-8")

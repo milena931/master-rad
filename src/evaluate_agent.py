@@ -1,7 +1,7 @@
 """
-evaluate_agent.py — Evaluacija sačuvanog agenta iz checkpointa.
+evaluate_agent.py - Evaluacija sačuvanog agenta iz checkpointa.
 
-Učitava Ray RLlib checkpoint (PPO, APPO, DQN ili SAC), pokreće N epizoda,
+Učitava Ray RLlib checkpoint (PPO, APPO ili DQN), pokreće N epizoda,
 računa prosečnu nagradu ± standardnu devijaciju i čuva best epizodu kao GIF.
 
 Primer korišćenja:
@@ -39,21 +39,16 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(line_buffering=True)
 
 
+class _ClipObsWrapper(gym.ObservationWrapper):
+    def observation(self, obs):
+        return np.clip(obs, self.observation_space.low, self.observation_space.high)
+
+
+def _make_clipped_bipedal(cfg):
+    return _ClipObsWrapper(gym.make("BipedalWalker-v3"))
+
+
 def _register_custom_envs() -> None:
-    """
-    Registruje custom env varijante koje su bile aktivne tokom treninga.
-
-    BipedalWalker checkpoint je snimljen sa env="BipedalWalker-v3-clipped"
-    (custom wrapper koji klipuje OOB opservacije). Mora biti registrovan
-    pre Algorithm.from_checkpoint(), inače RolloutWorker ne može da ga napravi.
-    """
-    class _ClipObsWrapper(gym.ObservationWrapper):
-        def observation(self, obs):
-            return np.clip(obs, self.observation_space.low, self.observation_space.high)
-
-    def _make_clipped_bipedal(cfg):
-        return _ClipObsWrapper(gym.make("BipedalWalker-v3"))
-
     register_env("BipedalWalker-v3-clipped", _make_clipped_bipedal)
 
 ROOT = Path(__file__).parent.parent
@@ -79,7 +74,7 @@ def _run_episodes_with_policy(
     max_steps: int,
 ) -> tuple[list[float], list]:
     """
-    Pokreće epizode koristeći samo Policy objekat — bez Ray workera.
+    Pokreće epizode koristeći samo Policy objekat - bez Ray workera.
 
     Mnogo lakše od učitavanja punog Algorithm-a:
     nema remote workera, nema Ray aktorskih procesa, mala potrošnja memorije.
@@ -133,11 +128,11 @@ def evaluate(
     posle treninga dok mašina još nije oslobodila memoriju.
 
     Vraća dict sa:
-      rewards        — lista nagrada po epizodi
-      mean           — prosek
-      std            — standardna devijacija
-      best_reward    — nagrada najboje epizode
-      gif_path       — putanja do GIF-a (ako gif_dir nije None)
+      rewards        - lista nagrada po epizodi
+      mean           - prosek
+      std            - standardna devijacija
+      best_reward    - nagrada najboje epizode
+      gif_path       - putanja do GIF-a (ako gif_dir nije None)
     """
     ckpt = Path(checkpoint_path)
     if not ckpt.is_absolute():
@@ -167,11 +162,9 @@ def evaluate(
     mean_r = float(np.mean(rewards))
     std_r = float(np.std(rewards))
 
-    print(f"\n{'─'*40}")
-    print(f"  Prosek:  {mean_r:.2f}  ±  {std_r:.2f}  (std)")
+    print(f"\n  Prosek:  {mean_r:.2f}  ±  {std_r:.2f}  (std)")
     print(f"  Min:     {min(rewards):.2f}")
-    print(f"  Max:     {max(rewards):.2f}")
-    print(f"{'─'*40}\n")
+    print(f"  Max:     {max(rewards):.2f}\n")
 
     gif_out: str | None = None
     if gif_dir and best_frames:

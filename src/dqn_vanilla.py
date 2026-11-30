@@ -1,26 +1,29 @@
 """Vanilla DQN za diskretne igre, bez RLlib.
 
 Hiperparametri: rl-baselines3-zoo hyperparams/dqn.yml (CartPole-v1, LunarLander-v3).
---workers je broj paralelnih env aktora. Mreža i replay ostaju na driveru.
+--workers je broj paralelnih env aktora (Ray ili Dask). Mreža i replay ostaju na driveru.
 HF recept je za 1 env, pa više workera menja podatke, ne loss.
 """
 
 from __future__ import annotations
 
+import argparse
 import os
 import sys
 import time
 from pathlib import Path
 
+import yaml
+
 import gymnasium as gym
 import numpy as np
-import ray
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
 from gymnasium.spaces import Discrete
 
 from metrics import TrainingRun, save_run
+from parallel_pool import ActorPool
 from play_game import build_evolution_gif, record_episode, save_gif
 
 ROOT = Path(__file__).parent.parent
@@ -112,7 +115,6 @@ def _update(q, target, opt, replay: Replay, batch: int, gamma: float, max_grad_n
     return float(loss.detach())
 
 
-@ray.remote(num_cpus=1)
 class DiscreteRolloutActor:
     def __init__(self, env_id: str, seed: int, hidden: tuple[int, ...]):
         torch.set_num_threads(1)
@@ -212,6 +214,7 @@ def train(
     checkpoint_dir: str | None = None,
     num_gpus: float = 0,
     seed: int = 0,
+    backend: str = "ray",
 ) -> TrainingRun:
     p = {**HF_DEFAULTS, **(dqn_params or {})}
     gamma, lr = float(p["gamma"]), float(p["lr"])
@@ -254,8 +257,9 @@ def train(
 
     n_actors = max(1, int(num_workers))
     chunk = max(1, train_freq // n_actors)
-    actors: list = []
-    print(f"\nVanilla DQN | {env_id} | aktori={n_actors} × {chunk} | budžet {n_timesteps:,}")
+    pool = ActorPool(backend, ray_address)
+    framework = "dqn_dask" if pool.backend == "dask" else "dqn_vanilla"
+    print(f"\nVanilla DQN | {pool.backend} | {env_id} | aktori={n_actors} × {chunk} | budžet {n_timesteps:,}")
     print(f"lr={lr} γ={gamma} batch={batch_size} train_freq={train_freq} grad={gradient_steps} | {device}")
     print("Nagrada u logu je ε-greedy. Evaluacija posle treninga je greedy.")
     print(f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Eps':>6} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9} | {'Loss':>8}")
@@ -265,13 +269,14 @@ def train(
     total = 0
     n_updates = 0
     try:
-        ray.init(address=ray_address, ignore_reinit_error=True) if ray_address else ray.init(ignore_reinit_error=True)
-        actors = [DiscreteRolloutActor.remote(env_id, seed + i, net_arch) for i in range(n_actors)]
+        pool.start(n_actors)
+        for i in range(n_actors):
+            pool.add(DiscreteRolloutActor, env_id, seed + i, net_arch)
         if gif_path:
             frames, reward = record_episode(env_id, max_steps=min(250, ep_limit))
             evolution.append(("Random (0 iteracija)", frames))
             print(f"  random nagrada={reward:.0f}")
-        run = TrainingRun(framework="dqn_vanilla", env_id=env_id, num_workers=n_actors)
+        run = TrainingRun(framework=framework, env_id=env_id, num_workers=n_actors)
         for i in range(max_iterations):
             if total >= n_timesteps:
                 break
@@ -283,7 +288,7 @@ def train(
             while window < log_every and total < n_timesteps:
                 eps = _eps(total, n_timesteps, exp_frac, eps0, eps1)
                 weights = {k: v.detach().cpu() for k, v in q.state_dict().items()}
-                parts = ray.get([a.rollout.remote(weights, eps, chunk) for a in actors])
+                parts = pool.call("rollout", weights, eps, chunk)
                 replay.add(
                     np.concatenate([p[0] for p in parts]),
                     np.concatenate([p[1] for p in parts]),
@@ -333,27 +338,21 @@ def train(
             _save(ckpt_file, q, env_id, net_arch, obs_dim, n_act)
             run.checkpoint_path = str(ckpt_file)
             print(f"\n  Checkpoint: {ckpt_file}")
-        for actor in actors:
-            try:
-                ray.kill(actor, no_restart=True)
-            except Exception:
-                pass
-        if ray.is_initialized():
-            ray.shutdown()
+        pool.close()
         saved = None
         if run is not None:
             saved = save_run(run, out_path)
             print(f"Prosečni throughput: {run.avg_throughput():.0f} koraka/sec\nMetrike: {saved}")
         if gif_path and run is not None:
             try:
-                _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device)
+                _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device, tag=framework)
             except Exception as exc:
                 print(f"  [UPOZORENJE] GIF: {exc}")
 
     return run
 
 
-def _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device) -> None:
+def _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device, tag="dqn_vanilla") -> None:
     gif_path.mkdir(parents=True, exist_ok=True)
     random_gif = gif_path / "random_agent.gif"
     if not random_gif.exists():
@@ -363,7 +362,7 @@ def _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device) -
     try:
         frames, reward = _greedy_episode(env_id, q, ep_limit, device)
         print(f"  naučen (w={n_actors}) nagrada={reward:.0f}")
-        save_gif(frames, gif_path / f"dqn_vanilla_w{n_actors}_trained.gif")
+        save_gif(frames, gif_path / f"{tag}_w{n_actors}_trained.gif")
     except Exception as exc:
         print(f"  [UPOZORENJE] trained GIF: {exc}")
     if len(evolution) >= 2:
@@ -372,7 +371,7 @@ def _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device) -
             evolution.append((f"Finalni | nagrada≈{reward:.0f}", frames))
         except Exception:
             pass
-        save_gif(build_evolution_gif(evolution), gif_path / f"dqn_vanilla_w{n_actors}_evolution.gif", fps=24)
+        save_gif(build_evolution_gif(evolution), gif_path / f"{tag}_w{n_actors}_evolution.gif", fps=24)
 
 
 def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=None, gif_dir=None, gif_tag="dqn_vanilla") -> dict:
@@ -407,9 +406,6 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=None, gif_dir=Non
 
 
 def main() -> None:
-    import argparse
-    import yaml
-
     parser = argparse.ArgumentParser(description="Vanilla DQN (CartPole, LunarLander)")
     parser.add_argument("--env", default="CartPole-v1")
     parser.add_argument("--workers", type=int, default=1)
@@ -424,6 +420,7 @@ def main() -> None:
     parser.add_argument("--gif-dir", default=None)
     parser.add_argument("--evolution-every", type=int, default=20)
     parser.add_argument("--checkpoint-dir", default=None)
+    parser.add_argument("--backend", choices=["ray", "dask"], default="ray")
     args = parser.parse_args()
 
     params: dict = {}
@@ -443,10 +440,11 @@ def main() -> None:
     n_iters = args.iterations if args.iterations is not None else (budget + log_every - 1) // log_every
     env_key = args.env.replace("/", "_").replace("-", "_").lower()
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
-    ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"dqn_vanilla_{env_key}_w{args.workers}")
+    prefix = "dqn_dask" if args.backend == "dask" else "dqn_vanilla"
+    ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"{prefix}_{env_key}_w{args.workers}")
     train(
         env_id=args.env, num_workers=args.workers, max_iterations=n_iters,
         target_reward=target, ray_address=args.ray_address, output_dir=args.output,
         gif_dir=gif_dir, evolution_every=args.evolution_every, dqn_params=params,
-        checkpoint_dir=ckpt, num_gpus=args.gpu, seed=args.seed,
+        checkpoint_dir=ckpt, num_gpus=args.gpu, seed=args.seed, backend=args.backend,
     )

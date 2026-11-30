@@ -43,29 +43,32 @@ RAY_COLOR = "steelblue"
 ALGO_LABEL = {
     "ray_rllib": "PPO",
     "ppo_vanilla": "PPO vanilla",
+    "ppo_dask": "PPO dask",
     "appo": "APPO",
     "dqn": "DQN",
     "dqn_vanilla": "DQN vanilla",
-    "sac": "SAC",
+    "dqn_dask": "DQN dask",
 }
-# Okabe–Ito, čitljivo u štampi i za daltonizam
+# Okabe-Ito, čitljivo u štampi i za daltonizam
 ALGO_COLOR = {
     "ray_rllib": "#0072B2",
     "ppo_vanilla": "#882255",
+    "ppo_dask": "#56B4E9",
     "appo": "#E69F00",
     "dqn": "#009E73",
     "dqn_vanilla": "#D55E00",
-    "sac": "#CC79A7",
+    "dqn_dask": "#AA4499",
 }
 ALGO_MARKER = {
     "ray_rllib": "o",
     "ppo_vanilla": "P",
+    "ppo_dask": "X",
     "appo": "s",
     "dqn": "D",
     "dqn_vanilla": "v",
-    "sac": "^",
+    "dqn_dask": "h",
 }
-ALGO_ORDER = ["ray_rllib", "ppo_vanilla", "appo", "dqn", "dqn_vanilla", "sac"]
+ALGO_ORDER = ["ray_rllib", "ppo_vanilla", "ppo_dask", "appo", "dqn", "dqn_vanilla", "dqn_dask"]
 N_TICKS = [1, 2, 4, 8, 16]
 
 
@@ -154,7 +157,7 @@ def plot_single_env(env_id: str, results_dir: Path, output_path: Path) -> None:
         return
 
     fig, axes = plt.subplots(1, 3, figsize=(15, 5))
-    fig.suptitle(f"Skalabilnost — {env_id}", fontsize=13, fontweight="bold")
+    fig.suptitle(f"Skalabilnost - {env_id}", fontsize=13, fontweight="bold")
 
     blues = plt.cm.Blues([0.45, 0.60, 0.75, 0.90])
 
@@ -214,7 +217,7 @@ def plot_single_env(env_id: str, results_dir: Path, output_path: Path) -> None:
 
 def plot_env_comparison(results_dir: Path, output_path: Path) -> None:
     """
-    Poredni grafik sva 3 okruženja — throughput i speedup.
+    Poredni grafik sva 3 okruženja - throughput i speedup.
     Ovo ide direktno u poglavlje 4 master rada.
     """
     env_labels = {
@@ -228,7 +231,7 @@ def plot_env_comparison(results_dir: Path, output_path: Path) -> None:
         return
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5))
-    fig.suptitle("Poređenje okruženja — Ray RLlib skalabilnost", fontsize=13, fontweight="bold")
+    fig.suptitle("Poređenje okruženja - Ray RLlib skalabilnost", fontsize=13, fontweight="bold")
 
     colors = list(ENV_COLORS.values())
 
@@ -288,7 +291,7 @@ def _mean_std(vals: list[float]) -> tuple[float, float]:
 
 
 def _dedupe_runs(runs: list[dict]) -> list[dict]:
-    """Poslednji zapis za (framework, workers) — APPO w=0 se kod nas čuva kao drugi w=1."""
+    """Poslednji zapis za (framework, workers) - APPO w=0 se kod nas čuva kao drugi w=1."""
     by: dict[tuple[str, int], dict] = {}
     for r in runs:
         by[(r["framework"], int(r["num_workers"]))] = r
@@ -440,7 +443,10 @@ def _plot_eval(
 ) -> None:
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
     ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
-    offsets = {"ray_rllib": -0.16, "ppo_vanilla": 0.16, "appo": 0.0, "dqn": 0.16, "dqn_vanilla": 0.32, "sac": 0.16}
+    offsets = {
+        "ray_rllib": -0.24, "ppo_vanilla": -0.08, "ppo_dask": 0.08, "appo": 0.0,
+        "dqn": 0.16, "dqn_vanilla": 0.24, "dqn_dask": 0.40,
+    }
     for fw in algos:
         ws = [w for w in _workers_in_ticks(buckets[fw]) if buckets[fw][w]["eval"]]
         if not ws:
@@ -492,7 +498,7 @@ def _plot_learning_ppo(
             linewidth=1.9,
             label=f"N = {run['num_workers']}",
         )
-    ax.set_title(title or f"{ALGO_LABEL[framework]} — kriva učenja")
+    ax.set_title(title or f"{ALGO_LABEL[framework]} - kriva učenja")
     ax.set_xlabel("Iteracija")
     ax.set_ylabel("Srednja nagrada epizode")
     ax.set_xlim(left=0)
@@ -534,7 +540,10 @@ def load_lunarlander_gcp_seeds(results_root: Path) -> list[tuple[str, list[dict]
                     continue
                 eval_by[(int(row["run"]), row["algo"], int(row["N"]))] = float(row["eval_mean"])
 
-    fw_to_algo = {"ray_rllib": "ppo", "appo": "appo", "dqn": "dqn", "dqn_vanilla": "dqn_vanilla"}
+    fw_to_algo = {
+        "ray_rllib": "ppo", "appo": "appo", "dqn": "dqn",
+        "dqn_vanilla": "dqn_vanilla", "dqn_dask": "dqn_dask",
+    }
     seeds: list[tuple[str, list[dict]]] = []
     for folder in sorted(results_root.glob("gcp_lunarlander_*")):
         res = folder / "results"
@@ -623,15 +632,16 @@ def plot_lunarlander_gcp(results_root: Path) -> None:
 
 
 _EVAL_LOG_RE = re.compile(
-    r"(dqn_vanilla|ppo_vanilla|ppo|appo|sac|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
+    r"(dqn_dask|dqn_vanilla|ppo_dask|ppo_vanilla|ppo|appo|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
 )
 _FW_TO_ALGO = {
     "ray_rllib": "ppo",
     "ppo_vanilla": "ppo_vanilla",
+    "ppo_dask": "ppo_dask",
     "appo": "appo",
     "dqn": "dqn",
     "dqn_vanilla": "dqn_vanilla",
-    "sac": "sac",
+    "dqn_dask": "dqn_dask",
 }
 
 
@@ -657,7 +667,7 @@ def _bipedalwalker_json_dirs(folder: Path) -> list[Path]:
 
 def load_bipedalwalker_gcp_seeds(results_root: Path) -> list[tuple[str, list[dict]]]:
     """
-    gcp_bipedalwalker_1 (PPO), _2 (PPO+APPO), gcp_bipedalwalkler_3 (SAC + kopija _2).
+    gcp_bipedalwalker_1 (PPO), _2 (PPO+APPO), gcp_bipedalwalkler_3 (kopija _2).
     Kopije se preskaču po start_time.
     """
     folders = sorted(
@@ -695,7 +705,7 @@ def load_bipedalwalker_gcp_seeds(results_root: Path) -> list[tuple[str, list[dic
 
 
 def _find_bipedalwalker_monitor_csv(results_root: Path) -> Path | None:
-    """PPO seed 2 (w=1–16), najbliži lunarlander 'punom' monitoru."""
+    """PPO seed 2 (w=1-16), najbliži lunarlander 'punom' monitoru."""
     preferred = list(
         results_root.glob(
             "gcp_bipedalwalker_2/**/monitor_bipedalwalker_ppo_appo_sac_*.csv"

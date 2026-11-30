@@ -8,7 +8,7 @@ Ista definicija eksperimenata (`config/experiments.yaml`) važi lokalno i na GCP
 
 | Komponenta | Opis |
 |---|---|
-| **Algoritmi** | PPO, APPO, DQN (diskretne akcije), SAC (kontinualne akcije) |
+| **Algoritmi** | PPO, APPO, DQN (diskretne akcije) |
 | **Okruženja** | CartPole-v1, LunarLander-v3, BipedalWalker-v3 |
 | **Skalabilnost** | lokalno 1/2/4; GCP do 16 (CartPole/LL) odnosno 32 (BipedalWalker) |
 | **Metrike** | Throughput (koraci/s), speedup, efikasnost, eval mean ± std |
@@ -17,11 +17,11 @@ Ista definicija eksperimenata (`config/experiments.yaml`) važi lokalno i na GCP
 
 Koji algoritam ide na koji env:
 
-| | PPO | APPO | DQN | SAC |
-|---|---|---|---|---|
-| CartPole | da | da | da | — |
-| LunarLander | da | da | da | — |
-| BipedalWalker | da | da | — | da |
+| | PPO | APPO | DQN |
+|---|---|---|---|
+| CartPole | da | da | da |
+| LunarLander | da | da | da |
+| BipedalWalker | da | da | — |
 
 ## Struktura
 
@@ -34,7 +34,6 @@ master-rad/
 │   ├── train_ray.py                  # PPO
 │   ├── train_appo.py                 # APPO
 │   ├── train_dqn.py                  # DQN
-│   ├── train_sac.py                  # SAC
 │   ├── evaluate_agent.py             # eval mean ± std + best GIF
 │   ├── play_game.py                  # snimanje epizoda / evolution GIF
 │   ├── plot_results.py               # grafikoni iz JSON rezultata
@@ -84,7 +83,7 @@ python src/run_experiments.py --envs lunarlander \
 
 # BipedalWalker (lokalno w=4, ~30–60 min za PPO)
 python src/run_experiments.py --envs bipedalwalker \
-    --algo ppo appo sac --workers 4 --gif --evaluate 10 --monitor
+    --algo ppo appo --workers 4 --gif --evaluate 10 --monitor
 ```
 
 Samo PPO (default `--algo ppo`):
@@ -116,7 +115,7 @@ python src/monitor_resources.py --plot results/monitor_cartpole_ppo_....csv
 |---|---|---|---|---|
 | `cartpole` | CartPole-v1 | diskretne | PPO/APPO ~80 iter; DQN 100k koraka | lokalno ili GCP |
 | `lunarlander` | LunarLander-v3 | diskretne | PPO/APPO ~1M koraka (65 × 16384); DQN 100k | lokalno ili GCP |
-| `bipedalwalker` | BipedalWalker-v3 | kontinualne | PPO/APPO ~5.2M koraka (80 × 65536); SAC 512k | preporučeno GCP |
+| `bipedalwalker` | BipedalWalker-v3 | kontinualne | PPO/APPO ~5.2M koraka (80 × 65536) | preporučeno GCP |
 
 Ciljne nagrade: CartPole 450, LunarLander 200, BipedalWalker 300.
 
@@ -154,7 +153,7 @@ ray attach gcp/ray_cluster_bipedalwalker.yaml
 # Na VM-u:
 cd ~/master-rad
 python src/run_experiments.py --envs bipedalwalker \
-    --algo ppo appo sac --workers 1 2 4 8 16 32 --gif --evaluate 10 --monitor \
+    --algo ppo appo --workers 1 2 4 8 16 32 --gif --evaluate 10 --monitor \
     | tee results/run.log
 mkdir -p results/gcp
 ray rsync-down gcp/ray_cluster_bipedalwalker.yaml ~/master-rad/results/ ./results/gcp/

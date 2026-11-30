@@ -3,7 +3,7 @@
 #
 # Hiperparametri su podeljeni u dva nivoa:
 #   ppo_defaults / appo_defaults / dqn_defaults  — zajednički za sve envove
-#   ppo_override / appo_override / dqn_override / sac_override — specifični za env
+#   ppo_override / appo_override / dqn_override — specifični za env
 #
 # Referentni modeli (SB3 RL Zoo / HuggingFace):
 #   PPO: https://github.com/DLR-RM/rl-baselines3-zoo/blob/master/hyperparams/ppo.yml
@@ -18,13 +18,16 @@
 #     workers: c3-highcpu-8 preemptible, autoscale 0–8     ~$0.09/h po VM
 #     (w=16 → 2 VM; w=32 → 4 VM)
 #     python src/run_experiments.py --envs bipedalwalker \
-#         --algo ppo appo sac --workers 1 2 4 8 16 32 --gif --evaluate 10
+#         --algo ppo appo --workers 1 2 4 8 16 32 --gif --evaluate 10
 #     Vanilla PPO (isti HF recept, Ray aktori, bez RLlib):
 #     python src/run_experiments.py --envs bipedalwalker \
 #         --algo ppo_vanilla --workers 1 2 4 8 16 32 --gif --evaluate 10
 #     Vanilla DQN (CartPole 50k, LunarLander 100k, Ray aktori, bez RLlib):
 #     python src/run_experiments.py --envs cartpole lunarlander \
 #         --algo dqn_vanilla --workers 1 2 4 8 --gif --evaluate 10
+#     Isti vanilla PPO/DQN preko Dask aktora (poredjenje sa Ray):
+#     python src/run_experiments.py --envs bipedalwalker --algo ppo_dask --workers 1 8
+#     python src/run_experiments.py --envs cartpole lunarlander --algo dqn_dask --workers 1 8
 #   Opšti multi-node (retko) — gcp/ray_cluster.yaml
 #     head: c3-standard-4 (4 vCPU, 16 GB)
 #     workers: c3-highcpu-8 preemptible
@@ -233,26 +236,6 @@ environments:
       use_circular_buffer: false
       normalize_obs: true
       grad_clip: 40
-    # SAC BipedalWalker — SB3 hiperparametri gde Ray dozvoljava.
-    # Bez gSDE, log_std_init=-3 gasi exploraciju (std≈0.05) → zauvek -95.
-    # MeanStdFilter je potreban RLlib-u (SB3 normalize=False radi zbog SDE).
-    # 500 iter × 1024 koraka = 512k. 64 SGD / 1024 koraka: ~45 min, uči.
-    sac_max_iterations: 500
-    sac_evolution_every: 100
-    sac_override:
-      lr: 0.00073
-      gamma: 0.98
-      tau: 0.02
-      train_batch_size: 256
-      rollout_fragment_length: 64
-      min_sample_timesteps_per_iteration: 1024
-      buffer_size: 300_000
-      learning_starts: 10_000
-      gradient_steps: 64
-      target_update_freq: 1
-      net_arch: [400, 300]
-      normalize_obs: true
-      print_every: 1
 
 # Skalabilnost lokalno (laptop). GCP: CartPole/LL 1 2 4 8 16; BipedalWalker +32.
 worker_counts: [1, 2, 4]
@@ -289,7 +272,7 @@ appo_defaults:
 
 # DQN default vrednosti — diskretne akcije, off-policy
 # Aktivan samo za envove koji imaju dqn_override (CartPole, LunarLander).
-# BipedalWalker ima kontinualne akcije → DQN ne važi, koristiti SAC.
+# BipedalWalker ima kontinualne akcije → DQN ne važi.
 dqn_defaults:
   lr: 0.001
   gamma: 0.99

@@ -12,9 +12,9 @@ Zašto Ray RLlib:
   Može da skalira na više mašina (GCP klaster).
 
 GIF-ovi koje ovaj fajl generiše (ako se zada --gif):
-  - random_agent.gif       — agent pre treninga (haos)
-  - ray_wN_trained.gif     — naučen agent sa N workera
-  - ray_wN_evolution.gif   — kako je agent napredovao tokom treninga
+  - random_agent.gif       - agent pre treninga (haos)
+  - ray_wN_trained.gif     - naučen agent sa N workera
+  - ray_wN_evolution.gif   - kako je agent napredovao tokom treninga
 """
 
 from __future__ import annotations
@@ -31,6 +31,12 @@ from ray.rllib.algorithms.ppo import PPOConfig
 from ray.tune import register_env
 
 from metrics import TrainingRun, save_run
+from play_game import (
+    build_evolution_gif,
+    record_episode,
+    record_ray_algo,
+    save_gif,
+)
 
 
 class _ClipObsWrapper(gym.ObservationWrapper):
@@ -45,21 +51,13 @@ class _ClipObsWrapper(gym.ObservationWrapper):
         return np.clip(obs, self.observation_space.low, self.observation_space.high)
 
 
-def _register_clipped_envs() -> None:
-    """Registruje klipovane verzije envova koji imaju OOB opservacije."""
-    def _make_clipped_bipedal(cfg):
-        env = gym.make("BipedalWalker-v3")
-        return _ClipObsWrapper(env)
+def _make_clipped_bipedal(cfg):
+    return _ClipObsWrapper(gym.make("BipedalWalker-v3"))
 
+
+def _register_clipped_envs() -> None:
     register_env("BipedalWalker-v3-clipped", _make_clipped_bipedal)
 
-
-from play_game import (
-    build_evolution_gif,
-    record_episode,
-    record_ray_algo,
-    save_gif,
-)
 
 ROOT = Path(__file__).parent.parent
 
@@ -100,16 +98,16 @@ def build_config(
     Sa N runner-a, svaki sakuplja ~train_batch_size/N koraka.
     Za BipedalWalker (SB3 ref): n_steps=2048 × n_envs=32 = 65536.
 
-    minibatch_size — veličina mini-batch-a pri SGD koraku (SB3: batch_size).
+    minibatch_size - veličina mini-batch-a pri SGD koraku (SB3: batch_size).
                      Ako None, RLlib koristi podrazumevanu vrednost.
-    num_epochs     — broj SGD prolaza po iteraciji (SB3: n_epochs).
-    normalize_obs  — normalizacija opservacija MeanStdFilter-om (SB3: norm_obs).
+    num_epochs     - broj SGD prolaza po iteraciji (SB3: n_epochs).
+    normalize_obs  - normalizacija opservacija MeanStdFilter-om (SB3: norm_obs).
 
     Env-specifični parametri (iz ppo_override u experiments.yaml):
-      gamma     — discount faktor: 0.999 za duge epizode (BipedalWalker)
-      gae_lambda — GAE parametar za procenu advantage
-      ent_coef  — entropy koeficijent
-      clip_range — PPO clip parametar
+      gamma     - discount faktor: 0.999 za duge epizode (BipedalWalker)
+      gae_lambda - GAE parametar za procenu advantage
+      ent_coef  - entropy koeficijent
+      clip_range - PPO clip parametar
     """
     training_kwargs: dict = dict(
         train_batch_size=train_batch_size,
@@ -165,7 +163,7 @@ def _save_checkpoint(algo, ckpt_path: Path) -> str | None:
       - Novi API:  algo.save(dir)            → TrainingResult sa .checkpoint.path
 
     Nakon svake metode proverava da li direktorijum zaista sadrži checkpoint
-    fajlove pre nego što vrati putanju — izbegava vraćanje pogrešnih putanja.
+    fajlove pre nego što vrati putanju - izbegava vraćanje pogrešnih putanja.
     """
     ckpt_path.mkdir(parents=True, exist_ok=True)
 
@@ -233,10 +231,10 @@ def train(
     """
     Trenira PPO agenta sa Ray RLlib.
 
-    ppo_params — env-specifični PPO hiperparametri (iz experiments.yaml ppo_override).
+    ppo_params - env-specifični PPO hiperparametri (iz experiments.yaml ppo_override).
                  Prepisuju default vrednosti. Npr. za BipedalWalker:
                    {"gamma": 0.999, "gae_lambda": 0.95, "ent_coef": 0.001, ...}
-    checkpoint_dir — folder u koji se čuva checkpoint posle treninga.
+    checkpoint_dir - folder u koji se čuva checkpoint posle treninga.
                      Ako None, checkpoint se ne čuva.
                      Putanja se upisuje u run.checkpoint_path.
     """

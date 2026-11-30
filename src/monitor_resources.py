@@ -5,7 +5,7 @@ Koristi /proc (nema dodatnih paketa). Namenjeno laptopu i GCP VM-u.
 
 Samostalno (druga terminal sesija, ili u pozadini):
   python src/monitor_resources.py --out results/monitor.csv --interval 2
-  # Ctrl+C kad trening završi — ispisuje prosek/max
+  # Ctrl+C kad trening završi - ispisuje prosek/max
 
 Uz orkestrator:
   python src/run_experiments.py --envs cartpole --algo ppo --monitor --gif
@@ -24,6 +24,16 @@ import signal
 import sys
 import time
 from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+
+_MONITOR_STOP = False
+
+
+def _request_monitor_stop(*_args) -> None:
+    global _MONITOR_STOP
+    _MONITOR_STOP = True
 
 
 def _read_cpu_times() -> tuple[int, int]:
@@ -77,14 +87,12 @@ def _cpu_percent(prev: tuple[int, int], cur: tuple[int, int]) -> float:
 
 
 def run_monitor(out_path: Path, interval: float) -> None:
+    global _MONITOR_STOP
     out_path.parent.mkdir(parents=True, exist_ok=True)
-    stop = {"flag": False}
+    _MONITOR_STOP = False
 
-    def _stop(*_args) -> None:
-        stop["flag"] = True
-
-    signal.signal(signal.SIGINT, _stop)
-    signal.signal(signal.SIGTERM, _stop)
+    signal.signal(signal.SIGINT, _request_monitor_stop)
+    signal.signal(signal.SIGTERM, _request_monitor_stop)
 
     prev = _read_cpu_times()
     time.sleep(min(interval, 1.0))
@@ -111,7 +119,7 @@ def run_monitor(out_path: Path, interval: float) -> None:
         writer.writeheader()
         f.flush()
 
-        while not stop["flag"]:
+        while not _MONITOR_STOP:
             cur = _read_cpu_times()
             cpu = _cpu_percent(prev, cur)
             prev = cur
@@ -134,7 +142,7 @@ def run_monitor(out_path: Path, interval: float) -> None:
             f.flush()
             rows.append(row)
             deadline = now + interval
-            while not stop["flag"] and time.time() < deadline:
+            while not _MONITOR_STOP and time.time() < deadline:
                 time.sleep(min(0.2, deadline - time.time()))
 
     _print_summary(out_path, rows)
@@ -166,9 +174,6 @@ def _print_summary(out_path: Path, rows: list[dict]) -> None:
 
 
 def plot_csv(csv_path: Path) -> Path:
-    import matplotlib.pyplot as plt
-    import pandas as pd
-
     df = pd.read_csv(csv_path)
     fig, axes = plt.subplots(2, 1, sharex=True, figsize=(10, 6))
     axes[0].plot(df["elapsed_sec"], df["cpu_pct"], color="tab:blue")
@@ -208,7 +213,7 @@ def main() -> None:
     if not args.out:
         parser.error("treba --out PATH ili --plot CSV")
     if not Path("/proc/stat").exists():
-        print("  [monitor] treba Linux /proc — ovaj skript nije za ovaj OS.", file=sys.stderr)
+        print("  [monitor] treba Linux /proc - ovaj skript nije za ovaj OS.", file=sys.stderr)
         sys.exit(1)
     run_monitor(Path(args.out), max(args.interval, 0.5))
 

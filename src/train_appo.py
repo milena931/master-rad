@@ -8,14 +8,14 @@ APPO (Asynchronous Proximal Policy Optimization):
   - clip_param 0.4 (APPO default); PPO clip 0.2 na async podacima seče update
 
 Zašto porediti sa PPO:
-  PPO  — sinhroni: learner čeka sve radnike
-  APPO — asinhroni: learner ne čeka
+  PPO  - sinhroni: learner čeka sve radnike
+  APPO - asinhroni: learner ne čeka
   Isti env-budžet, različito izvršavanje (sync vs async).
 
 GIF-ovi koje ovaj fajl generiše (ako se zada --gif):
-  - random_agent.gif       — agent pre treninga
-  - appo_wN_trained.gif    — naučen agent sa N workera
-  - appo_wN_evolution.gif  — napredak tokom treninga
+  - random_agent.gif       - agent pre treninga
+  - appo_wN_trained.gif    - naučen agent sa N workera
+  - appo_wN_evolution.gif  - napredak tokom treninga
 """
 
 from __future__ import annotations
@@ -52,30 +52,22 @@ _CLIPPED_ENV_MAP = {
 }
 
 
+class _ClipObsWrapper(gym.ObservationWrapper):
+    def observation(self, obs):
+        return np.clip(obs, self.observation_space.low, self.observation_space.high)
+
+
+def _make_bipedal_clipped(cfg):
+    return _ClipObsWrapper(gym.make("BipedalWalker-v3"))
+
+
+def _make_lunar_clipped(cfg):
+    return _ClipObsWrapper(gym.make("LunarLander-v3"))
+
+
 def _register_clipped_envs() -> None:
-    """Klipuje opservacije u Box granice.
-
-    LunarLander-v3 i BipedalWalker-v3 mogu da vrate vrednosti van space-a
-    (npr. visina landera y>2.5). RLlib preprocessor tad diže ValueError.
-    """
-
-    def _make_clipped(base_id: str):
-        def _factory(cfg):
-            import numpy as _np
-            import gymnasium as _gym
-
-            class _ClipWrapper(_gym.ObservationWrapper):
-                def observation(self, obs):
-                    return _np.clip(
-                        obs, self.observation_space.low, self.observation_space.high
-                    )
-
-            return _ClipWrapper(_gym.make(base_id))
-
-        return _factory
-
-    register_env("BipedalWalker-v3-clipped", _make_clipped("BipedalWalker-v3"))
-    register_env("LunarLander-v3-clipped", _make_clipped("LunarLander-v3"))
+    register_env("BipedalWalker-v3-clipped", _make_bipedal_clipped)
+    register_env("LunarLander-v3-clipped", _make_lunar_clipped)
 
 
 def _resolve_env_id(env_id: str) -> str:
@@ -106,19 +98,19 @@ def build_config(
     """
     Pravi APPO konfiguraciju za Ray RLlib.
 
-    num_env_runners       — broj asinhronih env radnika.
-    rollout_fragment_length — koraka koje svaki worker skupi pre slanja learner-u.
-    train_batch_size      — ukupno koraka pre svakog gradient update-a.
-    clip_param            — PPO-style clipping (u yaml: 0.4, APPO default).
-    num_sgd_iter          — SGD prolaza po batchu (1 za async; više → staleness).
-    gae_lambda            — GAE faktor.
-    grad_clip             — maksimalna norma gradijenta (RLlib APPO default: 40).
-    normalize_obs         — MeanStdFilter (potrebno za BipedalWalker).
-    min_time_s_per_iteration — 0; gating ide preko min_sample, ne preko zida od 10s.
-    min_sample_timesteps_per_iteration — koliko env koraka mora da se sakupi po
+    num_env_runners       - broj asinhronih env radnika.
+    rollout_fragment_length - koraka koje svaki worker skupi pre slanja learner-u.
+    train_batch_size      - ukupno koraka pre svakog gradient update-a.
+    clip_param            - PPO-style clipping (u yaml: 0.4, APPO default).
+    num_sgd_iter          - SGD prolaza po batchu (1 za async; više → staleness).
+    gae_lambda            - GAE faktor.
+    grad_clip             - maksimalna norma gradijenta (RLlib APPO default: 40).
+    normalize_obs         - MeanStdFilter (potrebno za BipedalWalker).
+    min_time_s_per_iteration - 0; gating ide preko min_sample, ne preko zida od 10s.
+    min_sample_timesteps_per_iteration - koliko env koraka mora da se sakupi po
         algo.train(). Default = train_batch_size. Bez ovoga APPO (async) vraća
         prazne iteracije od ~0.2s.
-    vtrace                — obavezno True u Ray 2.56.
+    vtrace                - obavezno True u Ray 2.56.
     """
     obs_filter = "MeanStdFilter" if normalize_obs else "NoFilter"
 
@@ -234,7 +226,7 @@ def train(
     """
     Trenira APPO agenta sa Ray RLlib.
 
-    appo_params — env-specifični hiperparametri (iz experiments.yaml appo_override).
+    appo_params - env-specifični hiperparametri (iz experiments.yaml appo_override).
                   Podržani ključevi: lr, entropy_coeff, vf_loss_coeff, gae_lambda,
                                      gamma, clip_param, num_sgd_iter, sgd_minibatch_size,
                                      rollout_fragment_length, train_batch_size,

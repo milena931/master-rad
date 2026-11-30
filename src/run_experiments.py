@@ -38,7 +38,6 @@ import yaml
 
 from train_ray import train as train_ray
 from train_appo import train as train_appo
-from train_sac import train as train_sac
 from train_dqn import train as train_dqn
 from ppo_vanilla import evaluate as evaluate_vanilla
 from ppo_vanilla import train as train_vanilla
@@ -75,27 +74,26 @@ def run_all_experiments(
     """
     Pokreće eksperimente za sve tražene envove.
 
-    algorithms       — lista algoritama: ["ppo"], ["appo"] ili ["ppo", "appo", "sac", "dqn"].
+    algorithms       - lista algoritama: ["ppo"], ["appo"] ili ["ppo", "appo", "dqn"].
                        Default: ["ppo"]
-    scaling_only     — ako True, za envove koji imaju scaling_max_iterations/
+    scaling_only     - ako True, za envove koji imaju scaling_max_iterations/
                        scaling_worker_counts u config-u, koristi te vrednosti.
-    evaluate_episodes — ako > 0, posle svakog treninga pokrene N epizoda za mean ± std.
-    max_iterations_override — ako je dato, prepisuje max_iterations iz config-a za sve envove.
+    evaluate_episodes - ako > 0, posle svakog treninga pokrene N epizoda za mean ± std.
+    max_iterations_override - ako je dato, prepisuje max_iterations iz config-a za sve envove.
                        Korisno za brze testove: --max-iterations 30.
-    monitor          — ako True, u pozadini snima CPU/RAM u results/monitor_*.csv.
+    monitor          - ako True, u pozadini snima CPU/RAM u results/monitor_*.csv.
     """
     cfg = load_config(config_path)
     workers = worker_counts or cfg["worker_counts"]
     ppo_defaults = cfg.get("ppo_defaults", cfg.get("ppo", {}))
     appo_defaults = cfg.get("appo_defaults", {})
-    sac_defaults = cfg.get("sac_defaults", {})
     dqn_defaults = cfg.get("dqn_defaults", {})
     run_algos = algorithms or ["ppo"]
     all_results: dict[str, list[dict]] = {}
     monitor_proc: subprocess.Popen | None = None
 
     print(f"\n{'#'*65}")
-    print(f"  MASTER RAD — {'SCALING STUDY' if scaling_only else 'SKALABILNOST EKSPERIMENTI'}")
+    print(f"  MASTER RAD - {'SCALING STUDY' if scaling_only else 'SKALABILNOST EKSPERIMENTI'}")
     print(f"  Okruženja: {env_keys}")
     print(f"  Algoritmi: {run_algos}")
     print(f"  Workers:   {workers}")
@@ -157,7 +155,6 @@ def run_all_experiments(
 
             env_results: list[dict] = []
 
-            # ── PPO run-ovi ──────────────────────────────────────────────────────
             if "ppo" in run_algos:
                 for n_workers in effective_workers:
                     print(f"\n>>> PPO | env_runners={n_workers} | {env_id}")
@@ -187,37 +184,39 @@ def run_all_experiments(
                     )
                     env_results.append(run_dict)
 
-            # ── Vanilla PPO (bez RLlib) ──────────────────────────────────────────
-            if "ppo_vanilla" in run_algos:
+            for algo, backend in (("ppo_vanilla", "ray"), ("ppo_dask", "dask")):
+                if algo not in run_algos:
+                    continue
                 if "ppo_vanilla" not in env_cfg:
                     print(f"\n  [PRESKAČEM] Vanilla PPO nije konfigurisan za {env_key}")
-                else:
-                    vanilla_params = dict(env_cfg["ppo_vanilla"])
-                    for n_workers in effective_workers:
-                        print(f"\n>>> Vanilla PPO | ray_actors={n_workers} | {env_id}")
-                        ckpt_dir = str(output_dir / "checkpoints" / f"ppo_vanilla_{env_key}_w{n_workers}")
-                        run = train_vanilla(
-                            env_id=env_id,
-                            num_workers=n_workers,
-                            max_iterations=effective_max_iter,
-                            target_reward=env_cfg["target_reward"],
-                            ray_address=ray_address,
-                            output_dir=str(output_dir),
-                            gif_dir=str(gif_dir) if gif_dir else None,
-                            evolution_every=env_cfg.get("evolution_every", 15),
-                            ppo_params=vanilla_params,
-                            checkpoint_dir=ckpt_dir,
-                        )
-                        run_dict = run.to_dict()
-                        _run_evaluation(
-                            run_dict, run, env_id, evaluate_episodes,
-                            gif_dir, algo_tag=f"ppo_vanilla_w{n_workers}",
-                            ckpt_dir=ckpt_dir,
-                            vanilla=True,
-                        )
-                        env_results.append(run_dict)
+                    continue
+                vanilla_params = dict(env_cfg["ppo_vanilla"])
+                label = "Dask" if backend == "dask" else "Ray"
+                for n_workers in effective_workers:
+                    print(f"\n>>> Vanilla PPO ({label}) | actors={n_workers} | {env_id}")
+                    ckpt_dir = str(output_dir / "checkpoints" / f"{algo}_{env_key}_w{n_workers}")
+                    run = train_vanilla(
+                        env_id=env_id,
+                        num_workers=n_workers,
+                        max_iterations=effective_max_iter,
+                        target_reward=env_cfg["target_reward"],
+                        ray_address=ray_address,
+                        output_dir=str(output_dir),
+                        gif_dir=str(gif_dir) if gif_dir else None,
+                        evolution_every=env_cfg.get("evolution_every", 15),
+                        ppo_params=vanilla_params,
+                        checkpoint_dir=ckpt_dir,
+                        backend=backend,
+                    )
+                    run_dict = run.to_dict()
+                    _run_evaluation(
+                        run_dict, run, env_id, evaluate_episodes,
+                        gif_dir, algo_tag=f"{algo}_w{n_workers}",
+                        ckpt_dir=ckpt_dir,
+                        vanilla=True,
+                    )
+                    env_results.append(run_dict)
 
-            # ── APPO run-ovi ─────────────────────────────────────────────────────
             if "appo" in run_algos:
                 appo_params = {**appo_defaults, **env_cfg.get("appo_override", {})}
                 appo_max_iter = env_cfg.get("appo_max_iterations", effective_max_iter)
@@ -252,52 +251,9 @@ def run_all_experiments(
                     )
                     env_results.append(run_dict)
 
-            # ── SAC run-ovi (samo za envove sa sac_override — kontinualne akcije) ──
-            if "sac" in run_algos:
-                if "sac_override" not in env_cfg:
-                    print(f"\n  [PRESKAČEM] SAC nije konfigurisan za {env_key} (nema sac_override — koristiti za kontinualne akcije)")
-                else:
-                    sac_params = {**sac_defaults, **env_cfg.get("sac_override", {})}
-                    sac_max_iter = env_cfg.get("sac_max_iterations", effective_max_iter)
-                    sac_workers = [max(w, 1) for w in effective_workers]
-                    seen_sac: set[int] = set()
-                    sac_workers = [w for w in sac_workers if not (w in seen_sac or seen_sac.add(w))]
-
-                    for n_workers in sac_workers:
-                        print(f"\n>>> SAC | env_runners={n_workers} | {env_id}")
-
-                        ckpt_dir = str(output_dir / "checkpoints" / f"sac_{env_key}_w{n_workers}")
-
-                        run = train_sac(
-                            env_id=env_id,
-                            num_env_runners=n_workers,
-                            max_iterations=sac_max_iter,
-                            target_reward=env_cfg["target_reward"],
-                            train_batch_size=sac_params.get("train_batch_size", 256),
-                            lr=sac_params.get("lr", 0.00073),
-                            ray_address=ray_address,
-                            output_dir=str(output_dir),
-                            gif_dir=str(gif_dir) if gif_dir else None,
-                            evolution_every=env_cfg.get(
-                                "sac_evolution_every",
-                                env_cfg.get("evolution_every", 400),
-                            ),
-                            sac_params=sac_params,
-                            checkpoint_dir=ckpt_dir,
-                        )
-
-                        run_dict = run.to_dict()
-                        _run_evaluation(
-                            run_dict, run, env_id, evaluate_episodes,
-                            gif_dir, algo_tag=f"sac_w{n_workers}",
-                            ckpt_dir=ckpt_dir,
-                        )
-                        env_results.append(run_dict)
-
-            # ── DQN run-ovi (samo za envove sa dqn_override — diskretne akcije) ──
             if "dqn" in run_algos:
                 if "dqn_override" not in env_cfg:
-                    print(f"\n  [PRESKAČEM] DQN nije konfigurisan za {env_key} (nema dqn_override — koristiti za diskretne akcije)")
+                    print(f"\n  [PRESKAČEM] DQN nije konfigurisan za {env_key} (nema dqn_override - koristiti za diskretne akcije)")
                 else:
                     dqn_params = {**dqn_defaults, **env_cfg.get("dqn_override", {})}
                     dqn_max_iter = env_cfg.get("dqn_max_iterations", effective_max_iter)
@@ -336,45 +292,48 @@ def run_all_experiments(
                         )
                         env_results.append(run_dict)
 
-            # ── Vanilla DQN (bez RLlib, diskretne akcije) ────────────────────────
-            if "dqn_vanilla" in run_algos:
+            for algo, backend in (("dqn_vanilla", "ray"), ("dqn_dask", "dask")):
+                if algo not in run_algos:
+                    continue
                 if "dqn_vanilla" not in env_cfg:
                     print(f"\n  [PRESKAČEM] Vanilla DQN nije konfigurisan za {env_key}")
-                else:
-                    vanilla_dqn = dict(env_cfg["dqn_vanilla"])
-                    log_every = int(vanilla_dqn.get("log_every", 1000))
-                    budget = int(vanilla_dqn["n_timesteps"])
-                    n_iters = (budget + log_every - 1) // log_every
-                    if max_iterations_override is not None:
-                        n_iters = max_iterations_override
-                    dqn_workers = [max(w, 1) for w in effective_workers]
-                    seen_vdqn: set[int] = set()
-                    dqn_workers = [w for w in dqn_workers if not (w in seen_vdqn or seen_vdqn.add(w))]
-                    for n_workers in dqn_workers:
-                        print(f"\n>>> Vanilla DQN | ray_actors={n_workers} | {env_id}")
-                        ckpt_dir = str(output_dir / "checkpoints" / f"dqn_vanilla_{env_key}_w{n_workers}")
-                        run = train_dqn_vanilla(
-                            env_id=env_id,
-                            num_workers=n_workers,
-                            max_iterations=n_iters,
-                            target_reward=env_cfg["target_reward"],
-                            ray_address=ray_address,
-                            output_dir=str(output_dir),
-                            gif_dir=str(gif_dir) if gif_dir else None,
-                            evolution_every=env_cfg.get(
-                                "dqn_evolution_every",
-                                env_cfg.get("evolution_every", 20),
-                            ),
-                            dqn_params=vanilla_dqn,
-                            checkpoint_dir=ckpt_dir,
-                        )
-                        run_dict = run.to_dict()
-                        _run_evaluation(
-                            run_dict, run, env_id, evaluate_episodes,
-                            gif_dir, algo_tag=f"dqn_vanilla_w{n_workers}",
-                            ckpt_dir=ckpt_dir,
-                        )
-                        env_results.append(run_dict)
+                    continue
+                vanilla_dqn = dict(env_cfg["dqn_vanilla"])
+                log_every = int(vanilla_dqn.get("log_every", 1000))
+                budget = int(vanilla_dqn["n_timesteps"])
+                n_iters = (budget + log_every - 1) // log_every
+                if max_iterations_override is not None:
+                    n_iters = max_iterations_override
+                dqn_workers = [max(w, 1) for w in effective_workers]
+                seen_vdqn: set[int] = set()
+                dqn_workers = [w for w in dqn_workers if not (w in seen_vdqn or seen_vdqn.add(w))]
+                label = "Dask" if backend == "dask" else "Ray"
+                for n_workers in dqn_workers:
+                    print(f"\n>>> Vanilla DQN ({label}) | actors={n_workers} | {env_id}")
+                    ckpt_dir = str(output_dir / "checkpoints" / f"{algo}_{env_key}_w{n_workers}")
+                    run = train_dqn_vanilla(
+                        env_id=env_id,
+                        num_workers=n_workers,
+                        max_iterations=n_iters,
+                        target_reward=env_cfg["target_reward"],
+                        ray_address=ray_address,
+                        output_dir=str(output_dir),
+                        gif_dir=str(gif_dir) if gif_dir else None,
+                        evolution_every=env_cfg.get(
+                            "dqn_evolution_every",
+                            env_cfg.get("evolution_every", 20),
+                        ),
+                        dqn_params=vanilla_dqn,
+                        checkpoint_dir=ckpt_dir,
+                        backend=backend,
+                    )
+                    run_dict = run.to_dict()
+                    _run_evaluation(
+                        run_dict, run, env_id, evaluate_episodes,
+                        gif_dir, algo_tag=f"{algo}_w{n_workers}",
+                        ckpt_dir=ckpt_dir,
+                    )
+                    env_results.append(run_dict)
 
             # Sačuvaj summary za ovaj env
             summary_path = output_dir / f"summary_{env_key}.json"
@@ -444,12 +403,12 @@ def _run_evaluation(
         return
     ckpt = run.checkpoint_path
     if not ckpt or ckpt == "None":
-        print(f"  [UPOZORENJE] Checkpoint nije sačuvan — evaluacija preskočena.")
+        print(f"  [UPOZORENJE] Checkpoint nije sačuvan - evaluacija preskočena.")
         print(f"  Proveri da li je {ckpt_dir} validan checkpoint.")
         return
     print(f"\n>>> Evaluacija ({evaluate_episodes} epizoda) | {algo_tag}")
     try:
-        if getattr(run, "framework", "") == "dqn_vanilla":
+        if getattr(run, "framework", "") in ("dqn_vanilla", "dqn_dask"):
             eval_result = evaluate_dqn_vanilla(
                 checkpoint_path=ckpt,
                 env_id=env_id,
@@ -511,10 +470,11 @@ def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
 
     _print_speedup_table(results, framework="ray_rllib", label="PPO")
     _print_speedup_table(results, framework="ppo_vanilla", label="PPO vanilla")
+    _print_speedup_table(results, framework="ppo_dask", label="PPO dask")
     _print_speedup_table(results, framework="appo", label="APPO")
-    _print_speedup_table(results, framework="sac", label="SAC")
     _print_speedup_table(results, framework="dqn", label="DQN")
     _print_speedup_table(results, framework="dqn_vanilla", label="DQN vanilla")
+    _print_speedup_table(results, framework="dqn_dask", label="DQN dask")
 
 
 def _print_speedup_table(results: list[dict], framework: str, label: str) -> None:
@@ -552,7 +512,7 @@ def _print_speedup_table(results: list[dict], framework: str, label: str) -> Non
 
 def _print_grand_summary(all_results: dict[str, list[dict]]) -> None:
     print(f"\n{'#'*65}")
-    print("  UKUPNA TABELA — SVI ENVOVI")
+    print("  UKUPNA TABELA - SVI ENVOVI")
     print(f"{'#'*65}")
     print(f"  {'Env':<16} {'Framework':<22} {'W':>3} {'Rwd':>8} {'thr(k/s)':>10} {'t(s)':>8}")
     print(f"  {'-'*70}")
@@ -593,15 +553,15 @@ def main() -> None:
         "--algo",
         nargs="+",
         default=["ppo"],
-        choices=["ppo", "appo", "sac", "dqn", "ppo_vanilla", "dqn_vanilla"],
-        help="ppo_vanilla: BipedalWalker bez RLlib. dqn_vanilla: CartPole i LunarLander bez RLlib.",
+        choices=["ppo", "appo", "dqn", "ppo_vanilla", "ppo_dask", "dqn_vanilla", "dqn_dask"],
+        help="ppo_vanilla/ppo_dask: isti PPO, Ray ili Dask. dqn_vanilla/dqn_dask: isti DQN.",
     )
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove za svaki env")
     parser.add_argument(
         "--scaling-only",
         action="store_true",
         help=(
-            "Kratki mod za merenje throughputa i speedupa — koristi "
+            "Kratki mod za merenje throughputa i speedupa - koristi "
             "scaling_max_iterations i scaling_worker_counts iz config-a. "
             "Idealno za BipedalWalker na lokalnoj mašini (traje ~80 min umesto 15h)."
         ),

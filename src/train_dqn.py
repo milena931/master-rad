@@ -19,9 +19,9 @@ Referentni hiperparametri za LunarLander:
   Nagrada: 136.79 ± 42.72 za 100k koraka (DQN je sample-efficient ali slabiji od PPO)
 
 GIF-ovi koje ovaj fajl generiše (ako se zada --gif):
-  - random_agent.gif       — agent pre treninga
-  - dqn_wN_trained.gif     — naučen agent sa N workera
-  - dqn_wN_evolution.gif   — napredak tokom treninga
+  - random_agent.gif       - agent pre treninga
+  - dqn_wN_trained.gif     - naučen agent sa N workera
+  - dqn_wN_evolution.gif   - napredak tokom treninga
 """
 
 from __future__ import annotations
@@ -36,8 +36,10 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(line_buffering=True)
 
 import ray
+from ray.rllib.algorithms.algorithm import Algorithm
 from ray.rllib.algorithms.dqn import DQNConfig
 from ray.rllib.utils.from_config import from_config as _from_config
+from ray.rllib.utils.replay_buffers.replay_buffer import ReplayBuffer
 
 from metrics import TrainingRun, save_run
 from play_game import (
@@ -50,54 +52,37 @@ from play_game import (
 ROOT = Path(__file__).parent.parent
 
 
+def _create_local_replay_buffer(self, config):
+    rbc = None
+    try:
+        rbc = config.get("replay_buffer_config")
+    except Exception:
+        pass
+    if not rbc:
+        return None
+    if rbc.get("no_local_replay_buffer"):
+        return None
+
+    type_ = rbc.get("type")
+    if isinstance(type_, type):
+        is_episode_buf = "EpisodeReplayBuffer" in type_.__name__
+    elif isinstance(type_, str):
+        is_episode_buf = "EpisodeReplayBuffer" in type_
+    else:
+        is_episode_buf = False
+
+    if is_episode_buf:
+        rbc["metrics_num_episodes_for_smoothing"] = (
+            self.config.metrics_num_episodes_for_smoothing
+        )
+    return _from_config(ReplayBuffer, rbc)
+
+
 def _patch_replay_buffer_check() -> None:
-    """
-    Workaround za Ray bug koji se pojavljuje samo za DQN (ne SAC/APPO).
-
-    Razlog: DQNConfig.validate() poziva validate_buffer_config() koji konvertuje
-    'type' string (npr. "MultiAgentPrioritizedReplayBuffer") u Python klasu.
-    Zatim Algorithm._create_local_replay_buffer_if_necessary() pokušava:
-        if "EpisodeReplayBuffer" in config["replay_buffer_config"]["type"]:
-    što pada sa TypeError jer je type sada klasa (ABCMeta), ne string.
-
-    SAC nema ovaj problem jer SACConfig.MRO = [SACConfig, AlgorithmConfig]
-    (ne prolazi kroz DQNConfig.validate i validate_buffer_config).
-
-    Fix: zameniti proveru sa verzijom koja handluje i string i klasu.
-    """
-    from ray.rllib.algorithms.algorithm import Algorithm
-    from ray.rllib.utils.replay_buffers.replay_buffer import ReplayBuffer
-
     if getattr(Algorithm._create_local_replay_buffer_if_necessary, "_dqn_patched", False):
         return
-
-    def _patched(self, config):
-        rbc = None
-        try:
-            rbc = config.get("replay_buffer_config")
-        except Exception:
-            pass
-        if not rbc:
-            return None
-        if rbc.get("no_local_replay_buffer"):
-            return None
-
-        type_ = rbc.get("type")
-        if isinstance(type_, type):
-            is_episode_buf = "EpisodeReplayBuffer" in type_.__name__
-        elif isinstance(type_, str):
-            is_episode_buf = "EpisodeReplayBuffer" in type_
-        else:
-            is_episode_buf = False
-
-        if is_episode_buf:
-            rbc["metrics_num_episodes_for_smoothing"] = (
-                self.config.metrics_num_episodes_for_smoothing
-            )
-        return _from_config(ReplayBuffer, rbc)
-
-    _patched._dqn_patched = True
-    Algorithm._create_local_replay_buffer_if_necessary = _patched
+    _create_local_replay_buffer._dqn_patched = True
+    Algorithm._create_local_replay_buffer_if_necessary = _create_local_replay_buffer
 
 
 def build_config(
@@ -124,16 +109,16 @@ def build_config(
     """
     Pravi DQN konfiguraciju za Ray RLlib.
 
-    train_freq              — env koraka po workeru pre gradient update-a (SB3: train_freq).
-    batch_size              — mini-batch za gradient update (SB3: batch_size).
-    exploration_timesteps   — ukupnih env koraka za epsilon decay (SB3: exploration_fraction × n_timesteps).
-    initial_eps             — početni epsilon za ε-greedy istraživanje.
-    final_eps               — finalni epsilon (SB3: exploration_final_eps).
-    target_update_interval  — gradient koraka između target mreža update-a (SB3: target_update_interval).
-    net_arch                — arhitektura Q-mreže (SB3: policy_kwargs.net_arch).
-    double_q                — Double DQN (SB3 default: True).
-    dueling                 — Dueling DQN (SB3 DQN default: False).
-    training_intensity      — gradient_steps/env_step ratio. None = Ray default (1/call).
+    train_freq              - env koraka po workeru pre gradient update-a (SB3: train_freq).
+    batch_size              - mini-batch za gradient update (SB3: batch_size).
+    exploration_timesteps   - ukupnih env koraka za epsilon decay (SB3: exploration_fraction × n_timesteps).
+    initial_eps             - početni epsilon za ε-greedy istraživanje.
+    final_eps               - finalni epsilon (SB3: exploration_final_eps).
+    target_update_interval  - gradient koraka između target mreža update-a (SB3: target_update_interval).
+    net_arch                - arhitektura Q-mreže (SB3: policy_kwargs.net_arch).
+    double_q                - Double DQN (SB3 default: True).
+    dueling                 - Dueling DQN (SB3 DQN default: False).
+    training_intensity      - gradient_steps/env_step ratio. None = Ray default (1/call).
                               Ako je zadat gradient_steps, računa se kao
                               gradient_steps * batch_size / train_freq (SB3).
     """
@@ -257,12 +242,12 @@ def train(
     """
     Trenira DQN agenta sa Ray RLlib.
 
-    dqn_params — env-specifični hiperparametri (iz experiments.yaml dqn_override).
+    dqn_params - env-specifični hiperparametri (iz experiments.yaml dqn_override).
                  Podržani ključevi: lr, gamma, batch_size, buffer_size, learning_starts,
                                     exploration_timesteps, initial_eps, final_eps,
                                     target_update_interval, train_freq, net_arch,
                                     double_q, dueling, training_intensity, gradient_steps, print_every
-    max_iterations — broj algo.train() poziva.
+    max_iterations - broj algo.train() poziva.
                      Ukupno koraka ≈ max_iterations × train_freq × num_workers.
     """
     if num_env_runners < 1:

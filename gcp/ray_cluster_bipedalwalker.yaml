@@ -18,7 +18,7 @@
 #   # Na VM:
 #   cd ~/master-rad
 #   python src/run_experiments.py --envs bipedalwalker \
-#       --algo ppo appo sac --workers 1 2 4 8 16 32 --gif --evaluate 10 --monitor \
+#       --algo ppo appo --workers 1 2 4 8 16 32 --gif --evaluate 10 --monitor \
 #       | tee results/run.log
 #   # Sa laptopa, PRE ray down:
 #   mkdir -p results/gcp

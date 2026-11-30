@@ -128,7 +128,7 @@ pip install "ray[default]"
 ray up gcp/ray_cluster_bipedalwalker.yaml
 ray attach gcp/ray_cluster_bipedalwalker.yaml
 python src/run_experiments.py --envs bipedalwalker \
-    --algo ppo appo sac --workers 1 2 4 8 16 32 --gif --evaluate 10 --monitor
+    --algo ppo appo --workers 1 2 4 8 16 32 --gif --evaluate 10 --monitor
 ray down gcp/ray_cluster_bipedalwalker.yaml
 ```
 
@@ -140,7 +140,7 @@ ray down gcp/ray_cluster_bipedalwalker.yaml
 |---|---|---|
 | 1. Razvoj | Lokalno | CartPole, debug, mali run-ovi |
 | 2. CartPole + LunarLander | GCP c2d-highcpu-16 | PPO / APPO / DQN, w=1,2,4,8,16 |
-| 3. BipedalWalker | GCP c3-standard-8 head + c3-highcpu-8 workeri | PPO / APPO / SAC, w=1,2,4,8,16,32 |
+| 3. BipedalWalker | GCP c3-standard-8 head + c3-highcpu-8 workeri | PPO / APPO, w=1,2,4,8,16,32 |
 
 ---
 

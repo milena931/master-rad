@@ -1,25 +1,28 @@
 """Vanilla PPO za BipedalWalker, bez RLlib.
 
 Hiperparametri: https://huggingface.co/sb3/ppo-BipedalWalker-v3
-Ray aktori dele fiksnih 32 env-a. --workers ne menja batch.
+Ray ili Dask aktori dele fiksnih 32 env-a. --workers ne menja batch.
 """
 
 from __future__ import annotations
 
+import argparse
 import math
 import os
 import sys
 import time
 from pathlib import Path
 
+import yaml
+
 import gymnasium as gym
 import numpy as np
-import ray
 import torch
 import torch.nn as nn
 from torch.distributions import Normal
 
 from metrics import TrainingRun, save_run
+from parallel_pool import ActorPool
 from play_game import build_evolution_gif, record_episode, save_gif
 
 ROOT = Path(__file__).parent.parent
@@ -178,7 +181,6 @@ def _policy(obs_dim, act_dim, hidden, device) -> ActorCritic:
     return ActorCritic(obs_dim, act_dim, hidden).to(device)
 
 
-@ray.remote(num_cpus=1)
 class BipedalRolloutActor:
     def __init__(self, env_id, n_local, seed, index_offset, net_arch, obs_low, obs_high):
         torch.set_num_threads(1)
@@ -328,6 +330,7 @@ def train(
     checkpoint_dir: str | None = None,
     num_gpus: float = 0,
     seed: int = 0,
+    backend: str = "ray",
 ) -> TrainingRun:
     p = {**HF_DEFAULTS, **(ppo_params or {})}
     n_envs, n_steps = int(p["n_envs"]), int(p["n_steps"])
@@ -367,9 +370,8 @@ def train(
     if src not in sys.path:
         sys.path.insert(0, src)
     os.environ["PYTHONPATH"] = src + os.pathsep + os.environ.get("PYTHONPATH", "")
-    ray.init(address=ray_address, ignore_reinit_error=True) if ray_address else ray.init(ignore_reinit_error=True)
-
-    print(f"\nVanilla PPO | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
+    pool = ActorPool(backend, ray_address)
+    print(f"\nVanilla PPO | {pool.backend} | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
     print(f"lr={lr} gamma={gamma} λ={gae_lambda} clip={clip_range} mb={batch_size}×{n_epochs} | {device}")
     print(f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9} | {'KL':>8}")
 
@@ -379,24 +381,22 @@ def train(
         evolution.append(("Random (0 iteracija)", frames))
         print(f"  random nagrada={reward:.0f}")
 
-    actors: list = []
     total_steps = 0
     run: TrainingRun | None = None
+    framework = "ppo_dask" if pool.backend == "dask" else "ppo_vanilla"
+    gif_tag = "dask" if pool.backend == "dask" else "vanilla"
     try:
+        pool.start(n_actors)
         cursor = 0
         for n_local in shards:
-            actors.append(BipedalRolloutActor.remote(env_id, n_local, seed, cursor, net_arch, obs_low, obs_high))
+            pool.add(BipedalRolloutActor, env_id, n_local, seed, cursor, net_arch, obs_low, obs_high)
             cursor += n_local
-        run = TrainingRun(framework="ppo_vanilla", env_id=env_id, num_workers=n_actors)
+        run = TrainingRun(framework=framework, env_id=env_id, num_workers=n_actors)
 
         for i in range(max_iterations):
             t0 = time.time()
-            weights = ray.put({k: v.detach().cpu().clone() for k, v in policy.state_dict().items()})
-            mean, var = ray.put(rms.mean), ray.put(rms.var)
-            parts = ray.get([
-                a.collect.remote(weights, mean, var, n_steps, gamma, clip_obs, normalize_obs)
-                for a in actors
-            ])
+            weights = {k: v.detach().cpu().clone() for k, v in policy.state_dict().items()}
+            parts = pool.call("collect", weights, rms.mean, rms.var, n_steps, gamma, clip_obs, normalize_obs)
             if normalize_obs:
                 rms.update(_cat(parts, "raw_obs"))
             advantages, returns = _gae(
@@ -450,21 +450,16 @@ def train(
             if run is not None:
                 run.checkpoint_path = str(ckpt_file)
             print(f"\n  Checkpoint: {ckpt_file}")
+        pool.close()
         if gif_path:
-            _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, **ep_kwargs)
-        for actor in actors:
-            try:
-                ray.kill(actor, no_restart=True)
-            except Exception:
-                pass
-        ray.shutdown()
+            _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag=gif_tag, **ep_kwargs)
 
     saved = save_run(run, out_path)
     print(f"Prosečni throughput: {run.avg_throughput():.0f} koraka/sec\nMetrike: {saved}")
     return run
 
 
-def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, **ep_kwargs) -> None:
+def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag="vanilla", **ep_kwargs) -> None:
     gif_path.mkdir(parents=True, exist_ok=True)
     random_gif = gif_path / "random_agent.gif"
     if not random_gif.exists():
@@ -474,7 +469,7 @@ def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, **ep_kwar
     try:
         frames, reward = record_policy_episode(env_id, policy, rms, max_steps=1600, **ep_kwargs)
         print(f"  naučen (w={n_actors}) nagrada={reward:.0f}")
-        save_gif(frames, gif_path / f"vanilla_w{n_actors}_trained.gif")
+        save_gif(frames, gif_path / f"{tag}_w{n_actors}_trained.gif")
     except Exception as exc:
         print(f"  [UPOZORENJE] trained GIF: {exc}")
     if len(evolution) >= 2:
@@ -483,7 +478,7 @@ def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, **ep_kwar
             evolution.append((f"Finalni | nagrada≈{reward:.0f}", frames))
         except Exception:
             pass
-        save_gif(build_evolution_gif(evolution), gif_path / f"vanilla_w{n_actors}_evolution.gif", fps=24)
+        save_gif(build_evolution_gif(evolution), gif_path / f"{tag}_w{n_actors}_evolution.gif", fps=24)
 
 
 def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=None, gif_tag="ppo_vanilla") -> dict:
@@ -519,9 +514,6 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=Non
 
 
 def main() -> None:
-    import argparse
-    import yaml
-
     parser = argparse.ArgumentParser(description="Vanilla PPO za BipedalWalker")
     parser.add_argument("--env", default="BipedalWalker-v3")
     parser.add_argument("--workers", type=int, default=4)
@@ -536,6 +528,7 @@ def main() -> None:
     parser.add_argument("--gif-dir", default=None)
     parser.add_argument("--evolution-every", type=int, default=15)
     parser.add_argument("--checkpoint-dir", default=None)
+    parser.add_argument("--backend", choices=["ray", "dask"], default="ray")
     args = parser.parse_args()
 
     params: dict = {}
@@ -545,10 +538,11 @@ def main() -> None:
         params = dict(params.get("environments", {}).get("bipedalwalker", {}).get("ppo_vanilla", {}))
     env_key = args.env.replace("/", "_").replace("-", "_").lower()
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
-    ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"ppo_vanilla_{env_key}_w{args.workers}")
+    prefix = "ppo_dask" if args.backend == "dask" else "ppo_vanilla"
+    ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"{prefix}_{env_key}_w{args.workers}")
     train(
         env_id=args.env, num_workers=args.workers, max_iterations=args.iterations,
         target_reward=args.target_reward, ray_address=args.ray_address, output_dir=args.output,
         gif_dir=gif_dir, evolution_every=args.evolution_every, ppo_params=params,
-        checkpoint_dir=ckpt, num_gpus=args.gpu, seed=args.seed,
+        checkpoint_dir=ckpt, num_gpus=args.gpu, seed=args.seed, backend=args.backend,
     )

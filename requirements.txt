@@ -2,6 +2,7 @@
 # Instaliraj: pip install -r requirements.txt
 
 ray[rllib]>=2.40.0
+dask[distributed]>=2024.1.0          # isti vanilla PPO/DQN, Dask aktori umesto Ray
 gymnasium>=1.0.0
 gymnasium[classic-control]>=1.0.0   # CartPole, LunarLander, Pendulum...
 torch>=2.0.0
