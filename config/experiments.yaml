@@ -19,13 +19,13 @@
 #     (w=16 → 2 VM; w=32 → 4 VM)
 #     python src/run_experiments.py --envs bipedalwalker \
 #         --algo ppo appo --workers 1 2 4 8 16 32 --gif --evaluate 10
-#     Vanilla PPO (isti HF recept, Ray aktori, bez RLlib):
+#     PPO ray (isti HF recept, Ray aktori, bez RLlib):
 #     python src/run_experiments.py --envs bipedalwalker \
-#         --algo ppo_vanilla --workers 1 2 4 8 16 32 --gif --evaluate 10
+#         --algo ppo_ray --workers 1 2 4 8 16 32 --gif --evaluate 10
 #     Vanilla DQN (CartPole 50k, LunarLander 100k, Ray aktori, bez RLlib):
 #     python src/run_experiments.py --envs cartpole lunarlander \
 #         --algo dqn_vanilla --workers 1 2 4 8 --gif --evaluate 10
-#     Isti vanilla PPO/DQN preko Dask aktora (poredjenje sa Ray):
+#     Isti PPO/DQN preko Dask aktora (poredjenje sa Ray):
 #     python src/run_experiments.py --envs bipedalwalker --algo ppo_dask --workers 1 8
 #     python src/run_experiments.py --envs cartpole lunarlander --algo dqn_dask --workers 1 8
 #   Opšti multi-node (retko) — gcp/ray_cluster.yaml
@@ -200,9 +200,9 @@ environments:
       sgd_minibatch_size: 4096
       num_sgd_iter: 10
       normalize_obs: true
-    # Vanilla PPO, bez RLlib. HF batch_size=64 (RLlib iznad drži 4096).
-    # n_envs=32 je fiksno; --workers samo deli env-e na Ray aktore.
-    ppo_vanilla:
+    # PPO bez RLlib. HF batch_size=64 (RLlib iznad drži 4096).
+    # n_envs=32 je fiksno; --workers samo deli env-e na aktore.
+    ppo_ray:
       lr: 0.0003
       gamma: 0.999
       gae_lambda: 0.95

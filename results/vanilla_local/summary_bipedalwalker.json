@@ -1,6 +1,6 @@
 [
   {
-    "framework": "ppo_vanilla",
+    "framework": "ppo_ray",
     "env_id": "BipedalWalker-v3",
     "num_workers": 1,
     "start_time": 1795990552.9084365,
@@ -700,7 +700,7 @@
         "approx_kl": 0.0167
       }
     ],
-    "checkpoint_path": "results/vanilla_local/checkpoints/ppo_vanilla_bipedalwalker_w1/policy.pt",
+    "checkpoint_path": "results/vanilla_local/checkpoints/ppo_ray_bipedalwalker_w1/policy.pt",
     "duration_sec": 2275.2610030174255,
     "final_reward": 257.5401142935347,
     "best_reward": 275.71013895002045,
@@ -711,11 +711,11 @@
       "std_reward": 0.704,
       "min_reward": 303.739,
       "max_reward": 306.202,
-      "gif_path": "results/vanilla_local/gifs/bipedalwalker/ppo_vanilla_w1_best.gif"
+      "gif_path": "results/vanilla_local/gifs/bipedalwalker/ppo_ray_w1_best.gif"
     }
   },
   {
-    "framework": "ppo_vanilla",
+    "framework": "ppo_ray",
     "env_id": "BipedalWalker-v3",
     "num_workers": 8,
     "start_time": 1795992981.9732153,
@@ -1415,7 +1415,7 @@
         "approx_kl": 0.01513
       }
     ],
-    "checkpoint_path": "results/vanilla_local/checkpoints/ppo_vanilla_bipedalwalker_w8/policy.pt",
+    "checkpoint_path": "results/vanilla_local/checkpoints/ppo_ray_bipedalwalker_w8/policy.pt",
     "duration_sec": 1422.202538728714,
     "final_reward": 268.87319772617826,
     "best_reward": 271.9894296553988,
@@ -1426,7 +1426,7 @@
       "std_reward": 0.883,
       "min_reward": 299.139,
       "max_reward": 301.772,
-      "gif_path": "results/vanilla_local/gifs/bipedalwalker/ppo_vanilla_w8_best.gif"
+      "gif_path": "results/vanilla_local/gifs/bipedalwalker/ppo_ray_w8_best.gif"
     }
   }
 ]

@@ -2,7 +2,7 @@
 #################################################################
   MASTER RAD — SKALABILNOST EKSPERIMENTI
   Okruženja: ['bipedalwalker']
-  Algoritmi: ['ppo_vanilla']
+  Algoritmi: ['ppo_ray']
   Workers:   [1, 8]
   GIF-ovi:   da
   Evaluacija: 10 epizoda po runu (mean ± std)
@@ -100,14 +100,14 @@ Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
 
   Budžet 5,000,000 koraka (5,046,272)
 
-  Checkpoint: results/vanilla_local/checkpoints/ppo_vanilla_bipedalwalker_w1/policy.pt
+  Checkpoint: results/vanilla_local/checkpoints/ppo_ray_bipedalwalker_w1/policy.pt
   naučen (w=1) nagrada=305
-  GIF: results/vanilla_local/gifs/bipedalwalker/vanilla_w1_trained.gif  (1001 frejmova, 4935 KB)
-  GIF: results/vanilla_local/gifs/bipedalwalker/vanilla_w1_evolution.gif  (2774 frejmova, 12602 KB)
+  GIF: results/vanilla_local/gifs/bipedalwalker/ray_w1_trained.gif  (1001 frejmova, 4935 KB)
+  GIF: results/vanilla_local/gifs/bipedalwalker/ray_w1_evolution.gif  (2774 frejmova, 12602 KB)
 Prosečni throughput: 2447 koraka/sec
-Metrike: results/vanilla_local/ppo_vanilla_BipedalWalker-v3_w1.json
+Metrike: results/vanilla_local/ppo_ray_BipedalWalker-v3_w1.json
 
->>> Evaluacija (10 epizoda) | ppo_vanilla_w1
+>>> Evaluacija (10 epizoda) | ppo_ray_w1
 
 Evaluacija vanilla PPO | BipedalWalker-v3 | 10 epizoda
     1 |   305.13
@@ -121,8 +121,8 @@ Evaluacija vanilla PPO | BipedalWalker-v3 | 10 epizoda
     9 |   304.31
    10 |   305.15
   prosek 304.69 ± 0.70
-  GIF: results/vanilla_local/gifs/bipedalwalker/ppo_vanilla_w1_best.gif  (997 frejmova, 5052 KB)
-  ppo_vanilla_w1: mean=304.69 ± 0.70
+  GIF: results/vanilla_local/gifs/bipedalwalker/ppo_ray_w1_best.gif  (997 frejmova, 5052 KB)
+  ppo_ray_w1: mean=304.69 ± 0.70
 
 >>> Vanilla PPO | ray_actors=8 | BipedalWalker-v3
 
@@ -210,14 +210,14 @@ Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
 
   Budžet 5,000,000 koraka (5,046,272)
 
-  Checkpoint: results/vanilla_local/checkpoints/ppo_vanilla_bipedalwalker_w8/policy.pt
+  Checkpoint: results/vanilla_local/checkpoints/ppo_ray_bipedalwalker_w8/policy.pt
   naučen (w=8) nagrada=300
-  GIF: results/vanilla_local/gifs/bipedalwalker/vanilla_w8_trained.gif  (1058 frejmova, 4861 KB)
-  GIF: results/vanilla_local/gifs/bipedalwalker/vanilla_w8_evolution.gif  (2481 frejmova, 11860 KB)
+  GIF: results/vanilla_local/gifs/bipedalwalker/ray_w8_trained.gif  (1058 frejmova, 4861 KB)
+  GIF: results/vanilla_local/gifs/bipedalwalker/ray_w8_evolution.gif  (2481 frejmova, 11860 KB)
 Prosečni throughput: 3566 koraka/sec
-Metrike: results/vanilla_local/ppo_vanilla_BipedalWalker-v3_w8.json
+Metrike: results/vanilla_local/ppo_ray_BipedalWalker-v3_w8.json
 
->>> Evaluacija (10 epizoda) | ppo_vanilla_w8
+>>> Evaluacija (10 epizoda) | ppo_ray_w8
 
 Evaluacija vanilla PPO | BipedalWalker-v3 | 10 epizoda
     1 |   301.67
@@ -231,16 +231,16 @@ Evaluacija vanilla PPO | BipedalWalker-v3 | 10 epizoda
     9 |   300.71
    10 |   300.11
   prosek 300.30 ± 0.88
-  GIF: results/vanilla_local/gifs/bipedalwalker/ppo_vanilla_w8_best.gif  (1037 frejmova, 5037 KB)
-  ppo_vanilla_w8: mean=300.30 ± 0.88
+  GIF: results/vanilla_local/gifs/bipedalwalker/ppo_ray_w8_best.gif  (1037 frejmova, 5037 KB)
+  ppo_ray_w8: mean=300.30 ± 0.88
 
 Summary: results/vanilla_local/summary_bipedalwalker.json
 
   --- Rezultati: BipedalWalker-v3 ---
   Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
   ----------------------------------------------------------------------------------
-  ppo_vanilla                  1    2275.3s      275.7      2447   304.69 ± 0.70   
-  ppo_vanilla                  8    1422.2s      272.0      3566   300.30 ± 0.88   
+  ppo_ray                  1    2275.3s      275.7      2447   304.69 ± 0.70   
+  ppo_ray                  8    1422.2s      272.0      3566   300.30 ± 0.88   
 
   Speedup PPO vanilla (baseline = w=1):
     w= 1: speedup=1.00x  efikasnost=1.00  thr_speedup=1.00x

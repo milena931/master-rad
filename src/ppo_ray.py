@@ -1,4 +1,4 @@
-"""Vanilla PPO za BipedalWalker, bez RLlib.
+"""PPO za BipedalWalker, bez RLlib.
 
 Hiperparametri: https://huggingface.co/sb3/ppo-BipedalWalker-v3
 Ray ili Dask aktori dele fiksnih 32 env-a. --workers ne menja batch.
@@ -371,7 +371,7 @@ def train(
         sys.path.insert(0, src)
     os.environ["PYTHONPATH"] = src + os.pathsep + os.environ.get("PYTHONPATH", "")
     pool = ActorPool(backend, ray_address)
-    print(f"\nVanilla PPO | {pool.backend} | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
+    print(f"\nPPO | {pool.backend} | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
     print(f"lr={lr} gamma={gamma} λ={gae_lambda} clip={clip_range} mb={batch_size}×{n_epochs} | {device}")
     print(f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9} | {'KL':>8}")
 
@@ -383,8 +383,8 @@ def train(
 
     total_steps = 0
     run: TrainingRun | None = None
-    framework = "ppo_dask" if pool.backend == "dask" else "ppo_vanilla"
-    gif_tag = "dask" if pool.backend == "dask" else "vanilla"
+    framework = "ppo_dask" if pool.backend == "dask" else "ppo_ray"
+    gif_tag = "dask" if pool.backend == "dask" else "ray"
     try:
         pool.start(n_actors)
         cursor = 0
@@ -459,7 +459,7 @@ def train(
     return run
 
 
-def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag="vanilla", **ep_kwargs) -> None:
+def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag="ray", **ep_kwargs) -> None:
     gif_path.mkdir(parents=True, exist_ok=True)
     random_gif = gif_path / "random_agent.gif"
     if not random_gif.exists():
@@ -481,7 +481,7 @@ def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag="vani
         save_gif(build_evolution_gif(evolution), gif_path / f"{tag}_w{n_actors}_evolution.gif", fps=24)
 
 
-def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=None, gif_tag="ppo_vanilla") -> dict:
+def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=None, gif_tag="ppo_ray") -> dict:
     ckpt = _resolve_ckpt(checkpoint_path)
     device = torch.device("cpu")
     policy, rms, blob = _load_policy(ckpt, device)
@@ -490,7 +490,7 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=Non
         np.asarray(blob["obs_low"], np.float32), np.asarray(blob["obs_high"], np.float32), device,
     )
     eval_env = blob.get("env_id", env_id)
-    print(f"\nEvaluacija vanilla PPO | {eval_env} | {n_episodes} epizoda")
+    print(f"\nEvaluacija PPO ray | {eval_env} | {n_episodes} epizoda")
     rewards, best_frames, best_reward = [], [], float("-inf")
     for ep in range(n_episodes):
         frames, ep_reward = record_policy_episode(eval_env, policy, rms, max_steps=max_steps, **ep_kwargs)
@@ -514,7 +514,7 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=Non
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Vanilla PPO za BipedalWalker")
+    parser = argparse.ArgumentParser(description="PPO za BipedalWalker, Ray ili Dask")
     parser.add_argument("--env", default="BipedalWalker-v3")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--iterations", type=int, default=80)
@@ -535,10 +535,10 @@ def main() -> None:
     config_path = Path(args.config)
     if config_path.exists():
         params = yaml.safe_load(config_path.read_text(encoding="utf-8"))
-        params = dict(params.get("environments", {}).get("bipedalwalker", {}).get("ppo_vanilla", {}))
+        params = dict(params.get("environments", {}).get("bipedalwalker", {}).get("ppo_ray", {}))
     env_key = args.env.replace("/", "_").replace("-", "_").lower()
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
-    prefix = "ppo_dask" if args.backend == "dask" else "ppo_vanilla"
+    prefix = "ppo_dask" if args.backend == "dask" else "ppo_ray"
     ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"{prefix}_{env_key}_w{args.workers}")
     train(
         env_id=args.env, num_workers=args.workers, max_iterations=args.iterations,

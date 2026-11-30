@@ -1,5 +1,5 @@
 {
-  "framework": "ppo_vanilla",
+  "framework": "ppo_ray",
   "env_id": "BipedalWalker-v3",
   "num_workers": 8,
   "start_time": 1795992981.9732153,
@@ -699,7 +699,7 @@
       "approx_kl": 0.01513
     }
   ],
-  "checkpoint_path": "results/vanilla_local/checkpoints/ppo_vanilla_bipedalwalker_w8/policy.pt",
+  "checkpoint_path": "results/vanilla_local/checkpoints/ppo_ray_bipedalwalker_w8/policy.pt",
   "duration_sec": 1422.202538728714,
   "final_reward": 268.87319772617826,
   "best_reward": 271.9894296553988,

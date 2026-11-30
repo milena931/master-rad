@@ -42,7 +42,7 @@ RAY_COLOR = "steelblue"
 
 ALGO_LABEL = {
     "ray_rllib": "PPO",
-    "ppo_vanilla": "PPO vanilla",
+    "ppo_ray": "PPO ray",
     "ppo_dask": "PPO dask",
     "appo": "APPO",
     "dqn": "DQN",
@@ -52,7 +52,7 @@ ALGO_LABEL = {
 # Okabe-Ito, čitljivo u štampi i za daltonizam
 ALGO_COLOR = {
     "ray_rllib": "#0072B2",
-    "ppo_vanilla": "#882255",
+    "ppo_ray": "#882255",
     "ppo_dask": "#56B4E9",
     "appo": "#E69F00",
     "dqn": "#009E73",
@@ -61,14 +61,14 @@ ALGO_COLOR = {
 }
 ALGO_MARKER = {
     "ray_rllib": "o",
-    "ppo_vanilla": "P",
+    "ppo_ray": "P",
     "ppo_dask": "X",
     "appo": "s",
     "dqn": "D",
     "dqn_vanilla": "v",
     "dqn_dask": "h",
 }
-ALGO_ORDER = ["ray_rllib", "ppo_vanilla", "ppo_dask", "appo", "dqn", "dqn_vanilla", "dqn_dask"]
+ALGO_ORDER = ["ray_rllib", "ppo_ray", "ppo_dask", "appo", "dqn", "dqn_vanilla", "dqn_dask"]
 N_TICKS = [1, 2, 4, 8, 16]
 
 
@@ -444,7 +444,7 @@ def _plot_eval(
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
     ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
     offsets = {
-        "ray_rllib": -0.24, "ppo_vanilla": -0.08, "ppo_dask": 0.08, "appo": 0.0,
+        "ray_rllib": -0.24, "ppo_ray": -0.08, "ppo_dask": 0.08, "appo": 0.0,
         "dqn": 0.16, "dqn_vanilla": 0.24, "dqn_dask": 0.40,
     }
     for fw in algos:
@@ -632,11 +632,12 @@ def plot_lunarlander_gcp(results_root: Path) -> None:
 
 
 _EVAL_LOG_RE = re.compile(
-    r"(dqn_dask|dqn_vanilla|ppo_dask|ppo_vanilla|ppo|appo|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
+    r"(dqn_dask|dqn_vanilla|ppo_dask|ppo_ray|ppo_vanilla|ppo|appo|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
 )
 _FW_TO_ALGO = {
     "ray_rllib": "ppo",
-    "ppo_vanilla": "ppo_vanilla",
+    "ppo_ray": "ppo_ray",
+    "ppo_vanilla": "ppo_ray",
     "ppo_dask": "ppo_dask",
     "appo": "appo",
     "dqn": "dqn",

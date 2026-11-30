@@ -39,8 +39,8 @@ import yaml
 from train_ray import train as train_ray
 from train_appo import train as train_appo
 from train_dqn import train as train_dqn
-from ppo_vanilla import evaluate as evaluate_vanilla
-from ppo_vanilla import train as train_vanilla
+from ppo_ray import evaluate as evaluate_vanilla
+from ppo_ray import train as train_vanilla
 from dqn_vanilla import evaluate as evaluate_dqn_vanilla
 from dqn_vanilla import train as train_dqn_vanilla
 from evaluate_agent import evaluate as evaluate_agent
@@ -184,16 +184,16 @@ def run_all_experiments(
                     )
                     env_results.append(run_dict)
 
-            for algo, backend in (("ppo_vanilla", "ray"), ("ppo_dask", "dask")):
+            for algo, backend in (("ppo_ray", "ray"), ("ppo_dask", "dask")):
                 if algo not in run_algos:
                     continue
-                if "ppo_vanilla" not in env_cfg:
-                    print(f"\n  [PRESKAČEM] Vanilla PPO nije konfigurisan za {env_key}")
+                if "ppo_ray" not in env_cfg:
+                    print(f"\n  [PRESKAČEM] PPO ray nije konfigurisan za {env_key}")
                     continue
-                vanilla_params = dict(env_cfg["ppo_vanilla"])
+                vanilla_params = dict(env_cfg["ppo_ray"])
                 label = "Dask" if backend == "dask" else "Ray"
                 for n_workers in effective_workers:
-                    print(f"\n>>> Vanilla PPO ({label}) | actors={n_workers} | {env_id}")
+                    print(f"\n>>> PPO {label} | actors={n_workers} | {env_id}")
                     ckpt_dir = str(output_dir / "checkpoints" / f"{algo}_{env_key}_w{n_workers}")
                     run = train_vanilla(
                         env_id=env_id,
@@ -469,7 +469,7 @@ def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
         print(line)
 
     _print_speedup_table(results, framework="ray_rllib", label="PPO")
-    _print_speedup_table(results, framework="ppo_vanilla", label="PPO vanilla")
+    _print_speedup_table(results, framework="ppo_ray", label="PPO ray")
     _print_speedup_table(results, framework="ppo_dask", label="PPO dask")
     _print_speedup_table(results, framework="appo", label="APPO")
     _print_speedup_table(results, framework="dqn", label="DQN")
@@ -553,8 +553,8 @@ def main() -> None:
         "--algo",
         nargs="+",
         default=["ppo"],
-        choices=["ppo", "appo", "dqn", "ppo_vanilla", "ppo_dask", "dqn_vanilla", "dqn_dask"],
-        help="ppo_vanilla/ppo_dask: isti PPO, Ray ili Dask. dqn_vanilla/dqn_dask: isti DQN.",
+        choices=["ppo", "appo", "dqn", "ppo_ray", "ppo_dask", "dqn_vanilla", "dqn_dask"],
+        help="ppo_ray/ppo_dask: isti PPO, Ray ili Dask. dqn_vanilla/dqn_dask: isti DQN.",
     )
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove za svaki env")
     parser.add_argument(
