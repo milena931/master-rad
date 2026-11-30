@@ -45,6 +45,7 @@ ALGO_LABEL = {
     "ppo_vanilla": "PPO vanilla",
     "appo": "APPO",
     "dqn": "DQN",
+    "dqn_vanilla": "DQN vanilla",
     "sac": "SAC",
 }
 # Okabe–Ito, čitljivo u štampi i za daltonizam
@@ -53,6 +54,7 @@ ALGO_COLOR = {
     "ppo_vanilla": "#882255",
     "appo": "#E69F00",
     "dqn": "#009E73",
+    "dqn_vanilla": "#D55E00",
     "sac": "#CC79A7",
 }
 ALGO_MARKER = {
@@ -60,9 +62,10 @@ ALGO_MARKER = {
     "ppo_vanilla": "P",
     "appo": "s",
     "dqn": "D",
+    "dqn_vanilla": "v",
     "sac": "^",
 }
-ALGO_ORDER = ["ray_rllib", "ppo_vanilla", "appo", "dqn", "sac"]
+ALGO_ORDER = ["ray_rllib", "ppo_vanilla", "appo", "dqn", "dqn_vanilla", "sac"]
 N_TICKS = [1, 2, 4, 8, 16]
 
 
@@ -437,7 +440,7 @@ def _plot_eval(
 ) -> None:
     fig, ax = plt.subplots(figsize=(5.9, 3.8), layout="constrained")
     ax.axhline(target, color="#b0b0b0", linestyle="--", linewidth=1.25, zorder=1)
-    offsets = {"ray_rllib": -0.16, "ppo_vanilla": 0.16, "appo": 0.0, "dqn": 0.16, "sac": 0.16}
+    offsets = {"ray_rllib": -0.16, "ppo_vanilla": 0.16, "appo": 0.0, "dqn": 0.16, "dqn_vanilla": 0.32, "sac": 0.16}
     for fw in algos:
         ws = [w for w in _workers_in_ticks(buckets[fw]) if buckets[fw][w]["eval"]]
         if not ws:
@@ -531,7 +534,7 @@ def load_lunarlander_gcp_seeds(results_root: Path) -> list[tuple[str, list[dict]
                     continue
                 eval_by[(int(row["run"]), row["algo"], int(row["N"]))] = float(row["eval_mean"])
 
-    fw_to_algo = {"ray_rllib": "ppo", "appo": "appo", "dqn": "dqn"}
+    fw_to_algo = {"ray_rllib": "ppo", "appo": "appo", "dqn": "dqn", "dqn_vanilla": "dqn_vanilla"}
     seeds: list[tuple[str, list[dict]]] = []
     for folder in sorted(results_root.glob("gcp_lunarlander_*")):
         res = folder / "results"
@@ -620,13 +623,14 @@ def plot_lunarlander_gcp(results_root: Path) -> None:
 
 
 _EVAL_LOG_RE = re.compile(
-    r"(ppo_vanilla|ppo|appo|sac|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
+    r"(dqn_vanilla|ppo_vanilla|ppo|appo|sac|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
 )
 _FW_TO_ALGO = {
     "ray_rllib": "ppo",
     "ppo_vanilla": "ppo_vanilla",
     "appo": "appo",
     "dqn": "dqn",
+    "dqn_vanilla": "dqn_vanilla",
     "sac": "sac",
 }
 

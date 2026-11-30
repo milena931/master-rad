@@ -22,6 +22,9 @@
 #     Vanilla PPO (isti HF recept, Ray aktori, bez RLlib):
 #     python src/run_experiments.py --envs bipedalwalker \
 #         --algo ppo_vanilla --workers 1 2 4 8 16 32 --gif --evaluate 10
+#     Vanilla DQN (CartPole 50k, LunarLander 100k, Ray aktori, bez RLlib):
+#     python src/run_experiments.py --envs cartpole lunarlander \
+#         --algo dqn_vanilla --workers 1 2 4 8 --gif --evaluate 10
 #   Opšti multi-node (retko) — gcp/ray_cluster.yaml
 #     head: c3-standard-4 (4 vCPU, 16 GB)
 #     workers: c3-highcpu-8 preemptible
@@ -68,6 +71,21 @@ environments:
       min_sample_timesteps_per_iteration: 1000
       net_arch: [256, 256]
       print_every: 1
+    # Vanilla DQN — SB3 Zoo, bez RLlib. --workers = broj paralelnih env aktora.
+    dqn_vanilla:
+      lr: 0.0023
+      gamma: 0.99
+      batch_size: 64
+      buffer_size: 100_000
+      learning_starts: 1_000
+      target_update_interval: 10
+      train_freq: 256
+      gradient_steps: 128
+      exploration_fraction: 0.16
+      exploration_final_eps: 0.04
+      n_timesteps: 50_000
+      net_arch: [256, 256]
+      log_every: 1_000
 
   lunarlander:
     id: LunarLander-v3
@@ -136,6 +154,21 @@ environments:
       # SB3: policy_kwargs=dict(net_arch=[256, 256])
       net_arch: [256, 256]
       print_every: 5
+    # Vanilla DQN — isti SB3 Zoo recept, bez RLlib.
+    dqn_vanilla:
+      lr: 0.00063
+      gamma: 0.99
+      batch_size: 128
+      buffer_size: 50_000
+      learning_starts: 0
+      target_update_interval: 250
+      train_freq: 4
+      gradient_steps: -1
+      exploration_fraction: 0.12
+      exploration_final_eps: 0.1
+      n_timesteps: 100_000
+      net_arch: [256, 256]
+      log_every: 1_000
 
   bipedalwalker:
     id: BipedalWalker-v3

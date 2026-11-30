@@ -42,6 +42,8 @@ from train_sac import train as train_sac
 from train_dqn import train as train_dqn
 from ppo_vanilla import evaluate as evaluate_vanilla
 from ppo_vanilla import train as train_vanilla
+from dqn_vanilla import evaluate as evaluate_dqn_vanilla
+from dqn_vanilla import train as train_dqn_vanilla
 from evaluate_agent import evaluate as evaluate_agent
 
 ROOT = Path(__file__).parent.parent
@@ -334,6 +336,46 @@ def run_all_experiments(
                         )
                         env_results.append(run_dict)
 
+            # ── Vanilla DQN (bez RLlib, diskretne akcije) ────────────────────────
+            if "dqn_vanilla" in run_algos:
+                if "dqn_vanilla" not in env_cfg:
+                    print(f"\n  [PRESKAČEM] Vanilla DQN nije konfigurisan za {env_key}")
+                else:
+                    vanilla_dqn = dict(env_cfg["dqn_vanilla"])
+                    log_every = int(vanilla_dqn.get("log_every", 1000))
+                    budget = int(vanilla_dqn["n_timesteps"])
+                    n_iters = (budget + log_every - 1) // log_every
+                    if max_iterations_override is not None:
+                        n_iters = max_iterations_override
+                    dqn_workers = [max(w, 1) for w in effective_workers]
+                    seen_vdqn: set[int] = set()
+                    dqn_workers = [w for w in dqn_workers if not (w in seen_vdqn or seen_vdqn.add(w))]
+                    for n_workers in dqn_workers:
+                        print(f"\n>>> Vanilla DQN | ray_actors={n_workers} | {env_id}")
+                        ckpt_dir = str(output_dir / "checkpoints" / f"dqn_vanilla_{env_key}_w{n_workers}")
+                        run = train_dqn_vanilla(
+                            env_id=env_id,
+                            num_workers=n_workers,
+                            max_iterations=n_iters,
+                            target_reward=env_cfg["target_reward"],
+                            ray_address=ray_address,
+                            output_dir=str(output_dir),
+                            gif_dir=str(gif_dir) if gif_dir else None,
+                            evolution_every=env_cfg.get(
+                                "dqn_evolution_every",
+                                env_cfg.get("evolution_every", 20),
+                            ),
+                            dqn_params=vanilla_dqn,
+                            checkpoint_dir=ckpt_dir,
+                        )
+                        run_dict = run.to_dict()
+                        _run_evaluation(
+                            run_dict, run, env_id, evaluate_episodes,
+                            gif_dir, algo_tag=f"dqn_vanilla_w{n_workers}",
+                            ckpt_dir=ckpt_dir,
+                        )
+                        env_results.append(run_dict)
+
             # Sačuvaj summary za ovaj env
             summary_path = output_dir / f"summary_{env_key}.json"
             summary_path.parent.mkdir(parents=True, exist_ok=True)
@@ -407,7 +449,15 @@ def _run_evaluation(
         return
     print(f"\n>>> Evaluacija ({evaluate_episodes} epizoda) | {algo_tag}")
     try:
-        if vanilla:
+        if getattr(run, "framework", "") == "dqn_vanilla":
+            eval_result = evaluate_dqn_vanilla(
+                checkpoint_path=ckpt,
+                env_id=env_id,
+                n_episodes=evaluate_episodes,
+                gif_dir=str(gif_dir) if gif_dir else None,
+                gif_tag=algo_tag,
+            )
+        elif vanilla:
             eval_result = evaluate_vanilla(
                 checkpoint_path=ckpt,
                 env_id=env_id,
@@ -464,6 +514,7 @@ def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
     _print_speedup_table(results, framework="appo", label="APPO")
     _print_speedup_table(results, framework="sac", label="SAC")
     _print_speedup_table(results, framework="dqn", label="DQN")
+    _print_speedup_table(results, framework="dqn_vanilla", label="DQN vanilla")
 
 
 def _print_speedup_table(results: list[dict], framework: str, label: str) -> None:
@@ -542,8 +593,8 @@ def main() -> None:
         "--algo",
         nargs="+",
         default=["ppo"],
-        choices=["ppo", "appo", "sac", "dqn", "ppo_vanilla"],
-        help="Algoritmi. ppo_vanilla je PPO bez RLlib (samo BipedalWalker, HF hiperparametri).",
+        choices=["ppo", "appo", "sac", "dqn", "ppo_vanilla", "dqn_vanilla"],
+        help="ppo_vanilla: BipedalWalker bez RLlib. dqn_vanilla: CartPole i LunarLander bez RLlib.",
     )
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove za svaki env")
     parser.add_argument(
