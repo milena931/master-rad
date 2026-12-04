@@ -127,8 +127,10 @@ def _normalize(obs, mean, var, clip_obs: float, enabled: bool) -> np.ndarray:
 
 
 def _shard(n_envs: int, n_workers: int) -> list[int]:
+    # TO DO: dodaj formulicu za shard-ove
     n_workers = max(1, min(int(n_workers), int(n_envs)))
     base, extra = divmod(n_envs, n_workers)
+
     return [base + (i < extra) for i in range(n_workers)]
 
 
@@ -153,6 +155,7 @@ def _gae(rewards, values, episode_starts, last_values, last_dones, gamma, lam):
         adv[:, t] = last_gae
 
     returns = adv + values64
+
     return adv.astype(np.float32), returns.astype(np.float32)
 
 
@@ -325,12 +328,14 @@ def _load_policy(path: Path, device):
         blob = torch.load(path, map_location=device, weights_only=False)
     except TypeError:
         blob = torch.load(path, map_location=device)
+    
     hidden = tuple(int(x) for x in blob["net_arch"])
     policy = _policy(int(blob["obs_dim"]), int(blob["act_dim"]), hidden, device)
     policy.load_state_dict(blob["policy"])
     policy.eval()
     rms = RunningMeanStd((int(blob["obs_dim"]),))
     rms.mean, rms.var, rms.count = blob["mean"], blob["var"], float(blob["count"])
+    
     return policy, rms, blob
 
 
@@ -418,19 +423,22 @@ def train(
     run: TrainingRun | None = None
     framework = "ppo_dask" if pool.backend == "dask" else "ppo_ray"
     gif_tag = "dask" if pool.backend == "dask" else "ray"
+    
     try:
-        pool.start(n_actors)
+        pool.start(n_actors) # podizanje aktera
         cursor = 0
 
         for n_local in shards:
             pool.add(BipedalRolloutActor, env_id, n_local, seed, cursor, net_arch, obs_low, obs_high)
             cursor += n_local
 
+        # tek ovde da priprema ne bi usla u vreme koje se meri
         run = TrainingRun(framework=framework, env_id=env_id, num_workers=n_actors)
 
         for i in range(max_iterations):
             t0 = time.time()
             weights = {k: v.detach().cpu().clone() for k, v in policy.state_dict().items()}
+            # kopiranje tezina mreza na CPU i deljene akterima, svi se cekaju da se zavrsi kolekcija
             parts = pool.call("collect", weights, rms.mean, rms.var, n_steps, gamma, clip_obs, normalize_obs)
 
             if normalize_obs:
@@ -457,7 +465,7 @@ def train(
                 ent_coef=ent_coef, vf_coef=vf_coef, max_grad_norm=max_grad_norm, device=device,
             )
 
-            iter_sec = time.time() - t0
+            iter_sec = time.time() - t0 # kraj iteracije
             total_steps += steps_per_iter
             finished = [r for part in parts for r in part["episode_returns"]]
             reward_mean = float(np.mean(finished)) if finished else 0.0
