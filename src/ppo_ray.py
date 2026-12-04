@@ -199,7 +199,8 @@ def _policy(obs_dim, act_dim, hidden, device) -> ActorCritic:
     return ActorCritic(obs_dim, act_dim, hidden).to(device)
 
 
-class BipedalRolloutActor:
+class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom procesu
+
     def __init__(self, env_id, n_local, seed, index_offset, net_arch, obs_low, obs_high):
         torch.set_num_threads(1)
         self.n_local = n_local
@@ -282,6 +283,8 @@ class BipedalRolloutActor:
             _, _, final_v = self.policy.forward(torch.as_tensor(final))
         last_values = final_v.numpy().astype(np.float32)
         last_values[last_dones > 0.5] = 0.0
+        
+        # vracanje podataka glavnom procesu
         return {
             "obs": buf["obs"], "raw_obs": buf["raw"], "actions": buf["act"],
             "logp": logp, "rewards": rew, "values": val, "episode_starts": starts,
@@ -424,7 +427,7 @@ def train(
     framework = "ppo_dask" if pool.backend == "dask" else "ppo_ray"
     gif_tag = "dask" if pool.backend == "dask" else "ray"
     
-    try:
+    try:  # ovo radi glavni proces
         pool.start(n_actors) # podizanje aktera
         cursor = 0
 
