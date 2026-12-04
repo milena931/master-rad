@@ -73,6 +73,7 @@ N_TICKS = [1, 2, 4, 8, 16]
 
 
 def _thesis_style() -> None:
+
     plt.rcParams.update({
         "font.family": "DejaVu Sans",
         "font.size": 10.5,
@@ -116,6 +117,7 @@ def _set_n_axis(ax) -> None:
 
 
 def _algo_kwargs(fw: str) -> dict:
+
     return dict(
         color=ALGO_COLOR[fw],
         marker=ALGO_MARKER[fw],
@@ -154,6 +156,7 @@ def plot_single_env(env_id: str, results_dir: Path, output_path: Path) -> None:
     3-panelni grafik za jedno okruženje:
       1. Kriva učenja  2. Throughput  3. Speedup
     """
+
     ray_runs = sorted(
         load_runs(results_dir, framework="ray_rllib", env_id=env_id),
         key=lambda r: r["num_workers"],
@@ -175,6 +178,7 @@ def plot_single_env(env_id: str, results_dir: Path, output_path: Path) -> None:
     for i, run in enumerate(ray_runs):
         iters = [r["iteration"] for r in run["iterations"]]
         rewards = [r["episode_return_mean"] for r in run["iterations"]]
+
         ax.plot(iters, rewards, "o-", markersize=3, color=blues[i % len(blues)],
                 label=f"Ray w={run['num_workers']}")
 
@@ -205,14 +209,17 @@ def plot_single_env(env_id: str, results_dir: Path, output_path: Path) -> None:
         baseline_t = ray_runs[0]["duration_sec"]
         workers = [r["num_workers"] for r in ray_runs]
         speedups = [baseline_t / r["duration_sec"] for r in ray_runs]
+
         bars = ax.bar([str(w) for w in workers], speedups,
                       color=[blues[i % len(blues)] for i in range(len(workers))],
                       label="Ray RLlib")
+
         # Idealni linearni speedup
         ideal = [w / ray_runs[0]["num_workers"] for w in workers]
         ax.plot([str(w) for w in workers], ideal, "r--", alpha=0.5, label="Idealni linearni")
 
         for bar, sp in zip(bars, speedups):
+
             ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.03,
                     f"{sp:.2f}x", ha="center", va="bottom", fontsize=9)
 
@@ -291,6 +298,7 @@ def plot_env_comparison(results_dir: Path, output_path: Path) -> None:
         bars = ax.bar(env_names, speedup_vals, color=clrs)
 
         for bar, sp in zip(bars, speedup_vals):
+
             ax.text(bar.get_x() + bar.get_width() / 2, bar.get_height() + 0.03,
                     f"{sp:.2f}x", ha="center", va="bottom", fontsize=10)
 
@@ -343,6 +351,7 @@ def load_cartpole_gcp_seeds(results_root: Path) -> list[tuple[str, list[dict]]]:
 
 def aggregate_seeds(seeds: list[tuple[str, list[dict]]]) -> dict[str, dict[int, dict]]:
     """framework -> workers -> liste metrika po seedu."""
+
     buckets: dict[str, dict[int, dict[str, list]]] = defaultdict(
         lambda: defaultdict(lambda: defaultdict(list))
     )
@@ -419,6 +428,7 @@ def _plot_one_metric(ax, buckets, algos, kind: str) -> None:
         ax.set_ylabel("Koraci / s")
         ax.set_title("Propusnost")
     elif kind == "ubrzanje":
+
         ax.plot(
             range(len(N_TICKS)), N_TICKS, color="#b0b0b0",
             linestyle="--", linewidth=1.25, zorder=2, label="Idealno",
@@ -472,11 +482,14 @@ def _plot_thr_speed_eff(buckets, algos, out: Path, prefix: str) -> None:
         )
         for fw in algos
     ]
+
     handles.append(plt.Line2D(
         [0], [0], color="#b0b0b0", linestyle="--", linewidth=1.25, label="Idealno",
     ))
+
     fig.legend(handles, [h.get_label() for h in handles],
                loc="lower center", ncol=4, bbox_to_anchor=(0.5, -0.16))
+
     _save(fig, out / f"{prefix}_skalabilnost.png")
 
     for kind, fname in (
@@ -512,6 +525,7 @@ def _plot_eval(
             vals = buckets[fw][w]["eval"]
             means.append(_mean_std(vals)[0])
             xi = N_TICKS.index(w) + offsets.get(fw, 0)
+
             ax.scatter(
                 [xi] * len(vals), vals,
                 color=ALGO_COLOR[fw], alpha=0.35, s=22,
@@ -537,6 +551,7 @@ def _plot_learning_ppo(
     framework: str = "ray_rllib",
     title: str | None = None,
 ) -> None:
+
     series = sorted(
         [r for r in runs if r["framework"] == framework and int(r["num_workers"]) in N_TICKS + [0]],
         key=lambda r: r["num_workers"],
@@ -553,6 +568,7 @@ def _plot_learning_ppo(
     for i, run in enumerate(series):
         it = [x["iteration"] for x in run["iterations"]]
         rw = [x["episode_return_mean"] for x in run["iterations"]]
+
         ax.plot(
             it, rw, styles[i % len(styles)],
             color=palette[i % len(palette)],
@@ -649,6 +665,7 @@ def load_lunarlander_gcp_seeds(results_root: Path) -> list[tuple[str, list[dict]
 
 def _find_lunarlander_monitor_csv(results_root: Path) -> Path | None:
     """Pun PPO+APPO+DQN monitor (run 1); fallback na bilo koji lunarlander CSV."""
+
     preferred = list(
         results_root.glob(
             "gcp_lunarlander_1/**/monitor_lunarlander_ppo_appo_dqn_*.csv"
@@ -722,6 +739,7 @@ def plot_lunarlander_gcp(results_root: Path) -> None:
 _EVAL_LOG_RE = re.compile(
     r"(dqn_dask|dqn_vanilla|ppo_dask|ppo_ray|ppo_vanilla|ppo|appo|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
 )
+
 _FW_TO_ALGO = {
     "ray_rllib": "ppo",
     "ppo_ray": "ppo_ray",
@@ -764,10 +782,12 @@ def load_bipedalwalker_gcp_seeds(results_root: Path) -> list[tuple[str, list[dic
     gcp_bipedalwalker_1 (PPO), _2 (PPO+APPO), gcp_bipedalwalkler_3 (kopija _2).
     Kopije se preskaču po start_time.
     """
+
     folders = sorted(
         set(results_root.glob("gcp_bipedalwalker_*"))
         | set(results_root.glob("gcp_bipedalwalkler_*"))
     )
+
     seen_starts: set[tuple[str, int, float]] = set()
     seeds: list[tuple[str, list[dict]]] = []
 
@@ -813,11 +833,13 @@ def load_bipedalwalker_gcp_seeds(results_root: Path) -> list[tuple[str, list[dic
 
 def _find_bipedalwalker_monitor_csv(results_root: Path) -> Path | None:
     """PPO seed 2 (w=1-16), najbliži lunarlander 'punom' monitoru."""
+
     preferred = list(
         results_root.glob(
             "gcp_bipedalwalker_2/**/monitor_bipedalwalker_ppo_appo_sac_*.csv"
         )
     )
+
     preferred = [p for p in preferred if p.stat().st_size > 10_000]
 
     if preferred:
@@ -844,6 +866,7 @@ def _write_runs_csv(seeds: list[tuple[str, list[dict]]], path: Path) -> None:
             es = ev.get("std_reward", "")
             em_s = f"{em:.2f}" if em != "" else ""
             es_s = f"{es:.2f}" if es != "" else ""
+
             lines.append(
                 f"{run_id},{_FW_TO_ALGO.get(r['framework'], r['framework'])},"
                 f"{int(r['num_workers'])},{r['duration_sec']:.1f},"
@@ -876,14 +899,17 @@ def plot_bipedalwalker_gcp(results_root: Path) -> None:
     _plot_eval(buckets, algos, out, prefix="bipedalwalker", target=300, ylim=(-160, 340))
 
     ppo_seeds = [runs for _n, runs in seeds if any(r["framework"] == "ray_rllib" for r in runs)]
+
     ppo_seed = max(
         ppo_seeds,
         key=lambda runs: sum(1 for r in runs if r["framework"] == "ray_rllib"),
     )
+
     _plot_learning_ppo(ppo_seed, out / "bipedalwalker_ppo_kriva_ucenja.png", target=300)
     appo_seed = next((runs for _n, runs in seeds if any(r["framework"] == "appo" for r in runs)), None)
 
     if appo_seed:
+
         _plot_learning_ppo(
             appo_seed, out / "bipedalwalker_appo_kriva_ucenja.png",
             target=300, framework="appo",
@@ -926,21 +952,25 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Generiši grafike iz rezultata")
     parser.add_argument("--results", default=str(RESULTS_DEFAULT))
     parser.add_argument("--env", default=None, help="Filter: samo ovaj env (npr. 'LunarLander')")
+
     parser.add_argument(
         "--cartpole-gcp",
         action="store_true",
         help="Agregiraj results/gcp_cartpole_* i nacrtaj grafike za poglavlje 6.1",
     )
+
     parser.add_argument(
         "--lunarlander-gcp",
         action="store_true",
         help="Agregiraj results/gcp_lunarlander_* i nacrtaj grafike za poglavlje 6.2",
     )
+
     parser.add_argument(
         "--bipedalwalker-gcp",
         action="store_true",
         help="Agregiraj results/gcp_bipedalwalker_* i nacrtaj grafike za poglavlje 6.3",
     )
+
     args = parser.parse_args()
 
     if args.cartpole_gcp:

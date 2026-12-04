@@ -333,6 +333,7 @@ def train(
         min_sample_timesteps_per_iteration=min_sample,
         num_gpus=num_gpus,
     )
+
     algo = config.build_algo()
 
     explore_steps = p.get("exploration_timesteps", 12_000)
@@ -390,6 +391,7 @@ def train(
             total_steps += steps_this_iter
 
             env_stats = result.get("env_runners", result.get("sampler_results", {}))
+
             reward = env_stats.get(
                 "episode_return_mean",
                 env_stats.get("episode_reward_mean", None),
@@ -409,6 +411,7 @@ def train(
             })
 
             if (iteration + 1) % print_every == 0 or iteration == 0:
+
                 print(
                     f"{iteration+1:6d} | {total_steps:8d} | {reward:10.2f} | "
                     f"{throughput:9.0f} | {run.duration_sec:9.0f}"
@@ -432,6 +435,7 @@ def train(
             print(f"\n  Checkpoint sačuvan: {run.checkpoint_path}")
 
         if gif_path:
+
             _generate_gifs(
                 algo=algo,
                 env_id=env_id,
@@ -486,19 +490,25 @@ def _generate_gifs(
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser(
         description="Ray RLlib DQN trening (off-policy, diskretne akcije)",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+
     parser.add_argument("--env", default="LunarLander-v3")
     parser.add_argument("--workers", type=int, default=4)
+
     parser.add_argument("--iterations", type=int, default=6500,
                         help="Broj algo.train() poziva (koraci = iters × workers × train_freq)")
+
     parser.add_argument("--target-reward", type=float, default=200)
     parser.add_argument("--batch-size", type=int, default=128)
     parser.add_argument("--lr", type=float, default=0.00063)
+
     parser.add_argument("--train-freq", type=int, default=4,
                         help="Env koraka po workeru pre gradient update-a (SB3: train_freq)")
+
     parser.add_argument("--buffer-size", type=int, default=50_000)
     parser.add_argument("--learning-starts", type=int, default=0)
     parser.add_argument("--exploration-timesteps", type=int, default=12_000)

@@ -192,6 +192,7 @@ def _greedy_episode(env_id: str, q: QNet, max_steps: int, device, seed: int | No
 
 def _save(path: Path, q: QNet, env_id: str, net_arch, obs_dim: int, n_act: int) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
+
     torch.save({
         "q": q.state_dict(), "env_id": env_id, "net_arch": list(net_arch),
         "obs_dim": obs_dim, "n_act": n_act,
@@ -203,9 +204,11 @@ def _load(path: Path, device):
         blob = torch.load(path, map_location=device, weights_only=False)
     except TypeError:
         blob = torch.load(path, map_location=device)
+    
     q = QNet(int(blob["obs_dim"]), int(blob["n_act"]), tuple(blob["net_arch"])).to(device)
     q.load_state_dict(blob["q"])
     q.eval()
+
     return q, blob
 
 
@@ -289,6 +292,7 @@ def train(
     evolution: list[tuple[str, list]] = []
     total = 0
     n_updates = 0
+    
     try:
         pool.start(n_actors)
 
@@ -316,6 +320,7 @@ def train(
                 eps = _eps(total, n_timesteps, exp_frac, eps0, eps1)
                 weights = {k: v.detach().cpu() for k, v in q.state_dict().items()}
                 parts = pool.call("rollout", weights, eps, chunk)
+
                 replay.add(
                     np.concatenate([p[0] for p in parts]),
                     np.concatenate([p[1] for p in parts]),
@@ -344,10 +349,12 @@ def train(
             iter_sec = time.time() - t0
             reward_mean = float(np.mean(finished)) if finished else 0.0
             loss_mean = float(np.mean(losses)) if losses else 0.0
+
             run.add_iteration(i, reward_mean, throughput=window / iter_sec if iter_sec else 0.0, extra={
                 "iter_sec": round(iter_sec, 2), "timesteps": total, "epsilon": round(eps, 4),
                 "loss": round(loss_mean, 5), "n_updates": n_updates,
             })
+
             print(
                 f"{i:4d} | {reward_mean:10.2f} | {len(finished):4d} | {eps:6.3f} | "
                 f"{window / iter_sec if iter_sec else 0:9.0f} | {iter_sec:8.1f} | "
@@ -500,6 +507,7 @@ def main() -> None:
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
     prefix = "dqn_dask" if args.backend == "dask" else "dqn_vanilla"
     ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"{prefix}_{env_key}_w{args.workers}")
+
     train(
         env_id=args.env, num_workers=args.workers, max_iterations=n_iters,
         target_reward=target, ray_address=args.ray_address, output_dir=args.output,

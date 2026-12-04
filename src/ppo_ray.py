@@ -446,6 +446,7 @@ def train(
                 break
 
             flat = n_envs * n_steps
+
             approx_kl = _ppo_update(
                 policy, optimizer,
                 _cat(parts, "obs").reshape(flat, obs_dim),
@@ -455,13 +456,16 @@ def train(
                 clip_range=clip_range, n_epochs=n_epochs, batch_size=batch_size,
                 ent_coef=ent_coef, vf_coef=vf_coef, max_grad_norm=max_grad_norm, device=device,
             )
+
             iter_sec = time.time() - t0
             total_steps += steps_per_iter
             finished = [r for part in parts for r in part["episode_returns"]]
             reward_mean = float(np.mean(finished)) if finished else 0.0
+
             run.add_iteration(i, reward_mean, throughput=steps_per_iter / iter_sec if iter_sec else 0.0, extra={
                 "iter_sec": round(iter_sec, 2), "timesteps": total_steps, "approx_kl": round(approx_kl, 5),
             })
+
             print(
                 f"{i:4d} | {reward_mean:10.2f} | {len(finished):4d} | "
                 f"{steps_per_iter / iter_sec if iter_sec else 0:9.0f} | {iter_sec:8.1f} | "
@@ -486,6 +490,7 @@ def train(
             run.finish()
 
         if ckpt_file is not None:
+
             _save_policy(
                 ckpt_file, policy, rms,
                 env_id=env_id, net_arch=list(net_arch), clip_obs=clip_obs,
@@ -537,10 +542,12 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=Non
     ckpt = _resolve_ckpt(checkpoint_path)
     device = torch.device("cpu")
     policy, rms, blob = _load_policy(ckpt, device)
+
     ep_kwargs = _episode_kwargs(
         bool(blob["normalize_obs"]), float(blob["clip_obs"]),
         np.asarray(blob["obs_low"], np.float32), np.asarray(blob["obs_high"], np.float32), device,
     )
+
     eval_env = blob.get("env_id", env_id)
     print(f"\nEvaluacija PPO ray | {eval_env} | {n_episodes} epizoda")
     rewards, best_frames, best_reward = [], [], float("-inf")
@@ -600,6 +607,7 @@ def main() -> None:
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
     prefix = "ppo_dask" if args.backend == "dask" else "ppo_ray"
     ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"{prefix}_{env_key}_w{args.workers}")
+
     train(
         env_id=args.env, num_workers=args.workers, max_iterations=args.iterations,
         target_reward=args.target_reward, ray_address=args.ray_address, output_dir=args.output,

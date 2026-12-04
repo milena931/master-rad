@@ -109,6 +109,7 @@ def build_config(
       ent_coef  - entropy koeficijent
       clip_range - PPO clip parametar
     """
+
     training_kwargs: dict = dict(
         train_batch_size=train_batch_size,
         lr=lr,
@@ -285,6 +286,7 @@ def train(
         num_epochs=p.get("num_sgd_iter", 30),
         normalize_obs=p.get("normalize_obs", False),
     )
+
     algo = config.build_algo()
 
     print(f"\n{'='*65}")
@@ -299,6 +301,7 @@ def train(
     print(f"  SGD itera.:  {p.get('num_sgd_iter', 30)}  (SB3: n_epochs)")
     print(f"  NormObs:     {p.get('normalize_obs', False)}")
     print(f"  Cilj:        nagrada >= {target_reward}")
+
     print(f"  PPO params:  lr={p.get('lr', lr)}, gamma={p.get('gamma', 0.99)}, "
           f"ent_coef={p.get('ent_coef', 0.0)}, clip={p.get('clip_range', 0.2)}")
 
@@ -327,10 +330,12 @@ def train(
             iter_sec = time.time() - t0
 
             env_stats = result.get("env_runners", result.get("sampler_results", {}))
+
             reward = env_stats.get(
                 "episode_return_mean",
                 env_stats.get("episode_reward_mean", 0.0),
             )
+
             reward = float(reward) if reward is not None else 0.0
 
             steps_this_iter = result.get("num_env_steps_sampled_this_iter", train_batch_size)
@@ -369,6 +374,7 @@ def train(
 
         # Generiši GIF-ove od finalnog modela
         if gif_path:
+
             _generate_gifs(
                 algo=algo,
                 env_id=env_id,
@@ -431,10 +437,12 @@ def _generate_gifs(
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser(
         description="Ray RLlib PPO trening",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+
     parser.add_argument("--env", default="CartPole-v1")
     parser.add_argument("--workers", type=int, default=2, help="Broj env_runners (paralelnih procesa)")
     parser.add_argument("--iterations", type=int, default=30)
@@ -446,10 +454,13 @@ def main() -> None:
     parser.add_argument("--output", default=None)
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove tokom/posle treninga")
     parser.add_argument("--gif-dir", default=None, help="Folder za GIF-ove")
+
     parser.add_argument("--evolution-every", type=int, default=10,
                         help="Snimi epizodu za evolution GIF svakih N iteracija")
+
     parser.add_argument("--checkpoint-dir", default=None,
                         help="Folder za čuvanje checkpointa posle treninga")
+
     args = parser.parse_args()
 
     env_key = args.env.replace("/", "_").replace("-", "_").lower()

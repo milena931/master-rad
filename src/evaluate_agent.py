@@ -159,9 +159,10 @@ def evaluate(
     policy_dir = _find_policy_dir(ckpt)
 
     if policy_dir is None:
+
         raise FileNotFoundError(
             f"Nije pronađen policies/default_policy unutar {ckpt}. "
-            "Provjeri da je checkpoint ispravan."
+            "Proveri da je checkpoint ispravan."
         )
 
     _register_custom_envs()
@@ -201,24 +202,33 @@ def evaluate(
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser(
         description="Evaluacija sačuvanog Ray RLlib agenta",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+
     parser.add_argument("--checkpoint", required=True,
                         help="Putanja do Ray RLlib checkpointa")
+
     parser.add_argument("--env", required=True,
                         help="Gymnasium env ID (mora biti isti kao pri treningu)")
+
     parser.add_argument("--episodes", type=int, default=15,
                         help="Broj epizoda za evaluaciju")
+
     parser.add_argument("--max-steps", type=int, default=500,
                         help="Maksimalan broj koraka po epizodi")
+
     parser.add_argument("--gif-dir", default=None,
                         help="Folder za čuvanje best GIF-a")
+
     parser.add_argument("--gif-tag", default="eval",
                         help="Prefiks za ime GIF fajla (npr. 'ppo_w4' → 'ppo_w4_best.gif')")
+
     parser.add_argument("--output", default=None,
                         help="Sačuvaj rezultate u JSON fajl")
+
     args = parser.parse_args()
 
     env_key = args.env.replace("/", "_").replace("-", "_").lower()

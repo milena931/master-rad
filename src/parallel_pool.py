@@ -43,6 +43,7 @@ class ActorPool:
             silence_logs=logging.ERROR,
             memory_limit=0,
         )
+
         self._client = Client(self._cluster)
         self._workers = list(self._client.scheduler_info()["workers"])
         self._started = True

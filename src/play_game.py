@@ -384,10 +384,12 @@ def save_gif(frames: list[np.ndarray], path: Path | str, fps: int = 30) -> Path:
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser(
         description="Snimi GIF slučajnog agenta za Gymnasium okruženje",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+
     parser.add_argument("--env", default="CartPole-v1", help="Gymnasium env ID")
     parser.add_argument("--output", default=None, help="Folder za GIF-ove")
     parser.add_argument("--fps", type=int, default=30)

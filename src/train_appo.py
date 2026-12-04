@@ -150,6 +150,7 @@ def build_config(
             enable_env_runner_and_connector_v2=False,
         )
     )
+
     cfg.min_time_s_per_iteration = min_time_s_per_iteration
     # APPO default min_sample=0 + min_time=10s. Ako min_time spustimo na 0
     # bez min_sample, train() se vrati čim learner uradi prazan korak.
@@ -295,6 +296,7 @@ def train(
         vtrace=p.get("vtrace", True),
         use_circular_buffer=p.get("use_circular_buffer", False),
     )
+
     algo = config.build_algo()
 
     print(f"\n{'='*65}")
@@ -353,6 +355,7 @@ def train(
             prev_total_steps = total_steps
 
             env_stats = result.get("env_runners", result.get("sampler_results", {}))
+
             reward = env_stats.get(
                 "episode_return_mean",
                 env_stats.get("episode_reward_mean", None),
@@ -393,6 +396,7 @@ def train(
             print(f"\n  Checkpoint sačuvan: {run.checkpoint_path}")
 
         if gif_path:
+
             _generate_gifs(
                 algo=algo,
                 env_id=env_id,
@@ -446,10 +450,12 @@ def _generate_gifs(
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser(
         description="Ray RLlib APPO trening (async PPO)",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+
     parser.add_argument("--env", default="CartPole-v1")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--iterations", type=int, default=100)

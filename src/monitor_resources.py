@@ -206,17 +206,21 @@ def plot_csv(csv_path: Path) -> Path:
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser(
         description="Snimi CPU i RAM u CSV dok traje proces",
     )
+
     parser.add_argument("--out", default=None, help="Putanja do CSV fajla (snimanje)")
     parser.add_argument("--interval", type=float, default=2.0, help="Sekundi između uzoraka")
+
     parser.add_argument(
         "--plot",
         default=None,
         metavar="CSV",
         help="Nacrtaj CPU/RAM grafikon iz postojećeg CSV-a (ne snima)",
     )
+
     args = parser.parse_args()
 
     if args.plot:

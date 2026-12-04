@@ -116,6 +116,7 @@ def run_all_experiments(
     print(f"{'#'*65}")
 
     if monitor:
+
         monitor_proc = _start_monitor(
             output_dir, env_keys, run_algos, interval=monitor_interval
         )
@@ -185,11 +186,13 @@ def run_all_experiments(
                     )
 
                     run_dict = run.to_dict()
+
                     _run_evaluation(
                         run_dict, run, env_id, evaluate_episodes,
                         gif_dir, algo_tag=f"ppo_w{n_workers}",
                         ckpt_dir=ckpt_dir,
                     )
+
                     env_results.append(run_dict)
 
             for algo, backend in (("ppo_ray", "ray"), ("ppo_dask", "dask")):
@@ -207,6 +210,7 @@ def run_all_experiments(
                 for n_workers in effective_workers:
                     print(f"\n>>> PPO {label} | actors={n_workers} | {env_id}")
                     ckpt_dir = str(output_dir / "checkpoints" / f"{algo}_{env_key}_w{n_workers}")
+
                     run = train_vanilla(
                         env_id=env_id,
                         num_workers=n_workers,
@@ -220,13 +224,16 @@ def run_all_experiments(
                         checkpoint_dir=ckpt_dir,
                         backend=backend,
                     )
+
                     run_dict = run.to_dict()
+
                     _run_evaluation(
                         run_dict, run, env_id, evaluate_episodes,
                         gif_dir, algo_tag=f"{algo}_w{n_workers}",
                         ckpt_dir=ckpt_dir,
                         vanilla=True,
                     )
+
                     env_results.append(run_dict)
 
             if "appo" in run_algos:
@@ -256,11 +263,13 @@ def run_all_experiments(
                     )
 
                     run_dict = run.to_dict()
+
                     _run_evaluation(
                         run_dict, run, env_id, evaluate_episodes,
                         gif_dir, algo_tag=f"appo_w{n_workers}",
                         ckpt_dir=ckpt_dir,
                     )
+
                     env_results.append(run_dict)
 
             if "dqn" in run_algos:
@@ -298,11 +307,13 @@ def run_all_experiments(
                         )
 
                         run_dict = run.to_dict()
+
                         _run_evaluation(
                             run_dict, run, env_id, evaluate_episodes,
                             gif_dir, algo_tag=f"dqn_w{n_workers}",
                             ckpt_dir=ckpt_dir,
                         )
+
                         env_results.append(run_dict)
 
             for algo, backend in (("dqn_vanilla", "ray"), ("dqn_dask", "dask")):
@@ -330,6 +341,7 @@ def run_all_experiments(
                 for n_workers in dqn_workers:
                     print(f"\n>>> Vanilla DQN ({label}) | actors={n_workers} | {env_id}")
                     ckpt_dir = str(output_dir / "checkpoints" / f"{algo}_{env_key}_w{n_workers}")
+
                     run = train_dqn_vanilla(
                         env_id=env_id,
                         num_workers=n_workers,
@@ -346,12 +358,15 @@ def run_all_experiments(
                         checkpoint_dir=ckpt_dir,
                         backend=backend,
                     )
+
                     run_dict = run.to_dict()
+
                     _run_evaluation(
                         run_dict, run, env_id, evaluate_episodes,
                         gif_dir, algo_tag=f"{algo}_w{n_workers}",
                         ckpt_dir=ckpt_dir,
                     )
+
                     env_results.append(run_dict)
 
             # Sačuvaj summary za ovaj env
@@ -383,6 +398,7 @@ def _start_monitor(
     tag = "_".join(env_keys) + "_" + "_".join(run_algos)
     csv_path = output_dir / f"monitor_{tag}_{stamp}.csv"
     script = Path(__file__).parent / "monitor_resources.py"
+
     return subprocess.Popen(
         [
             sys.executable,
@@ -435,6 +451,7 @@ def _run_evaluation(
     try:
 
         if getattr(run, "framework", "") in ("dqn_vanilla", "dqn_dask"):
+
             eval_result = evaluate_dqn_vanilla(
                 checkpoint_path=ckpt,
                 env_id=env_id,
@@ -442,7 +459,9 @@ def _run_evaluation(
                 gif_dir=str(gif_dir) if gif_dir else None,
                 gif_tag=algo_tag,
             )
+
         elif vanilla:
+
             eval_result = evaluate_vanilla(
                 checkpoint_path=ckpt,
                 env_id=env_id,
@@ -451,7 +470,9 @@ def _run_evaluation(
                 gif_dir=str(gif_dir) if gif_dir else None,
                 gif_tag=algo_tag,
             )
+
         else:
+
             eval_result = evaluate_agent(
                 checkpoint_path=ckpt,
                 env_id=env_id,
@@ -471,6 +492,7 @@ def _run_evaluation(
         print(f"  {algo_tag}: mean={eval_result['mean']:.2f} ± {eval_result['std']:.2f}")
     except Exception as exc:
         print(f"  [UPOZORENJE] Evaluacija nije uspela: {exc}")
+
         print(f"  Možeš pokrenuti ručno: python src/evaluate_agent.py "
               f"--checkpoint {ckpt} --env {env_id} --episodes {evaluate_episodes}")
 
@@ -510,6 +532,7 @@ def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
 
 def _print_speedup_table(results: list[dict], framework: str, label: str) -> None:
     """Štampa speedup/efikasnost tabelu za jedan algoritam."""
+
     runs = sorted(
         [r for r in results if r["framework"] == framework],
         key=lambda r: r["num_workers"],
@@ -538,6 +561,7 @@ def _print_speedup_table(results: list[dict], framework: str, label: str) -> Non
             / max(baseline.get("avg_throughput_steps_per_sec", 1), 1)
         )
         eff_str = f"{efficiency:.2f}" if efficiency == efficiency else "N/A"
+
         print(
             f"    w={r['num_workers']:>2}: "
             f"speedup={speedup:.2f}x  "
@@ -556,6 +580,7 @@ def _print_grand_summary(all_results: dict[str, list[dict]]) -> None:
     for env_key, results in all_results.items():
 
         for r in results:
+
             print(
                 f"  {env_key:<16} {r['framework']:<22} {r['num_workers']:>3} "
                 f"{r.get('best_reward', 0):>8.1f} "
@@ -567,10 +592,12 @@ def _print_grand_summary(all_results: dict[str, list[dict]]) -> None:
 
 
 def main() -> None:
+
     parser = argparse.ArgumentParser(
         description="Pokreni skalabilnost eksperimente za master rad",
         formatter_class=argparse.ArgumentDefaultsHelpFormatter,
     )
+
     parser.add_argument(
         "--envs",
         nargs="+",
@@ -578,8 +605,10 @@ def main() -> None:
         choices=ALL_ENVS,
         help="Lista okruženja za testiranje",
     )
+
     parser.add_argument("--config", default=str(CONFIG_DEFAULT))
     parser.add_argument("--output", default=str(RESULTS_DEFAULT))
+
     parser.add_argument(
         "--workers",
         nargs="+",
@@ -587,7 +616,9 @@ def main() -> None:
         default=None,
         help="Worker counts (default iz config-a: [1, 2, 4])",
     )
+
     parser.add_argument("--ray-address", default=None, help='GCP: "ray://IP:10001"')
+
     parser.add_argument(
         "--algo",
         nargs="+",
@@ -595,7 +626,9 @@ def main() -> None:
         choices=["ppo", "appo", "dqn", "ppo_ray", "ppo_dask", "dqn_vanilla", "dqn_dask"],
         help="ppo_ray/ppo_dask: isti PPO, Ray ili Dask. dqn_vanilla/dqn_dask: isti DQN.",
     )
+
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove za svaki env")
+
     parser.add_argument(
         "--scaling-only",
         action="store_true",
@@ -605,6 +638,7 @@ def main() -> None:
             "Idealno za BipedalWalker na lokalnoj mašini (traje ~80 min umesto 15h)."
         ),
     )
+
     parser.add_argument(
         "--evaluate",
         type=int,
@@ -616,6 +650,7 @@ def main() -> None:
             "Primer: --evaluate 15"
         ),
     )
+
     parser.add_argument(
         "--max-iterations",
         type=int,
@@ -623,6 +658,7 @@ def main() -> None:
         metavar="N",
         help="Prepiši max_iterations iz config-a (korisno za brze testove).",
     )
+
     parser.add_argument(
         "--monitor",
         action="store_true",
@@ -631,6 +667,7 @@ def main() -> None:
             "(plus .summary.txt sa mean/max)."
         ),
     )
+
     parser.add_argument(
         "--monitor-interval",
         type=float,
@@ -638,6 +675,7 @@ def main() -> None:
         metavar="SEC",
         help="Interval uzorkovanja za --monitor (sekunde).",
     )
+
     args = parser.parse_args()
 
     run_all_experiments(
