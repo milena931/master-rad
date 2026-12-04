@@ -424,8 +424,13 @@ def train(
 
     total_steps = 0
     run: TrainingRun | None = None
-    framework = "ppo_dask" if pool.backend == "dask" else "ppo_ray"
-    gif_tag = "dask" if pool.backend == "dask" else "ray"
+
+    if pool.backend == "dask":
+        framework, gif_tag = "ppo_dask", "dask"
+    elif pool.backend == "joblib":
+        framework, gif_tag = "ppo_joblib", "joblib"
+    else:
+        framework, gif_tag = "ppo_ray", "ray"
     
     try:  # ovo radi glavni proces
         pool.start(n_actors) # podizanje aktera
@@ -590,7 +595,7 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=Non
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="PPO za BipedalWalker, Ray ili Dask")
+    parser = argparse.ArgumentParser(description="PPO za BipedalWalker, Ray, Dask ili Joblib")
     parser.add_argument("--env", default="BipedalWalker-v3")
     parser.add_argument("--workers", type=int, default=4)
     parser.add_argument("--iterations", type=int, default=80)
@@ -604,7 +609,7 @@ def main() -> None:
     parser.add_argument("--gif-dir", default=None)
     parser.add_argument("--evolution-every", type=int, default=15)
     parser.add_argument("--checkpoint-dir", default=None)
-    parser.add_argument("--backend", choices=["ray", "dask"], default="ray")
+    parser.add_argument("--backend", choices=["ray", "dask", "joblib"], default="ray")
     args = parser.parse_args()
 
     params: dict = {}
@@ -616,7 +621,14 @@ def main() -> None:
 
     env_key = args.env.replace("/", "_").replace("-", "_").lower()
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
-    prefix = "ppo_dask" if args.backend == "dask" else "ppo_ray"
+
+    if args.backend == "dask":
+        prefix = "ppo_dask"
+    elif args.backend == "joblib":
+        prefix = "ppo_joblib"
+    else:
+        prefix = "ppo_ray"
+
     ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"{prefix}_{env_key}_w{args.workers}")
 
     train(

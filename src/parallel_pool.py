@@ -1,4 +1,4 @@
-"""Isti Python akteri, dva načina da rade paralelno: Ray ili Dask."""
+"""Isti Python akteri, tri načina da rade paralelno: Ray, Dask ili Joblib."""
 
 from __future__ import annotations
 
@@ -8,22 +8,32 @@ import os
 import ray
 from dask.distributed import Client, LocalCluster
 
+from joblib_pool import JoblibPool
+
 
 class ActorPool:
     def __init__(self, backend: str = "ray", ray_address: str | None = None):
-        self.backend = "dask" if str(backend).lower() == "dask" else "ray"
+        name = str(backend).lower()
+        self.backend = name if name in ("dask", "joblib") else "ray"
         self.ray_address = ray_address
         self.actors: list = []
         self._remote: dict = {}
         self._client = None
         self._cluster = None
         self._workers: list = []
+        self._joblib: JoblibPool | None = None
         self._started = False
 
     def start(self, n_workers: int) -> None:
         n_workers = max(1, int(n_workers))
         os.environ.setdefault("OMP_NUM_THREADS", "1")
         os.environ.setdefault("MKL_NUM_THREADS", "1")
+
+        if self.backend == "joblib":
+            self._joblib = JoblibPool()
+            self._joblib.start(n_workers)
+            self._started = True
+            return
 
         if self.backend == "ray":
 
@@ -50,6 +60,10 @@ class ActorPool:
 
     def add(self, cls, *args) -> None:
 
+        if self.backend == "joblib":
+            self._joblib.add(cls, *args)
+            return
+
         if self.backend == "ray":
             remote = self._remote.get(cls)
 
@@ -66,6 +80,9 @@ class ActorPool:
 
     def call(self, method: str, *args):
 
+        if self.backend == "joblib":
+            return self._joblib.call(method, *args)
+
         if self.backend == "ray":
             refs = [ray.put(arg) for arg in args]
             return ray.get([getattr(actor, method).remote(*refs) for actor in self.actors])
@@ -78,7 +95,12 @@ class ActorPool:
         if not self._started:
             return
 
-        if self.backend == "ray":
+        if self.backend == "joblib":
+
+            if self._joblib is not None:
+                self._joblib.close()
+
+        elif self.backend == "ray":
 
             for actor in self.actors:
                 try:
@@ -103,4 +125,5 @@ class ActorPool:
         self.actors = []
         self._client = None
         self._cluster = None
+        self._joblib = None
         self._started = False

@@ -27,6 +27,8 @@
 #         --algo dqn_vanilla --workers 1 2 4 8 --gif --evaluate 10
 #     Isti PPO/DQN preko Dask aktora (poredjenje sa Ray):
 #     python src/run_experiments.py --envs bipedalwalker --algo ppo_dask --workers 1 8
+#     Isti PPO preko Joblib procesa (poredjenje sa Ray i Dask):
+#     python src/run_experiments.py --envs bipedalwalker --algo ppo_joblib --workers 1 8
 #     python src/run_experiments.py --envs cartpole lunarlander --algo dqn_dask --workers 1 8
 #   Opšti multi-node (retko) — gcp/ray_cluster.yaml
 #     head: c3-standard-4 (4 vCPU, 16 GB)
