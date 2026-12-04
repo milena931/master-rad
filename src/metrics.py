@@ -44,8 +44,10 @@ class TrainingRun:
             "throughput_steps_per_sec": round(throughput, 1),
             "elapsed_sec": round(time.time() - self.start_time, 2),
         }
+
         if extra:
             record.update(extra)
+
         self.iterations.append(record)
 
     def finish(self) -> None:
@@ -58,10 +60,12 @@ class TrainingRun:
     def to_dict(self) -> dict:
         data = asdict(self)
         data["duration_sec"] = self.duration_sec
+
         if self.iterations:
             data["final_reward"] = self.iterations[-1]["episode_return_mean"]
             data["best_reward"] = max(r["episode_return_mean"] for r in self.iterations)
             data["avg_throughput_steps_per_sec"] = round(self.avg_throughput(), 1)
+
         return data
 
 
@@ -77,8 +81,12 @@ def save_run(run: TrainingRun, output_dir: Path) -> Path:
 def load_runs(results_dir: Path) -> list[dict]:
     """Učitava sve JSON run-ove iz foldera (za analizu i grafike)."""
     runs = []
+
     for path in sorted(results_dir.glob("*.json")):
+
         if path.name.startswith("summary_"):
             continue
+
         runs.append(json.loads(path.read_text(encoding="utf-8")))
+
     return runs

@@ -52,9 +52,11 @@ class QNet(nn.Module):
         super().__init__()
         layers: list[nn.Module] = []
         last = obs_dim
+
         for width in hidden:
             layers += [nn.Linear(last, width), nn.ReLU()]
             last = width
+
         layers.append(nn.Linear(last, n_act))
         self.net = nn.Sequential(*layers)
 
@@ -75,9 +77,11 @@ class Replay:
 
     def add(self, obs, act, rew, nxt, done) -> None:
         k = len(act)
+
         if k >= self.cap:
             obs, act, rew, nxt, done = obs[-self.cap :], act[-self.cap :], rew[-self.cap :], nxt[-self.cap :], done[-self.cap :]
             k = self.cap
+
         idx = (np.arange(k) + self.i) % self.cap
         self.obs[idx], self.nxt[idx] = obs, nxt
         self.act[idx], self.rew[idx], self.done[idx] = act, rew, done
@@ -90,8 +94,10 @@ class Replay:
 
 
 def _eps(step: int, total: int, frac: float, initial: float, final: float) -> float:
+
     if frac <= 0 or total <= 0:
         return final
+
     progress = min(1.0, step / (frac * total))
     return initial + progress * (final - initial)
 
@@ -135,24 +141,30 @@ class DiscreteRolloutActor:
         rew = np.zeros(n_steps, np.float32)
         done = np.zeros(n_steps, np.float32)
         finished: list[float] = []
+
         for t in range(n_steps):
             obs[t] = self.obs
+
             if np.random.rand() < eps:
                 a = int(self.env.action_space.sample())
             else:
                 with torch.no_grad():
                     a = int(self.q(torch.as_tensor(self.obs).unsqueeze(0)).argmax(1))
+
             step_obs, r, terminated, truncated, _ = self.env.step(a)
             step_obs = np.asarray(step_obs, np.float32).reshape(-1)
             act[t], rew[t], nxt[t] = a, r, step_obs
             done[t] = float(terminated)
             self.ep += float(r)
+
             if terminated or truncated:
                 finished.append(self.ep)
                 self.ep = 0.0
                 step_obs, _ = self.env.reset()
                 step_obs = np.asarray(step_obs, np.float32).reshape(-1)
+
             self.obs = step_obs
+
         return obs, act, rew, nxt, done, finished
 
 
@@ -161,6 +173,7 @@ def _greedy_episode(env_id: str, q: QNet, max_steps: int, device, seed: int | No
     obs, _ = env.reset(seed=seed)
     frames, total = [], 0.0
     q.eval()
+
     for _ in range(max_steps):
         frames.append(env.render())
         with torch.no_grad():
@@ -168,9 +181,11 @@ def _greedy_episode(env_id: str, q: QNet, max_steps: int, device, seed: int | No
             a = int(q(x).argmax(1))
         obs, r, terminated, truncated, _ = env.step(a)
         total += float(r)
+
         if terminated or truncated:
             frames.append(env.render())
             break
+
     env.close()
     return frames, total
 
@@ -196,8 +211,10 @@ def _load(path: Path, device):
 
 def _resolve_ckpt(path) -> Path:
     ckpt = Path(path)
+
     if not ckpt.is_absolute():
         ckpt = (ROOT / ckpt).resolve()
+
     return ckpt / "policy.pt" if ckpt.is_dir() and (ckpt / "policy.pt").exists() else ckpt
 
 
@@ -236,9 +253,11 @@ def train(
     ckpt_file = (Path(checkpoint_dir) / "policy.pt") if checkpoint_dir else None
 
     probe = gym.make(env_id)
+
     if not isinstance(probe.action_space, Discrete):
         probe.close()
         raise ValueError(f"DQN traži diskretne akcije, {env_id} ima {type(probe.action_space).__name__}")
+
     obs_dim = int(np.prod(probe.observation_space.shape))
     n_act = int(probe.action_space.n)
     ep_limit = int(probe.spec.max_episode_steps or 1000)
@@ -251,8 +270,10 @@ def train(
     replay = Replay(buffer_size, obs_dim)
 
     src = str(Path(__file__).resolve().parent)
+
     if src not in sys.path:
         sys.path.insert(0, src)
+
     os.environ["PYTHONPATH"] = src + os.pathsep + os.environ.get("PYTHONPATH", "")
 
     n_actors = max(1, int(num_workers))
@@ -270,16 +291,22 @@ def train(
     n_updates = 0
     try:
         pool.start(n_actors)
+
         for i in range(n_actors):
             pool.add(DiscreteRolloutActor, env_id, seed + i, net_arch)
+
         if gif_path:
             frames, reward = record_episode(env_id, max_steps=min(250, ep_limit))
             evolution.append(("Random (0 iteracija)", frames))
             print(f"  random nagrada={reward:.0f}")
+
         run = TrainingRun(framework=framework, env_id=env_id, num_workers=n_actors)
+
         for i in range(max_iterations):
+
             if total >= n_timesteps:
                 break
+
             t0 = time.time()
             finished: list[float] = []
             losses: list[float] = []
@@ -296,18 +323,24 @@ def train(
                     np.concatenate([p[3] for p in parts]),
                     np.concatenate([p[4] for p in parts]),
                 )
+
                 for p in parts:
                     finished.extend(p[5])
+
                 n_new = chunk * n_actors
                 total += n_new
                 window += n_new
+
                 if total > learning_starts and replay.n >= 1:
                     gsteps = n_new if gradient_steps < 0 else gradient_steps
+
                     for _ in range(gsteps):
                         losses.append(_update(q, target, opt, replay, batch_size, gamma, max_grad_norm, device))
                         n_updates += 1
+
                         if target_every > 0 and n_updates % target_every == 0:
                             target.load_state_dict(q.state_dict())
+
             iter_sec = time.time() - t0
             reward_mean = float(np.mean(finished)) if finished else 0.0
             loss_mean = float(np.mean(losses)) if losses else 0.0
@@ -320,29 +353,38 @@ def train(
                 f"{window / iter_sec if iter_sec else 0:9.0f} | {iter_sec:8.1f} | "
                 f"{run.duration_sec:9.0f} | {loss_mean:8.4f}"
             )
+
             if gif_path and (i + 1) % evolution_every == 0:
                 try:
                     frames, ep_reward = _greedy_episode(env_id, q, min(400, ep_limit), device)
                     evolution.append((f"Iter {i + 1} | nagrada≈{ep_reward:.0f}", frames))
                 except Exception as exc:
                     print(f"  [UPOZORENJE] evolution GIF: {exc}")
+
             if finished and reward_mean >= target_reward:
                 print(f"\n  Cilj {target_reward} za {run.duration_sec:.0f}s")
                 break
+
         if total >= n_timesteps:
             print(f"\n  Budžet {n_timesteps:,} koraka ({total:,})")
+
     finally:
+
         if run is not None:
             run.finish()
+
         if ckpt_file is not None and run is not None:
             _save(ckpt_file, q, env_id, net_arch, obs_dim, n_act)
             run.checkpoint_path = str(ckpt_file)
             print(f"\n  Checkpoint: {ckpt_file}")
+
         pool.close()
         saved = None
+
         if run is not None:
             saved = save_run(run, out_path)
             print(f"Prosečni throughput: {run.avg_throughput():.0f} koraka/sec\nMetrike: {saved}")
+
         if gif_path and run is not None:
             try:
                 _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device, tag=framework)
@@ -355,16 +397,19 @@ def train(
 def _generate_gifs(q, env_id, gif_path, n_actors, evolution, ep_limit, device, tag="dqn_vanilla") -> None:
     gif_path.mkdir(parents=True, exist_ok=True)
     random_gif = gif_path / "random_agent.gif"
+
     if not random_gif.exists():
         frames, reward = record_episode(env_id, max_steps=min(300, ep_limit))
         save_gif(frames, random_gif)
         print(f"  random nagrada={reward:.0f}")
+
     try:
         frames, reward = _greedy_episode(env_id, q, ep_limit, device)
         print(f"  naučen (w={n_actors}) nagrada={reward:.0f}")
         save_gif(frames, gif_path / f"{tag}_w{n_actors}_trained.gif")
     except Exception as exc:
         print(f"  [UPOZORENJE] trained GIF: {exc}")
+
     if len(evolution) >= 2:
         try:
             frames, reward = _greedy_episode(env_id, q, min(600, ep_limit), device)
@@ -379,24 +424,32 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=None, gif_dir=Non
     device = torch.device("cpu")
     q, blob = _load(ckpt, device)
     eval_env = blob.get("env_id", env_id)
+
     if max_steps is None:
         spec = gym.spec(eval_env)
         max_steps = int(spec.max_episode_steps or 1000) if spec is not None else 1000
+
     print(f"\nEvaluacija vanilla DQN (greedy) | {eval_env} | {n_episodes} epizoda")
     rewards, best_frames, best_reward = [], [], float("-inf")
+
     for ep in range(n_episodes):
         frames, ep_reward = _greedy_episode(eval_env, q, max_steps, device)
         rewards.append(ep_reward)
+
         if ep_reward > best_reward:
             best_reward, best_frames = ep_reward, frames
+
         print(f"  {ep + 1:3d} | {ep_reward:8.2f}")
+
     mean_r, std_r = float(np.mean(rewards)), float(np.std(rewards))
     print(f"  prosek {mean_r:.2f} ± {std_r:.2f}")
     gif_out = None
+
     if gif_dir and best_frames:
         out_file = Path(gif_dir) / f"{gif_tag}_best.gif"
         save_gif(best_frames, out_file)
         gif_out = str(out_file)
+
     return {
         "checkpoint": str(ckpt), "env_id": eval_env, "n_episodes": n_episodes, "rewards": rewards,
         "mean": round(mean_r, 3), "std": round(std_r, 3),
@@ -426,15 +479,20 @@ def main() -> None:
     params: dict = {}
     target = 450.0
     config_path = Path(args.config)
+
     if config_path.exists():
         cfg = yaml.safe_load(config_path.read_text(encoding="utf-8"))
+
         for env_cfg in cfg.get("environments", {}).values():
+
             if env_cfg.get("id") == args.env:
                 params = dict(env_cfg.get("dqn_vanilla", {}))
                 target = float(env_cfg.get("target_reward", target))
                 break
+
     if args.target_reward is not None:
         target = args.target_reward
+
     log_every = int(params.get("log_every", HF_DEFAULTS["log_every"]))
     budget = int(params.get("n_timesteps", HF_DEFAULTS["n_timesteps"]))
     n_iters = args.iterations if args.iterations is not None else (budget + log_every - 1) // log_every

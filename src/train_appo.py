@@ -126,9 +126,11 @@ def build_config(
         vtrace=vtrace,
         use_circular_buffer=use_circular_buffer,
     )
+
     if sgd_minibatch_size is not None:
         # APPO: AlgorithmConfig.training(minibatch_size=...), ne sgd_minibatch_size.
         training_kwargs["minibatch_size"] = sgd_minibatch_size
+
     if grad_clip is not None:
         training_kwargs["grad_clip"] = grad_clip
 
@@ -172,14 +174,19 @@ def _save_checkpoint(algo, ckpt_path: Path) -> str | None:
     saved_path: str | None = None
     try:
         result = algo.save(str(ckpt_path))
+
         if hasattr(result, "checkpoint") and result.checkpoint is not None:
             p = getattr(result.checkpoint, "path", None)
+
             if p:
                 saved_path = str(p)
+
         if not saved_path:
             p = getattr(result, "path", None)
+
             if p:
                 saved_path = str(p)
+
     except Exception:
         pass
 
@@ -188,20 +195,26 @@ def _save_checkpoint(algo, ckpt_path: Path) -> str | None:
 
     try:
         result = algo.save_checkpoint(str(ckpt_path))
+
         if isinstance(result, str) and _is_valid_checkpoint(Path(result)):
             return result
+
     except Exception:
         pass
 
     if _is_valid_checkpoint(ckpt_path):
         return str(ckpt_path)
+
     for subdir in sorted(ckpt_path.glob("checkpoint_*"), reverse=True):
+
         if _is_valid_checkpoint(subdir):
             return str(subdir)
 
     try:
+
         if any(ckpt_path.iterdir()):
             return str(ckpt_path)
+
     except Exception:
         pass
 
@@ -232,6 +245,7 @@ def train(
                                      rollout_fragment_length, train_batch_size,
                                      normalize_obs, grad_clip, min_time_s_per_iteration
     """
+
     if num_env_runners < 1:
         print(f"  [INFO] APPO zahteva num_env_runners >= 1. Postavljam na 1 (bilo: {num_env_runners}).")
         num_env_runners = 1
@@ -300,8 +314,10 @@ def train(
     print(f"  grad_clip:        {p.get('grad_clip', 40.0)}")
     print(f"  min_sample/iter:  {min_sample} koraka")
     print(f"  Ukupno koraka:    ~{max_iterations * min_sample / 1e3:.0f}k ({max_iterations} itera)")
+
     if gif_path:
         print(f"  GIF-ovi:          {gif_path}")
+
     print(f"{'='*65}\n")
     print(f"{'Iter':>4} | {'Reward':>10} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9}")
     print(f"{'-'*60}")
@@ -341,6 +357,7 @@ def train(
                 "episode_return_mean",
                 env_stats.get("episode_reward_mean", None),
             )
+
             if reward is None or (isinstance(reward, float) and math.isnan(reward)):
                 reward = last_reward
             else:
@@ -404,6 +421,7 @@ def _generate_gifs(
     print(f"\n  Generiše GIF-ove → {gif_path}")
 
     random_gif = gif_path / "random_agent.gif"
+
     if not random_gif.exists():
         r_frames, r_reward = record_episode(env_id, max_steps=300)
         print(f"    Slučajan agent: nagrada={r_reward:.0f}")

@@ -98,16 +98,21 @@ def run_all_experiments(
     print(f"  Algoritmi: {run_algos}")
     print(f"  Workers:   {workers}")
     print(f"  GIF-ovi:   {'da' if generate_gifs else 'ne'}")
+
     if evaluate_episodes > 0:
         print(f"  Evaluacija: {evaluate_episodes} epizoda po runu (mean ± std)")
+
     if scaling_only:
         print("  Mod:       SCALING ONLY (kratko, samo throughput/speedup)")
+
     if ray_address:
         print(f"  Ray:       {ray_address}  (GCP)")
     else:
         print("  Ray:       lokalni klaster")
+
     if monitor:
         print("  Monitor:   CPU/RAM CSV u output dir")
+
     print(f"{'#'*65}")
 
     if monitor:
@@ -116,7 +121,9 @@ def run_all_experiments(
         )
 
     try:
+
         for env_key in env_keys:
+
             if env_key not in cfg["environments"]:
                 print(f"\n[UPOZORENJE] Okruženje '{env_key}' nije u config-u, preskačem.")
                 continue
@@ -156,6 +163,7 @@ def run_all_experiments(
             env_results: list[dict] = []
 
             if "ppo" in run_algos:
+
                 for n_workers in effective_workers:
                     print(f"\n>>> PPO | env_runners={n_workers} | {env_id}")
 
@@ -185,13 +193,17 @@ def run_all_experiments(
                     env_results.append(run_dict)
 
             for algo, backend in (("ppo_ray", "ray"), ("ppo_dask", "dask")):
+
                 if algo not in run_algos:
                     continue
+
                 if "ppo_ray" not in env_cfg:
                     print(f"\n  [PRESKAČEM] PPO ray nije konfigurisan za {env_key}")
                     continue
+
                 vanilla_params = dict(env_cfg["ppo_ray"])
                 label = "Dask" if backend == "dask" else "Ray"
+
                 for n_workers in effective_workers:
                     print(f"\n>>> PPO {label} | actors={n_workers} | {env_id}")
                     ckpt_dir = str(output_dir / "checkpoints" / f"{algo}_{env_key}_w{n_workers}")
@@ -252,6 +264,7 @@ def run_all_experiments(
                     env_results.append(run_dict)
 
             if "dqn" in run_algos:
+
                 if "dqn_override" not in env_cfg:
                     print(f"\n  [PRESKAČEM] DQN nije konfigurisan za {env_key} (nema dqn_override - koristiti za diskretne akcije)")
                 else:
@@ -293,21 +306,27 @@ def run_all_experiments(
                         env_results.append(run_dict)
 
             for algo, backend in (("dqn_vanilla", "ray"), ("dqn_dask", "dask")):
+
                 if algo not in run_algos:
                     continue
+
                 if "dqn_vanilla" not in env_cfg:
                     print(f"\n  [PRESKAČEM] Vanilla DQN nije konfigurisan za {env_key}")
                     continue
+
                 vanilla_dqn = dict(env_cfg["dqn_vanilla"])
                 log_every = int(vanilla_dqn.get("log_every", 1000))
                 budget = int(vanilla_dqn["n_timesteps"])
                 n_iters = (budget + log_every - 1) // log_every
+
                 if max_iterations_override is not None:
                     n_iters = max_iterations_override
+
                 dqn_workers = [max(w, 1) for w in effective_workers]
                 seen_vdqn: set[int] = set()
                 dqn_workers = [w for w in dqn_workers if not (w in seen_vdqn or seen_vdqn.add(w))]
                 label = "Dask" if backend == "dask" else "Ray"
+
                 for n_workers in dqn_workers:
                     print(f"\n>>> Vanilla DQN ({label}) | actors={n_workers} | {env_id}")
                     ckpt_dir = str(output_dir / "checkpoints" / f"{algo}_{env_key}_w{n_workers}")
@@ -379,8 +398,10 @@ def _start_monitor(
 
 
 def _stop_monitor(proc: subprocess.Popen | None) -> None:
+
     if proc is None:
         return
+
     proc.send_signal(signal.SIGTERM)
     try:
         proc.wait(timeout=15)
@@ -399,15 +420,20 @@ def _run_evaluation(
     vanilla: bool = False,
 ) -> None:
     """Pokreće post-trening evaluaciju i dodaje rezultate u run_dict."""
+
     if evaluate_episodes <= 0:
         return
+
     ckpt = run.checkpoint_path
+
     if not ckpt or ckpt == "None":
         print(f"  [UPOZORENJE] Checkpoint nije sačuvan - evaluacija preskočena.")
         print(f"  Proveri da li je {ckpt_dir} validan checkpoint.")
         return
+
     print(f"\n>>> Evaluacija ({evaluate_episodes} epizoda) | {algo_tag}")
     try:
+
         if getattr(run, "framework", "") in ("dqn_vanilla", "dqn_dask"):
             eval_result = evaluate_dqn_vanilla(
                 checkpoint_path=ckpt,
@@ -433,6 +459,7 @@ def _run_evaluation(
                 gif_dir=str(gif_dir) if gif_dir else None,
                 gif_tag=algo_tag,
             )
+
         run_dict["evaluation"] = {
             "n_episodes": eval_result["n_episodes"],
             "mean_reward": eval_result["mean"],
@@ -451,21 +478,25 @@ def _run_evaluation(
 def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
     has_eval = any("evaluation" in r for r in results)
     print(f"\n  --- Rezultati: {env_id} ---")
+
     if has_eval:
         print(f"  {'Framework':<22} {'Workers':>7} {'Duration':>10} {'Best Rwd':>10} {'Steps/s':>9} {'Eval mean±std':>18}")
         print(f"  {'-'*82}")
     else:
         print(f"  {'Framework':<22} {'Workers':>7} {'Duration':>10} {'Best Rwd':>10} {'Steps/s':>9}")
         print(f"  {'-'*63}")
+
     for r in results:
         line = (
             f"  {r['framework']:<22} {r['num_workers']:>7} "
             f"{r['duration_sec']:>9.1f}s {r.get('best_reward', 0):>10.1f} "
             f"{r.get('avg_throughput_steps_per_sec', 0):>9.0f}"
         )
+
         if has_eval and "evaluation" in r:
             ev = r["evaluation"]
             line += f"  {ev['mean_reward']:>7.2f} ± {ev['std_reward']:<7.2f}"
+
         print(line)
 
     _print_speedup_table(results, framework="ray_rllib", label="PPO")
@@ -483,20 +514,25 @@ def _print_speedup_table(results: list[dict], framework: str, label: str) -> Non
         [r for r in results if r["framework"] == framework],
         key=lambda r: r["num_workers"],
     )
+
     if len(runs) < 2:
         return
+
     baseline = runs[0]
     print(f"\n  Speedup {label} (baseline = w={baseline['num_workers']}):")
+
     for r in runs:
         speedup = baseline["duration_sec"] / r["duration_sec"] if r["duration_sec"] > 0 else 0
         base_w = baseline["num_workers"]
         cur_w = r["num_workers"]
+
         if base_w > 0 and cur_w > 0:
             n_ratio = cur_w / base_w
             efficiency = speedup / n_ratio
         else:
             n_ratio = float("inf") if cur_w > 0 else 1.0
             efficiency = float("nan")
+
         thr_speedup = (
             r.get("avg_throughput_steps_per_sec", 1)
             / max(baseline.get("avg_throughput_steps_per_sec", 1), 1)
@@ -516,7 +552,9 @@ def _print_grand_summary(all_results: dict[str, list[dict]]) -> None:
     print(f"{'#'*65}")
     print(f"  {'Env':<16} {'Framework':<22} {'W':>3} {'Rwd':>8} {'thr(k/s)':>10} {'t(s)':>8}")
     print(f"  {'-'*70}")
+
     for env_key, results in all_results.items():
+
         for r in results:
             print(
                 f"  {env_key:<16} {r['framework']:<22} {r['num_workers']:>3} "
@@ -524,6 +562,7 @@ def _print_grand_summary(all_results: dict[str, list[dict]]) -> None:
                 f"{r.get('avg_throughput_steps_per_sec', 0):>10.0f} "
                 f"{r['duration_sec']:>8.1f}"
             )
+
     print(f"  {'='*70}")
 
 

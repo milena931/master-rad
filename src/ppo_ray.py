@@ -1,4 +1,4 @@
-"""PPO za BipedalWalker, bez RLlib.
+"""PPO za BipedalWalker.
 
 Hiperparametri: https://huggingface.co/sb3/ppo-BipedalWalker-v3
 Ray ili Dask aktori dele fiksnih 32 env-a. --workers ne menja batch.
@@ -70,12 +70,14 @@ class RunningMeanStd:
 def _mlp(in_dim: int, hidden: tuple[int, ...], out_dim: int, out_gain: float) -> nn.Sequential:
     layers: list[nn.Module] = []
     last = in_dim
+
     for width in hidden:
         linear = nn.Linear(last, width)
         nn.init.orthogonal_(linear.weight, gain=math.sqrt(2))
         nn.init.zeros_(linear.bias)
         layers += [linear, nn.Tanh()]
         last = width
+
     out = nn.Linear(last, out_dim)
     nn.init.orthogonal_(out.weight, gain=out_gain)
     nn.init.zeros_(out.bias)
@@ -97,8 +99,10 @@ class ActorCritic(nn.Module):
 
     def act(self, obs: torch.Tensor, deterministic: bool) -> tuple[torch.Tensor, torch.Tensor, torch.Tensor]:
         mean, std, value = self.forward(obs)
+
         if deterministic:
             return mean, torch.zeros(mean.shape[0], device=mean.device), value
+
         dist = Normal(mean, std)
         action = dist.sample()
         return action, dist.log_prob(action).sum(-1), value
@@ -115,8 +119,10 @@ def _clip_obs(obs: np.ndarray, low: np.ndarray, high: np.ndarray) -> np.ndarray:
 
 def _normalize(obs, mean, var, clip_obs: float, enabled: bool) -> np.ndarray:
     obs = np.asarray(obs, dtype=np.float32)
+
     if not enabled:
         return obs
+
     return np.clip((obs - mean) / np.sqrt(var + 1e-8), -clip_obs, clip_obs).astype(np.float32)
 
 
@@ -132,16 +138,20 @@ def _gae(rewards, values, episode_starts, last_values, last_dones, gamma, lam):
     last_gae = np.zeros(n_envs, dtype=np.float64)
     rewards64 = rewards.astype(np.float64)
     values64 = values.astype(np.float64)
+
     for t in reversed(range(n_steps)):
+
         if t == n_steps - 1:
             next_non_terminal = 1.0 - last_dones
             next_values = last_values
         else:
             next_non_terminal = 1.0 - episode_starts[:, t + 1]
             next_values = values64[:, t + 1]
+
         delta = rewards64[:, t] + gamma * next_values * next_non_terminal - values64[:, t]
         last_gae = delta + gamma * lam * next_non_terminal * last_gae
         adv[:, t] = last_gae
+
     returns = adv + values64
     return adv.astype(np.float32), returns.astype(np.float32)
 
@@ -154,13 +164,17 @@ def _ppo_update(policy, optimizer, obs, actions, old_logp, advantages, returns, 
     adv_t = torch.as_tensor(advantages, device=device)
     ret_t = torch.as_tensor(returns, device=device)
     kl_sum, n_mb = 0.0, 0
+
     for _ in range(n_epochs):
         perm = np.random.permutation(obs_t.shape[0])
+
         for start in range(0, obs_t.shape[0], batch_size):
             idx = torch.as_tensor(perm[start:start + batch_size], device=device)
             mb_adv = adv_t[idx]
+
             if mb_adv.numel() > 1:
                 mb_adv = (mb_adv - mb_adv.mean()) / (mb_adv.std() + 1e-8)
+
             values, log_prob, entropy = policy.evaluate(obs_t[idx], act_t[idx])
             log_ratio = log_prob - old_logp_t[idx]
             ratio = log_ratio.exp()
@@ -174,6 +188,7 @@ def _ppo_update(policy, optimizer, obs, actions, old_logp, advantages, returns, 
             with torch.no_grad():
                 kl_sum += float(((ratio - 1) - log_ratio).mean())
             n_mb += 1
+
     return kl_sum / max(n_mb, 1)
 
 
@@ -190,11 +205,13 @@ class BipedalRolloutActor:
         self.envs, self.obs = [], []
         self.ep_ret = [0.0] * n_local
         self.starts = [True] * n_local
+
         for i in range(n_local):
             env = gym.make(env_id)
             obs, _ = env.reset(seed=seed + index_offset + i)
             self.envs.append(env)
             self.obs.append(_clip_obs(obs, self.obs_low, self.obs_high))
+
         obs_dim = int(self.obs[0].shape[0])
         act_dim = int(np.prod(self.envs[0].action_space.shape))
         self.policy = ActorCritic(obs_dim, act_dim, tuple(net_arch))
@@ -221,6 +238,7 @@ class BipedalRolloutActor:
             with torch.no_grad():
                 action, log_prob, value = self.policy.act(torch.as_tensor(norm), deterministic=False)
             actions_np, logp_np, value_np = action.numpy(), log_prob.numpy(), value.numpy()
+
             for i, env in enumerate(self.envs):
                 buf["obs"][i, t] = norm[i]
                 buf["raw"][i, t] = raw[i]
@@ -231,13 +249,16 @@ class BipedalRolloutActor:
                 next_obs, reward, terminated, truncated, _ = env.step(actions_np[i])
                 next_obs = _clip_obs(next_obs, self.obs_low, self.obs_high)
                 step_reward = float(reward)
+
                 if truncated and not terminated:
                     term = _normalize(next_obs, mean, var, clip_obs, normalize_obs)
                     with torch.no_grad():
                         _, _, v_term = self.policy.forward(torch.as_tensor(term).unsqueeze(0))
                     step_reward += gamma * float(v_term.item())
+
                 self.ep_ret[i] += float(reward)
                 done = bool(terminated or truncated)
+
                 if done:
                     finished.append(self.ep_ret[i])
                     self.ep_ret[i] = 0.0
@@ -247,7 +268,9 @@ class BipedalRolloutActor:
                 else:
                     self.obs[i] = next_obs
                     self.starts[i] = False
+
                 rew[i, t] = step_reward
+
                 if t == n_steps - 1:
                     last_dones[i] = float(done)
 
@@ -272,17 +295,22 @@ def record_policy_episode(env_id, policy, rms, *, normalize_obs, clip_obs, obs_l
     obs, _ = env.reset()
     frames, total = [], 0.0
     policy.eval()
+
     for _ in range(max_steps):
         frame = env.render()
+
         if frame is not None:
             frames.append(frame)
+
         norm = _normalize(_clip_obs(obs, obs_low, obs_high), rms.mean, rms.var, clip_obs, normalize_obs)
         with torch.no_grad():
             action, _, _ = policy.act(torch.as_tensor(norm, device=device).unsqueeze(0), deterministic)
         obs, reward, terminated, truncated, _ = env.step(action.squeeze(0).cpu().numpy())
         total += float(reward)
+
         if terminated or truncated:
             break
+
     env.close()
     return frames, total
 
@@ -308,8 +336,10 @@ def _load_policy(path: Path, device):
 
 def _resolve_ckpt(path) -> Path:
     ckpt = Path(path)
+
     if not ckpt.is_absolute():
         ckpt = (ROOT / ckpt).resolve()
+
     return ckpt / "policy.pt" if ckpt.is_dir() and (ckpt / "policy.pt").exists() else ckpt
 
 
@@ -367,8 +397,10 @@ def train(
     ep_kwargs = _episode_kwargs(normalize_obs, clip_obs, obs_low, obs_high, device)
 
     src = str(Path(__file__).resolve().parent)
+
     if src not in sys.path:
         sys.path.insert(0, src)
+
     os.environ["PYTHONPATH"] = src + os.pathsep + os.environ.get("PYTHONPATH", "")
     pool = ActorPool(backend, ray_address)
     print(f"\nPPO | {pool.backend} | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
@@ -376,6 +408,7 @@ def train(
     print(f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9} | {'KL':>8}")
 
     evolution: list[tuple[str, list]] = []
+
     if gif_path:
         frames, reward = record_episode(env_id, max_steps=250)
         evolution.append(("Random (0 iteracija)", frames))
@@ -388,24 +421,30 @@ def train(
     try:
         pool.start(n_actors)
         cursor = 0
+
         for n_local in shards:
             pool.add(BipedalRolloutActor, env_id, n_local, seed, cursor, net_arch, obs_low, obs_high)
             cursor += n_local
+
         run = TrainingRun(framework=framework, env_id=env_id, num_workers=n_actors)
 
         for i in range(max_iterations):
             t0 = time.time()
             weights = {k: v.detach().cpu().clone() for k, v in policy.state_dict().items()}
             parts = pool.call("collect", weights, rms.mean, rms.var, n_steps, gamma, clip_obs, normalize_obs)
+
             if normalize_obs:
                 rms.update(_cat(parts, "raw_obs"))
+
             advantages, returns = _gae(
                 _cat(parts, "rewards"), _cat(parts, "values"), _cat(parts, "episode_starts"),
                 _cat(parts, "last_values"), _cat(parts, "last_dones"), gamma, gae_lambda,
             )
+
             if not math.isfinite(float(advantages.mean())):
                 print(f"\n  [NaN] iteracija {i}")
                 break
+
             flat = n_envs * n_steps
             approx_kl = _ppo_update(
                 policy, optimizer,
@@ -428,18 +467,24 @@ def train(
                 f"{steps_per_iter / iter_sec if iter_sec else 0:9.0f} | {iter_sec:8.1f} | "
                 f"{run.duration_sec:9.0f} | {approx_kl:8.5f}"
             )
+
             if gif_path and (i + 1) % evolution_every == 0:
                 frames, ep_reward = record_policy_episode(env_id, policy, rms, max_steps=400, **ep_kwargs)
                 evolution.append((f"Iter {i+1} | nagrada≈{ep_reward:.0f}", frames))
+
             if finished and reward_mean >= target_reward:
                 print(f"\n  Cilj {target_reward} za {run.duration_sec:.0f}s")
                 break
+
             if total_steps >= n_timesteps:
                 print(f"\n  Budžet {n_timesteps:,} koraka ({total_steps:,})")
                 break
+
     finally:
+
         if run is not None:
             run.finish()
+
         if ckpt_file is not None:
             _save_policy(
                 ckpt_file, policy, rms,
@@ -447,10 +492,14 @@ def train(
                 normalize_obs=normalize_obs, obs_low=obs_low, obs_high=obs_high,
                 obs_dim=obs_dim, act_dim=act_dim,
             )
+
             if run is not None:
                 run.checkpoint_path = str(ckpt_file)
+
             print(f"\n  Checkpoint: {ckpt_file}")
+
         pool.close()
+
         if gif_path:
             _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag=gif_tag, **ep_kwargs)
 
@@ -462,16 +511,19 @@ def train(
 def _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag="ray", **ep_kwargs) -> None:
     gif_path.mkdir(parents=True, exist_ok=True)
     random_gif = gif_path / "random_agent.gif"
+
     if not random_gif.exists():
         frames, reward = record_episode(env_id, max_steps=300)
         save_gif(frames, random_gif)
         print(f"  random nagrada={reward:.0f}")
+
     try:
         frames, reward = record_policy_episode(env_id, policy, rms, max_steps=1600, **ep_kwargs)
         print(f"  naučen (w={n_actors}) nagrada={reward:.0f}")
         save_gif(frames, gif_path / f"{tag}_w{n_actors}_trained.gif")
     except Exception as exc:
         print(f"  [UPOZORENJE] trained GIF: {exc}")
+
     if len(evolution) >= 2:
         try:
             frames, reward = record_policy_episode(env_id, policy, rms, max_steps=600, **ep_kwargs)
@@ -492,19 +544,25 @@ def evaluate(checkpoint_path, env_id, n_episodes=10, max_steps=1600, gif_dir=Non
     eval_env = blob.get("env_id", env_id)
     print(f"\nEvaluacija PPO ray | {eval_env} | {n_episodes} epizoda")
     rewards, best_frames, best_reward = [], [], float("-inf")
+
     for ep in range(n_episodes):
         frames, ep_reward = record_policy_episode(eval_env, policy, rms, max_steps=max_steps, **ep_kwargs)
         rewards.append(ep_reward)
+
         if ep_reward > best_reward:
             best_reward, best_frames = ep_reward, frames
+
         print(f"  {ep+1:3d} | {ep_reward:8.2f}")
+
     mean_r, std_r = float(np.mean(rewards)), float(np.std(rewards))
     print(f"  prosek {mean_r:.2f} ± {std_r:.2f}")
     gif_out = None
+
     if gif_dir and best_frames:
         out_file = Path(gif_dir) / f"{gif_tag}_best.gif"
         save_gif(best_frames, out_file)
         gif_out = str(out_file)
+
     return {
         "checkpoint": str(ckpt), "env_id": eval_env, "n_episodes": n_episodes, "rewards": rewards,
         "mean": round(mean_r, 3), "std": round(std_r, 3),
@@ -533,9 +591,11 @@ def main() -> None:
 
     params: dict = {}
     config_path = Path(args.config)
+
     if config_path.exists():
         params = yaml.safe_load(config_path.read_text(encoding="utf-8"))
         params = dict(params.get("environments", {}).get("bipedalwalker", {}).get("ppo_ray", {}))
+
     env_key = args.env.replace("/", "_").replace("-", "_").lower()
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
     prefix = "ppo_dask" if args.backend == "dask" else "ppo_ray"

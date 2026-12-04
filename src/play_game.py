@@ -37,13 +37,16 @@ def _remote_grab_filter(worker):
 
 
 def _grab_filter(worker) -> None:
+
     if _GRAB_FOUND[0] is None:
         _GRAB_FOUND[0] = _try_get_filter_from_worker(worker)
 
 
 def _infer_action(obs: np.ndarray, algo, obs_filter) -> np.ndarray:
+
     if obs_filter is not None:
         obs = obs_filter(obs, update=False)
+
     with warnings.catch_warnings():
         warnings.simplefilter("ignore", DeprecationWarning)
         return algo.compute_single_action(obs, explore=False)
@@ -64,12 +67,14 @@ def record_episode(
 
     for _ in range(max_steps):
         frame = env.render()
+
         if frame is not None:
             frames.append(frame)
 
         action = env.action_space.sample()
         obs, reward, terminated, truncated, _ = env.step(action)
         total_reward += float(reward)
+
         if terminated or truncated:
             break
 
@@ -81,14 +86,19 @@ def _try_get_filter_from_worker(w) -> object | None:
     """Izvlači MeanStdFilter iz jednog RolloutWorker objekta."""
     try:
         filters = getattr(w, "filters", None)
+
         if filters is None:
             return None
+
         if isinstance(filters, dict):
             # Probaj "default_policy" ili prvi dostupni ključ
             f = filters.get("default_policy")
+
             if f is not None:
                 return f
+
             return next((v for v in filters.values() if v is not None), None)
+
         # Ako filters nije dict (direktan filter objekat)
         return filters if callable(filters) else None
     except Exception:
@@ -103,15 +113,19 @@ def _resolve_worker_set(algo):
     `algo.workers` je deprecated i vraća metod/property koji može da pukne.
     Probamo oba, pa još privatne atribute kao fallback.
     """
+
     for attr in ("env_runner_group", "_env_runner_group"):
         ws = getattr(algo, attr, None)
+
         if ws is not None and not callable(ws):
             return ws
 
     for attr in ("workers", "_workers", "_rollout_workers"):
         ws = getattr(algo, attr, None)
+
         if ws is None:
             continue
+
         # Ako je callable (deprecated property/metod), pokušaj pozvati
         if callable(ws) and not isinstance(ws, type):
             try:
@@ -120,6 +134,7 @@ def _resolve_worker_set(algo):
                     ws = ws()
             except Exception:
                 continue
+
         if ws is not None:
             return ws
 
@@ -133,29 +148,39 @@ def _get_obs_filter(algo, _debug: bool = False) -> object | None:
     Svih 5 pristupa su pokrivena; ako nijedno ne nađe filter, štampa dijagnostiku.
     """
     ws = _resolve_worker_set(algo)
+
     if ws is None:
+
         if _debug:
             print("  [DEBUG-FILTER] WorkerSet nije dostupan")
+
         return None
 
     for lw_attr in ("_local_env_runner", "_local_worker", "local_worker"):
         try:
             w = getattr(ws, lw_attr, None)
+
             if w is None:
                 continue
+
             if callable(w) and not isinstance(w, type):
                 with warnings.catch_warnings():
                     warnings.simplefilter("ignore")
                     w = w()
+
             f = _try_get_filter_from_worker(w)
+
             if f is not None:
                 return f
+
         except Exception:
             pass
 
     try:
+
         for rattr in ("_remote_workers", "remote_workers"):
             remote_workers = getattr(ws, rattr, None) or []
+
             if callable(remote_workers) and not isinstance(remote_workers, type):
                 try:
                     with warnings.catch_warnings():
@@ -163,13 +188,17 @@ def _get_obs_filter(algo, _debug: bool = False) -> object | None:
                         remote_workers = remote_workers() or []
                 except Exception:
                     remote_workers = []
+
             for rw in list(remote_workers)[:1]:
                 try:
                     f = ray.get(rw.apply.remote(_remote_grab_filter))
+
                     if f is not None:
                         return f
+
                 except Exception:
                     pass
+
     except Exception:
         pass
 
@@ -179,23 +208,30 @@ def _get_obs_filter(algo, _debug: bool = False) -> object | None:
             with warnings.catch_warnings():
                 warnings.simplefilter("ignore")
                 getattr(ws, fw_method)(_grab_filter)
+
             if _GRAB_FOUND[0] is not None:
                 return _GRAB_FOUND[0]
+
         except Exception:
             pass
 
     try:
+
         for state_method in ("get_filter_state",):
             state_fn = getattr(ws, state_method, None)
+
             if state_fn is None:
                 continue
+
             state = state_fn()
             pid = next(iter(state), None)
+
             if pid is not None:
                 obs_shape = algo.get_policy(pid).observation_space.shape
                 f = MeanStdFilter(obs_shape)
                 f.from_state(state[pid])
                 return f
+
     except Exception:
         pass
 
@@ -208,21 +244,27 @@ def _get_obs_filter(algo, _debug: bool = False) -> object | None:
 def _diagnose_filter(algo, ws=None) -> None:
     """Štampa informacije o stanju workera da pomogne u dijagnostici."""
     print("  [DEBUG-FILTER] Dijagnostika filtera")
+
     for a in ("workers", "env_runner_group", "_env_runner_group"):
         v = getattr(algo, a, "NEMA")
         print(f"  [DEBUG-FILTER] algo.{a}: {type(v).__name__}")
+
     if ws is None:
         print("  [DEBUG-FILTER] WorkerSet/EnvRunnerGroup nije dostupan")
         return
+
     print(f"  [DEBUG-FILTER] WorkerSet type: {type(ws).__name__}")
+
     for attr in ("_local_env_runner", "_local_worker", "_remote_workers",
                  "local_worker", "foreach_env_runner", "foreach_worker"):
         val = getattr(ws, attr, "NEMA")
         vr = repr(val)[:80] if val != "NEMA" else "NEMA"
         print(f"  [DEBUG-FILTER] ws.{attr}: {type(val).__name__} = {vr}")
+
     # Pokušaj dohvatiti lokalni worker
     for lw_attr in ("_local_env_runner", "_local_worker"):
         w = getattr(ws, lw_attr, None)
+
         if w is not None:
             filters = getattr(w, "filters", "NEMA_ATTR")
             print(f"  [DEBUG-FILTER] ws.{lw_attr}.filters: {filters}")
@@ -251,19 +293,23 @@ def record_ray_algo(
     algo_id = id(algo)
     first_time = algo_id not in _filter_debugged
     obs_filter = _get_obs_filter(algo, _debug=False)
+
     if obs_filter is None:
+
         if first_time:
             _filter_debugged.add(algo_id)
             print("  [UPOZORENJE] MeanStdFilter nije pronađen - obs se šalju nenormalizovane.")
 
     for _ in range(max_steps):
         frame = env.render()
+
         if frame is not None:
             frames.append(frame)
 
         action = _infer_action(obs, algo, obs_filter)
         obs, reward, terminated, truncated, _ = env.step(action)
         total_reward += float(reward)
+
         if terminated or truncated:
             break
 
@@ -306,13 +352,19 @@ def build_evolution_gif(
     Između segmenata dodaje tamni separator.
     """
     all_frames: list[np.ndarray] = []
+
     for label, frames in segments:
+
         if not frames:
             continue
+
         labeled = [add_label_overlay(f, label) for f in frames]
+
         if all_frames:
             all_frames.extend(make_separator(frames[0]))
+
         all_frames.extend(labeled)
+
     return all_frames
 
 
@@ -320,9 +372,11 @@ def save_gif(frames: list[np.ndarray], path: Path | str, fps: int = 30) -> Path:
     """Čuva listu frejmova kao GIF fajl."""
     out = Path(path)
     out.parent.mkdir(parents=True, exist_ok=True)
+
     if not frames:
         print(f"  [UPOZORENJE] Nema frejmova za {out.name} - preskačem.")
         return out
+
     imageio.mimsave(str(out), frames, fps=fps)
     size_kb = out.stat().st_size // 1024
     print(f"  GIF: {out}  ({len(frames)} frejmova, {size_kb} KB)")

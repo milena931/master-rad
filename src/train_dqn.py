@@ -58,12 +58,15 @@ def _create_local_replay_buffer(self, config):
         rbc = config.get("replay_buffer_config")
     except Exception:
         pass
+
     if not rbc:
         return None
+
     if rbc.get("no_local_replay_buffer"):
         return None
 
     type_ = rbc.get("type")
+
     if isinstance(type_, type):
         is_episode_buf = "EpisodeReplayBuffer" in type_.__name__
     elif isinstance(type_, str):
@@ -75,12 +78,15 @@ def _create_local_replay_buffer(self, config):
         rbc["metrics_num_episodes_for_smoothing"] = (
             self.config.metrics_num_episodes_for_smoothing
         )
+
     return _from_config(ReplayBuffer, rbc)
 
 
 def _patch_replay_buffer_check() -> None:
+
     if getattr(Algorithm._create_local_replay_buffer_if_necessary, "_dqn_patched", False):
         return
+
     _create_local_replay_buffer._dqn_patched = True
     Algorithm._create_local_replay_buffer_if_necessary = _create_local_replay_buffer
 
@@ -150,6 +156,7 @@ def build_config(
         hiddens=net_arch,
         n_step=n_step,
     )
+
     if training_intensity is not None:
         training_kwargs["training_intensity"] = training_intensity
 
@@ -168,10 +175,12 @@ def build_config(
             enable_env_runner_and_connector_v2=False,
         )
     )
+
     # CPU: bez ovoga RLlib koristi MultiGPULearnerThread → _queue.Empty
     # i učenje stane (CartPole eval 9 / kolaps posle iter 20).
     if num_gpus == 0:
         cfg.simple_optimizer = True
+
     return cfg
 
 
@@ -188,14 +197,19 @@ def _save_checkpoint(algo, ckpt_path: Path) -> str | None:
     saved_path: str | None = None
     try:
         result = algo.save(str(ckpt_path))
+
         if hasattr(result, "checkpoint") and result.checkpoint is not None:
             p = getattr(result.checkpoint, "path", None)
+
             if p:
                 saved_path = str(p)
+
         if not saved_path:
             p = getattr(result, "path", None)
+
             if p:
                 saved_path = str(p)
+
     except Exception:
         pass
 
@@ -204,20 +218,26 @@ def _save_checkpoint(algo, ckpt_path: Path) -> str | None:
 
     try:
         result = algo.save_checkpoint(str(ckpt_path))
+
         if isinstance(result, str) and _is_valid_checkpoint(Path(result)):
             return result
+
     except Exception:
         pass
 
     if _is_valid_checkpoint(ckpt_path):
         return str(ckpt_path)
+
     for subdir in sorted(ckpt_path.glob("checkpoint_*"), reverse=True):
+
         if _is_valid_checkpoint(subdir):
             return str(subdir)
 
     try:
+
         if any(ckpt_path.iterdir()):
             return str(ckpt_path)
+
     except Exception:
         pass
 
@@ -250,6 +270,7 @@ def train(
     max_iterations - broj algo.train() poziva.
                      Ukupno koraka ≈ max_iterations × train_freq × num_workers.
     """
+
     if num_env_runners < 1:
         print(f"  [INFO] DQN zahteva num_env_runners >= 1. Postavljam na 1.")
         num_env_runners = 1
@@ -274,6 +295,7 @@ def train(
     min_sample = p.get("min_sample_timesteps_per_iteration", 1000)
     gradient_steps = p.get("gradient_steps")
     intensity = p.get("training_intensity", None)
+
     if intensity is None and gradient_steps is not None:
         # SB3: 128 SGD svakih 256 env koraka → intensity = 128*64/256 = 32
         tfreq = max(train_freq, 1)
@@ -326,8 +348,10 @@ def train(
     print(f"  Epsilon:          1.0 → {p.get('final_eps', 0.1)} za {explore_steps} koraka")
     print(f"  TargetUpdate:     svaka {p.get('target_update_interval', 250)} grad. koraka")
     print(f"  n_step:           {int(p.get('n_step', 1))}")
+
     if gradient_steps is not None:
         print(f"  gradient_steps:   {int(gradient_steps)}  (SB3) → intensity={intensity:.1f}")
+
     print(f"  Ukupno koraka:    ~{total_steps_estimate/1e3:.0f}k ({max_iterations} itera)")
     print(f"  Cilj:             nagrada >= {target_reward}")
     print(f"  lr:               {effective_lr}")
@@ -336,8 +360,10 @@ def train(
     print(f"  double_q:         {p.get('double_q', True)}")
     print(f"  dueling:          {p.get('dueling', False)}")
     print(f"  Štampanje:        svaka {print_every}. iteracija")
+
     if gif_path:
         print(f"  GIF-ovi:          {gif_path}")
+
     print(f"{'='*65}\n")
     print(f"{'Iter':>6} | {'Steps':>8} | {'Reward':>10} | {'Steps/s':>9} | {'Total(s)':>9}")
     print(f"{'-'*62}")
@@ -354,6 +380,7 @@ def train(
     last_reward = 0.0
 
     try:
+
         for iteration in range(max_iterations):
             t0 = time.time()
             result = algo.train()
@@ -367,6 +394,7 @@ def train(
                 "episode_return_mean",
                 env_stats.get("episode_reward_mean", None),
             )
+
             if reward is None or (isinstance(reward, float) and math.isnan(reward)):
                 reward = last_reward
             else:
@@ -433,6 +461,7 @@ def _generate_gifs(
     print(f"\n  Generiše GIF-ove → {gif_path}")
 
     random_gif = gif_path / "random_agent.gif"
+
     if not random_gif.exists():
         r_frames, r_reward = record_episode(env_id, max_steps=1000)
         print(f"    Slučajan agent: nagrada={r_reward:.0f}")

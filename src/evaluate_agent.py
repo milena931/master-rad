@@ -59,11 +59,15 @@ def _find_policy_dir(ckpt: Path) -> Path | None:
     candidates = [
         ckpt / "policies" / "default_policy",
     ]
+
     for subdir in sorted(ckpt.glob("checkpoint_*"), reverse=True):
         candidates.append(subdir / "policies" / "default_policy")
+
     for c in candidates:
+
         if c.exists():
             return c
+
     return None
 
 
@@ -92,16 +96,19 @@ def _run_episodes_with_policy(
 
         for _ in range(max_steps):
             frame = env.render()
+
             if frame is not None:
                 frames.append(frame)
 
             action = policy.compute_single_action(obs, explore=False)[0]
             obs, reward, terminated, truncated, _ = env.step(action)
             ep_reward += reward
+
             if terminated or truncated:
                 break
 
         rewards.append(ep_reward)
+
         if ep_reward > best_reward:
             best_reward = ep_reward
             best_frames = frames
@@ -135,6 +142,7 @@ def evaluate(
       gif_path       - putanja do GIF-a (ako gif_dir nije None)
     """
     ckpt = Path(checkpoint_path)
+
     if not ckpt.is_absolute():
         ckpt = (ROOT / ckpt).resolve()
 
@@ -149,6 +157,7 @@ def evaluate(
     print(f"{'-'*22}")
 
     policy_dir = _find_policy_dir(ckpt)
+
     if policy_dir is None:
         raise FileNotFoundError(
             f"Nije pronađen policies/default_policy unutar {ckpt}. "
@@ -167,6 +176,7 @@ def evaluate(
     print(f"  Max:     {max(rewards):.2f}\n")
 
     gif_out: str | None = None
+
     if gif_dir and best_frames:
         gif_path = Path(gif_dir)
         gif_path.mkdir(parents=True, exist_ok=True)

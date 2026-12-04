@@ -118,6 +118,7 @@ def build_config(
         clip_param=clip_range,
         num_epochs=num_epochs,
     )
+
     if minibatch_size is not None:
         training_kwargs["minibatch_size"] = minibatch_size
 
@@ -171,16 +172,21 @@ def _save_checkpoint(algo, ckpt_path: Path) -> str | None:
     saved_path: str | None = None
     try:
         result = algo.save(str(ckpt_path))
+
         # TrainingResult.checkpoint.path
         if hasattr(result, "checkpoint") and result.checkpoint is not None:
             p = getattr(result.checkpoint, "path", None)
+
             if p:
                 saved_path = str(p)
+
         # Direktan Checkpoint objekat
         if not saved_path:
             p = getattr(result, "path", None)
+
             if p:
                 saved_path = str(p)
+
     except Exception:
         pass
 
@@ -191,22 +197,28 @@ def _save_checkpoint(algo, ckpt_path: Path) -> str | None:
     # Pokušaj stariji algo.save_checkpoint() API
     try:
         result = algo.save_checkpoint(str(ckpt_path))
+
         if isinstance(result, str) and _is_valid_checkpoint(Path(result)):
             return result
+
     except Exception:
         pass
 
     # Fallback: pretraži ckpt_path i podfoldere za rllib_checkpoint.json
     if _is_valid_checkpoint(ckpt_path):
         return str(ckpt_path)
+
     for subdir in sorted(ckpt_path.glob("checkpoint_*"), reverse=True):
+
         if _is_valid_checkpoint(subdir):
             return str(subdir)
 
     # Poslednji fallback: folder postoji i nije prazan (stariji checkpoint format)
     try:
+
         if any(ckpt_path.iterdir()):
             return str(ckpt_path)
+
     except Exception:
         pass
 
@@ -238,6 +250,7 @@ def train(
                      Ako None, checkpoint se ne čuva.
                      Putanja se upisuje u run.checkpoint_path.
     """
+
     if ray_address:
         ray.init(address=ray_address, ignore_reinit_error=True)
         print(f"Spojen na Ray klaster: {ray_address}")
@@ -279,15 +292,19 @@ def train(
     print(f"  Env:         {env_id}")
     print(f"  EnvRunners:  {num_env_runners}  ← paralelni procesi")
     print(f"  BatchSize:   {p.get('train_batch_size', train_batch_size)} koraka/iter")
+
     if p.get("sgd_minibatch_size"):
         print(f"  MiniBatch:   {p['sgd_minibatch_size']}  (SB3: batch_size)")
+
     print(f"  SGD itera.:  {p.get('num_sgd_iter', 30)}  (SB3: n_epochs)")
     print(f"  NormObs:     {p.get('normalize_obs', False)}")
     print(f"  Cilj:        nagrada >= {target_reward}")
     print(f"  PPO params:  lr={p.get('lr', lr)}, gamma={p.get('gamma', 0.99)}, "
           f"ent_coef={p.get('ent_coef', 0.0)}, clip={p.get('clip_range', 0.2)}")
+
     if gif_path:
         print(f"  GIF-ovi:     {gif_path}")
+
     print(f"{'='*65}\n")
     print(f"{'Iter':>4} | {'Reward':>10} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9}")
     print(f"{'-'*60}")
@@ -303,6 +320,7 @@ def train(
         evolution_segments.append(("Random (0 iteracija)", r_frames))
 
     try:
+
         for i in range(max_iterations):
             t0 = time.time()
             result = algo.train()
@@ -385,6 +403,7 @@ def _generate_gifs(
 
     # Random agent GIF (samo jednom po env-u)
     random_gif = gif_path / "random_agent.gif"
+
     if not random_gif.exists():
         r_frames, r_reward = record_episode(env_id, max_steps=300)
         print(f"    Slučajan agent: nagrada={r_reward:.0f}")

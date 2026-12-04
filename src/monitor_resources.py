@@ -51,9 +51,11 @@ def _read_mem() -> tuple[float, float]:
     """(used_gb, total_gb) iz /proc/meminfo."""
     info: dict[str, int] = {}
     with open("/proc/meminfo", encoding="utf-8") as f:
+
         for line in f:
             key, raw, *_ = line.split()
             info[key.rstrip(":")] = int(raw)
+
     total_kb = info["MemTotal"]
     avail_kb = info.get("MemAvailable", info.get("MemFree", 0))
     used_kb = total_kb - avail_kb
@@ -63,16 +65,21 @@ def _read_mem() -> tuple[float, float]:
 def _count_ray_procs() -> int:
     count = 0
     try:
+
         for name in os.listdir("/proc"):
+
             if not name.isdigit():
                 continue
+
             try:
                 with open(f"/proc/{name}/comm", encoding="utf-8") as f:
                     comm = f.read().strip().lower()
             except OSError:
                 continue
+
             if "ray" in comm or comm in ("raylet", "gcs_server", "plasma_store"):
                 count += 1
+
     except OSError:
         pass
     return count
@@ -81,8 +88,10 @@ def _count_ray_procs() -> int:
 def _cpu_percent(prev: tuple[int, int], cur: tuple[int, int]) -> float:
     d_idle = cur[0] - prev[0]
     d_total = cur[1] - prev[1]
+
     if d_total <= 0:
         return 0.0
+
     return 100.0 * (1.0 - d_idle / d_total)
 
 
@@ -149,9 +158,11 @@ def run_monitor(out_path: Path, interval: float) -> None:
 
 
 def _print_summary(out_path: Path, rows: list[dict]) -> None:
+
     if not rows:
         print("  [monitor] nema uzoraka", flush=True)
         return
+
     cpus = [r["cpu_pct"] for r in rows]
     mems = [r["mem_pct"] for r in rows]
     used = [r["mem_used_gb"] for r in rows]
@@ -207,14 +218,18 @@ def main() -> None:
         help="Nacrtaj CPU/RAM grafikon iz postojećeg CSV-a (ne snima)",
     )
     args = parser.parse_args()
+
     if args.plot:
         plot_csv(Path(args.plot))
         return
+
     if not args.out:
         parser.error("treba --out PATH ili --plot CSV")
+
     if not Path("/proc/stat").exists():
         print("  [monitor] treba Linux /proc - ovaj skript nije za ovaj OS.", file=sys.stderr)
         sys.exit(1)
+
     run_monitor(Path(args.out), max(args.interval, 0.5))
 
 
