@@ -1,0 +1,104 @@
+{
+  "framework": "ppo_dask",
+  "env_id": "BipedalWalker-v3",
+  "num_workers": 4,
+  "start_time": 1796420135.4243672,
+  "end_time": 1796420330.9269578,
+  "iterations": [
+    {
+      "iteration": 0,
+      "episode_return_mean": -109.66120514958077,
+      "throughput_steps_per_sec": 3448.6,
+      "elapsed_sec": 19.0,
+      "iter_sec": 19.0,
+      "timesteps": 65536,
+      "approx_kl": 0.00368
+    },
+    {
+      "iteration": 1,
+      "episode_return_mean": -110.56187151557516,
+      "throughput_steps_per_sec": 3457.4,
+      "elapsed_sec": 37.96,
+      "iter_sec": 18.96,
+      "timesteps": 131072,
+      "approx_kl": 0.00561
+    },
+    {
+      "iteration": 2,
+      "episode_return_mean": -112.51214321858627,
+      "throughput_steps_per_sec": 3432.3,
+      "elapsed_sec": 57.05,
+      "iter_sec": 19.09,
+      "timesteps": 196608,
+      "approx_kl": 0.00663
+    },
+    {
+      "iteration": 3,
+      "episode_return_mean": -118.30185720613457,
+      "throughput_steps_per_sec": 3417.7,
+      "elapsed_sec": 76.23,
+      "iter_sec": 19.18,
+      "timesteps": 262144,
+      "approx_kl": 0.00771
+    },
+    {
+      "iteration": 4,
+      "episode_return_mean": -119.44310295061344,
+      "throughput_steps_per_sec": 3440.3,
+      "elapsed_sec": 95.28,
+      "iter_sec": 19.05,
+      "timesteps": 327680,
+      "approx_kl": 0.00659
+    },
+    {
+      "iteration": 5,
+      "episode_return_mean": -121.7896400501621,
+      "throughput_steps_per_sec": 3049.4,
+      "elapsed_sec": 116.77,
+      "iter_sec": 21.49,
+      "timesteps": 393216,
+      "approx_kl": 0.00806
+    },
+    {
+      "iteration": 6,
+      "episode_return_mean": -120.38649428851514,
+      "throughput_steps_per_sec": 3308.4,
+      "elapsed_sec": 136.58,
+      "iter_sec": 19.81,
+      "timesteps": 458752,
+      "approx_kl": 0.00919
+    },
+    {
+      "iteration": 7,
+      "episode_return_mean": -110.09626133524462,
+      "throughput_steps_per_sec": 3316.0,
+      "elapsed_sec": 156.34,
+      "iter_sec": 19.76,
+      "timesteps": 524288,
+      "approx_kl": 0.00957
+    },
+    {
+      "iteration": 8,
+      "episode_return_mean": -103.53207724761472,
+      "throughput_steps_per_sec": 3327.2,
+      "elapsed_sec": 176.04,
+      "iter_sec": 19.7,
+      "timesteps": 589824,
+      "approx_kl": 0.01023
+    },
+    {
+      "iteration": 9,
+      "episode_return_mean": -95.59077435594821,
+      "throughput_steps_per_sec": 3367.1,
+      "elapsed_sec": 195.5,
+      "iter_sec": 19.46,
+      "timesteps": 655360,
+      "approx_kl": 0.01033
+    }
+  ],
+  "checkpoint_path": "results/ppo_speedup_w1_w4/checkpoints/ppo_dask_bipedalwalker_w4/policy.pt",
+  "duration_sec": 195.50259065628052,
+  "final_reward": -95.59077435594821,
+  "best_reward": -95.59077435594821,
+  "avg_throughput_steps_per_sec": 3356.4
+}

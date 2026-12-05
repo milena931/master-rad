@@ -1,0 +1,160 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo_ray', 'ppo_dask', 'ppo_joblib']
+  Workers:   [1, 4]
+  GIF-ovi:   ne
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO Ray | actors=1 | BipedalWalker-v3
+
+PPO | ray | BipedalWalker-v3 | aktori=1 [32] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
+2026-12-04 22:22:08,640	INFO worker.py:2015 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+   0 |    -109.89 |  154 |      2439 |     26.9 |        27 |  0.00347
+   1 |    -117.24 |  107 |      2608 |     25.1 |        52 |  0.00480
+   2 |    -118.24 |  118 |      2611 |     25.1 |        77 |  0.00573
+   3 |    -123.78 |  123 |      2608 |     25.1 |       102 |  0.00650
+   4 |    -129.76 |   94 |      2392 |     27.4 |       130 |  0.00797
+   5 |    -114.94 |   86 |      1740 |     37.7 |       167 |  0.00851
+   6 |    -107.56 |   59 |      1015 |     64.6 |       232 |  0.00939
+   7 |    -101.46 |   47 |      1312 |     50.0 |       282 |  0.00926
+   8 |     -93.23 |   56 |      2246 |     29.2 |       311 |  0.00920
+   9 |     -76.04 |   56 |      2314 |     28.3 |       339 |  0.00989
+
+  Checkpoint: results/ppo_speedup_w1_w4/checkpoints/ppo_ray_bipedalwalker_w1/policy.pt
+Prosečni throughput: 2128 koraka/sec
+Metrike: results/ppo_speedup_w1_w4/ppo_ray_BipedalWalker-v3_w1.json
+
+>>> PPO Ray | actors=4 | BipedalWalker-v3
+
+PPO | ray | BipedalWalker-v3 | aktori=4 [8, 8, 8, 8] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
+2026-12-04 22:27:53,305	INFO worker.py:2015 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+   0 |    -112.01 |  135 |      2545 |     25.7 |        26 |  0.00327
+   1 |    -111.61 |  127 |      3219 |     20.4 |        46 |  0.00500
+   2 |    -112.42 |  136 |      3124 |     21.0 |        67 |  0.00568
+   3 |    -121.68 |  119 |      3320 |     19.7 |        87 |  0.00698
+   4 |    -127.51 |  136 |      3595 |     18.2 |       105 |  0.00725
+   5 |    -130.40 |  100 |      3582 |     18.3 |       123 |  0.00813
+   6 |    -131.45 |   82 |      3560 |     18.4 |       142 |  0.00847
+   7 |    -114.34 |   67 |      3601 |     18.2 |       160 |  0.00909
+   8 |    -106.70 |   65 |      3542 |     18.5 |       178 |  0.00933
+   9 |    -100.94 |   76 |      3550 |     18.5 |       197 |  0.00972
+
+  Checkpoint: results/ppo_speedup_w1_w4/checkpoints/ppo_ray_bipedalwalker_w4/policy.pt
+Prosečni throughput: 3364 koraka/sec
+Metrike: results/ppo_speedup_w1_w4/ppo_ray_BipedalWalker-v3_w4.json
+
+>>> PPO Dask | actors=1 | BipedalWalker-v3
+
+PPO | dask | BipedalWalker-v3 | aktori=1 [32] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
+   0 |    -111.34 |  133 |      2558 |     25.6 |        26 |  0.00339
+   1 |    -107.76 |   98 |      2549 |     25.7 |        51 |  0.00525
+   2 |    -116.87 |   91 |      2577 |     25.4 |        77 |  0.00606
+   3 |    -113.94 |  166 |      2535 |     25.9 |       103 |  0.00488
+   4 |    -118.83 |  157 |      2543 |     25.8 |       128 |  0.00549
+   5 |    -123.27 |  123 |      2559 |     25.6 |       154 |  0.00758
+   6 |    -128.46 |  110 |      2547 |     25.7 |       180 |  0.00749
+   7 |    -127.28 |   81 |      2566 |     25.5 |       205 |  0.00871
+   8 |    -117.17 |   78 |      2542 |     25.8 |       231 |  0.00880
+   9 |    -113.14 |   74 |      2535 |     25.8 |       257 |  0.00960
+
+  Checkpoint: results/ppo_speedup_w1_w4/checkpoints/ppo_dask_bipedalwalker_w1/policy.pt
+Prosečni throughput: 2551 koraka/sec
+Metrike: results/ppo_speedup_w1_w4/ppo_dask_BipedalWalker-v3_w1.json
+
+>>> PPO Dask | actors=4 | BipedalWalker-v3
+
+PPO | dask | BipedalWalker-v3 | aktori=4 [8, 8, 8, 8] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
+   0 |    -109.66 |  130 |      3449 |     19.0 |        19 |  0.00368
+   1 |    -110.56 |  101 |      3457 |     19.0 |        38 |  0.00561
+   2 |    -112.51 |  100 |      3432 |     19.1 |        57 |  0.00663
+   3 |    -118.30 |  111 |      3418 |     19.2 |        76 |  0.00771
+   4 |    -119.44 |  141 |      3440 |     19.0 |        95 |  0.00659
+   5 |    -121.79 |  112 |      3049 |     21.5 |       117 |  0.00806
+   6 |    -120.39 |   75 |      3308 |     19.8 |       137 |  0.00919
+   7 |    -110.10 |   99 |      3316 |     19.8 |       156 |  0.00957
+   8 |    -103.53 |   79 |      3327 |     19.7 |       176 |  0.01023
+   9 |     -95.59 |   73 |      3367 |     19.5 |       196 |  0.01033
+
+  Checkpoint: results/ppo_speedup_w1_w4/checkpoints/ppo_dask_bipedalwalker_w4/policy.pt
+Prosečni throughput: 3356 koraka/sec
+Metrike: results/ppo_speedup_w1_w4/ppo_dask_BipedalWalker-v3_w4.json
+
+>>> PPO Joblib | actors=1 | BipedalWalker-v3
+
+PPO | joblib | BipedalWalker-v3 | aktori=1 [32] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
+   0 |    -111.07 |  173 |      2635 |     24.9 |        25 |  0.00367
+   1 |    -111.26 |  108 |      2651 |     24.7 |        50 |  0.00506
+   2 |    -113.14 |  133 |      2654 |     24.7 |        74 |  0.00501
+   3 |    -117.84 |  118 |      2663 |     24.6 |        99 |  0.00600
+   4 |    -118.50 |  102 |      2662 |     24.6 |       124 |  0.00780
+   5 |    -134.61 |  101 |      2670 |     24.5 |       148 |  0.00705
+   6 |    -134.57 |   84 |      2642 |     24.8 |       173 |  0.00819
+   7 |    -122.28 |   71 |      2648 |     24.7 |       198 |  0.00881
+   8 |    -111.34 |   74 |      2630 |     24.9 |       223 |  0.00942
+   9 |    -104.88 |   82 |      2620 |     25.0 |       248 |  0.00960
+
+  Checkpoint: results/ppo_speedup_w1_w4/checkpoints/ppo_joblib_bipedalwalker_w1/policy.pt
+Prosečni throughput: 2647 koraka/sec
+Metrike: results/ppo_speedup_w1_w4/ppo_joblib_BipedalWalker-v3_w1.json
+
+>>> PPO Joblib | actors=4 | BipedalWalker-v3
+
+PPO | joblib | BipedalWalker-v3 | aktori=4 [8, 8, 8, 8] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
+   0 |    -109.91 |  133 |      3651 |     18.0 |        18 |  0.00409
+   1 |    -111.40 |  122 |      3656 |     17.9 |        36 |  0.00517
+   2 |    -115.85 |  122 |      3636 |     18.0 |        54 |  0.00617
+   3 |    -119.82 |  101 |      3664 |     17.9 |        72 |  0.00753
+   4 |    -119.31 |   89 |      3649 |     18.0 |        90 |  0.00916
+   5 |    -118.87 |   73 |      3612 |     18.1 |       108 |  0.00865
+   6 |    -112.56 |   76 |      3626 |     18.1 |       126 |  0.00926
+   7 |    -105.36 |   76 |      3612 |     18.1 |       144 |  0.00895
+   8 |     -97.37 |   57 |      3623 |     18.1 |       162 |  0.00934
+   9 |     -87.59 |   56 |      3606 |     18.2 |       180 |  0.00806
+
+  Checkpoint: results/ppo_speedup_w1_w4/checkpoints/ppo_joblib_bipedalwalker_w4/policy.pt
+Prosečni throughput: 3633 koraka/sec
+Metrike: results/ppo_speedup_w1_w4/ppo_joblib_BipedalWalker-v3_w4.json
+
+Summary: results/ppo_speedup_w1_w4/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s
+  ---------------------------------------------------------------
+  ppo_ray                      1     339.3s      -76.0      2128
+  ppo_ray                      4     196.9s     -100.9      3364
+  ppo_dask                     1     256.9s     -107.8      2551
+  ppo_dask                     4     195.5s      -95.6      3356
+  ppo_joblib                   1     247.6s     -104.9      2647
+  ppo_joblib                   4     180.4s      -87.6      3634
+
+  Speedup PPO ray (baseline = w=1):
+    w= 1: speedup=1.00x  efikasnost=1.00  thr_speedup=1.00x
+    w= 4: speedup=1.72x  efikasnost=0.43  thr_speedup=1.58x
+
+  Speedup PPO dask (baseline = w=1):
+    w= 1: speedup=1.00x  efikasnost=1.00  thr_speedup=1.00x
+    w= 4: speedup=1.31x  efikasnost=0.33  thr_speedup=1.32x
+
+  Speedup PPO joblib (baseline = w=1):
+    w= 1: speedup=1.00x  efikasnost=1.00  thr_speedup=1.00x
+    w= 4: speedup=1.37x  efikasnost=0.34  thr_speedup=1.37x
