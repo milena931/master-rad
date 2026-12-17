@@ -24,6 +24,7 @@ from torch.distributions import Normal
 from metrics import TrainingRun, save_run
 from parallel_pool import ActorPool
 from play_game import build_evolution_gif, record_episode, save_gif
+from torch_pool import TorchPool
 
 ROOT = Path(__file__).parent.parent
 
@@ -410,7 +411,11 @@ def train(
         sys.path.insert(0, src)
 
     os.environ["PYTHONPATH"] = src + os.pathsep + os.environ.get("PYTHONPATH", "")
-    pool = ActorPool(backend, ray_address)
+
+    if str(backend).lower() == "torch":
+        pool = TorchPool()
+    else:
+        pool = ActorPool(backend, ray_address)
     print(f"\nPPO | {pool.backend} | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
     print(f"lr={lr} gamma={gamma} λ={gae_lambda} clip={clip_range} mb={batch_size}×{n_epochs} | {device}")
     print(f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9} | {'KL':>8}")
@@ -429,8 +434,10 @@ def train(
         framework, gif_tag = "ppo_dask", "dask"
     elif pool.backend == "joblib":
         framework, gif_tag = "ppo_joblib", "joblib"
+    elif pool.backend == "torch":
+        framework, gif_tag = "ppo_torch", "torch"
     else:
-        framework, gif_tag = "ppo_ray", "ray"
+        framework, gif_tag = "ppo_ray", "ppo_ray"
     
     try:  # ovo radi glavni proces
         pool.start(n_actors) # podizanje aktera
@@ -609,7 +616,7 @@ def main() -> None:
     parser.add_argument("--gif-dir", default=None)
     parser.add_argument("--evolution-every", type=int, default=15)
     parser.add_argument("--checkpoint-dir", default=None)
-    parser.add_argument("--backend", choices=["ray", "dask", "joblib"], default="ray")
+    parser.add_argument("--backend", choices=["ray", "dask", "joblib", "torch"], default="ray")
     args = parser.parse_args()
 
     params: dict = {}
@@ -626,6 +633,8 @@ def main() -> None:
         prefix = "ppo_dask"
     elif args.backend == "joblib":
         prefix = "ppo_joblib"
+    elif args.backend == "torch":
+        prefix = "ppo_torch"
     else:
         prefix = "ppo_ray"
 

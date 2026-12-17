@@ -195,7 +195,7 @@ def run_all_experiments(
 
                     env_results.append(run_dict)
 
-            for algo, backend in (("ppo_ray", "ray"), ("ppo_dask", "dask"), ("ppo_joblib", "joblib")):
+            for algo, backend in (("ppo_ray", "ray"), ("ppo_dask", "dask"), ("ppo_joblib", "joblib"), ("ppo_torch", "torch")):
 
                 if algo not in run_algos:
                     continue
@@ -210,6 +210,8 @@ def run_all_experiments(
                     label = "Dask"
                 elif backend == "joblib":
                     label = "Joblib"
+                elif backend == "torch":
+                    label = "PyTorch"
                 else:
                     label = "Ray"
 
@@ -531,6 +533,7 @@ def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
     _print_speedup_table(results, framework="ppo_ray", label="PPO ray")
     _print_speedup_table(results, framework="ppo_dask", label="PPO dask")
     _print_speedup_table(results, framework="ppo_joblib", label="PPO joblib")
+    _print_speedup_table(results, framework="ppo_torch", label="PPO torch")
     _print_speedup_table(results, framework="appo", label="APPO")
     _print_speedup_table(results, framework="dqn", label="DQN")
     _print_speedup_table(results, framework="dqn_vanilla", label="DQN vanilla")
@@ -630,8 +633,8 @@ def main() -> None:
         "--algo",
         nargs="+",
         default=["ppo"],
-        choices=["ppo", "appo", "dqn", "ppo_ray", "ppo_dask", "ppo_joblib", "dqn_vanilla", "dqn_dask"],
-        help="ppo_ray/ppo_dask/ppo_joblib: isti PPO, Ray, Dask ili Joblib. dqn_vanilla/dqn_dask: isti DQN.",
+        choices=["ppo", "appo", "dqn", "ppo_ray", "ppo_dask", "ppo_joblib", "ppo_torch", "dqn_vanilla", "dqn_dask"],
+        help="ppo_ray/ppo_dask/ppo_joblib/ppo_torch: isti PPO. dqn_vanilla/dqn_dask: isti DQN.",
     )
 
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove za svaki env")
