@@ -1,0 +1,197 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo']
+  Workers:   [1]
+  GIF-ovi:   da
+  Evaluacija: 10 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO | env_runners=1 | BipedalWalker-v3
+2026-12-18 04:21:19,365	INFO worker.py:2015 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+Lokalni Ray klaster podignut.
+[2026-12-18 04:21:20,072 E 340485 340485] core_worker.cc:2149: Actor with class name: 'RolloutWorker' and ID: '734f6eb60a65bf655038dc6601000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
+2026-12-18 04:21:26,219	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  1  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+  GIF-ovi:     /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-96
+2026-12-18 04:22:43,943	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
+   0 |    -112.59 |       788 |     83.1 |        90
+   1 |    -111.06 |       839 |     78.1 |       168
+   2 |    -109.87 |       833 |     78.6 |       246
+   3 |    -109.09 |       805 |     81.4 |       328
+   4 |    -105.39 |       832 |     78.8 |       407
+   5 |    -103.46 |       826 |     79.4 |       486
+   6 |    -103.08 |       826 |     79.4 |       565
+   7 |    -100.62 |       815 |     80.5 |       646
+   8 |    -100.32 |       823 |     79.6 |       725
+   9 |     -97.11 |       815 |     80.4 |       806
+  10 |     -94.76 |       816 |     80.3 |       886
+  11 |     -92.41 |       828 |     79.1 |       965
+  12 |     -89.19 |       804 |     81.5 |      1047
+  13 |     -83.72 |       827 |     79.2 |      1126
+  14 |     -83.37 |       833 |     78.7 |      1205
+2026-12-18 04:41:24,661	WARNING play_game.py:52 -- DeprecationWarning: `compute_single_action` has been deprecated. `Algorithm.compute_single_action` should no longer be used. Get the RLModule instance through `Algorithm.get_module([module ID])`, then compute actions through `RLModule.forward_inference({'obs': [obs batch]})`. This will raise an error in the future!
+  [Evolution] Iter 15 | nagrada≈-11
+  15 |     -85.49 |       829 |     79.0 |      1285
+  16 |     -80.82 |       833 |     78.7 |      1364
+  17 |     -69.81 |       788 |     83.1 |      1447
+  18 |     -59.71 |       841 |     77.9 |      1525
+  19 |     -51.21 |       837 |     78.3 |      1603
+  20 |     -46.56 |       837 |     78.3 |      1682
+  21 |     -38.17 |       835 |     78.5 |      1760
+  22 |     -25.44 |       823 |     79.6 |      1840
+  23 |     -16.08 |       838 |     78.2 |      1918
+  24 |      -1.80 |       765 |     85.6 |      2004
+  25 |      18.89 |       841 |     77.9 |      2081
+  26 |      35.72 |       843 |     77.8 |      2159
+  27 |      50.76 |       829 |     79.1 |      2238
+  28 |      61.34 |       840 |     78.0 |      2316
+  29 |      75.29 |       835 |     78.5 |      2395
+  [Evolution] Iter 30 | nagrada≈-85
+  30 |      88.65 |       850 |     77.1 |      2473
+  31 |      86.43 |       848 |     77.3 |      2550
+  32 |      84.18 |       840 |     78.0 |      2628
+  33 |      89.64 |       848 |     77.3 |      2705
+  34 |      81.07 |       842 |     77.8 |      2783
+  35 |      63.87 |       826 |     79.4 |      2862
+  36 |      67.04 |       845 |     77.6 |      2940
+  37 |      90.15 |       844 |     77.7 |      3018
+  38 |     100.19 |       842 |     77.8 |      3095
+  39 |      90.22 |       847 |     77.3 |      3173
+  40 |     103.29 |       842 |     77.9 |      3251
+  41 |     118.42 |       847 |     77.4 |      3328
+  42 |     138.19 |       839 |     78.1 |      3406
+  43 |     159.54 |       848 |     77.2 |      3483
+  44 |     177.09 |       824 |     79.5 |      3563
+  [Evolution] Iter 45 | nagrada≈-120
+  45 |     190.52 |       845 |     77.6 |      3641
+  46 |     206.77 |       837 |     78.3 |      3719
+  47 |     202.71 |       839 |     78.1 |      3797
+  48 |     190.04 |       843 |     77.7 |      3875
+  49 |     195.24 |       819 |     80.0 |      3955
+  50 |     210.58 |       828 |     79.2 |      4034
+  51 |     210.79 |       844 |     77.7 |      4112
+  52 |     213.85 |       844 |     77.6 |      4190
+  53 |     223.72 |       848 |     77.2 |      4267
+  54 |     233.75 |       802 |     81.8 |      4349
+  55 |     243.24 |       824 |     79.5 |      4428
+  56 |     233.28 |       847 |     77.4 |      4506
+  57 |     230.23 |       844 |     77.7 |      4583
+  58 |     227.12 |       799 |     82.0 |      4665
+  59 |     210.93 |       777 |     84.3 |      4750
+  [Evolution] Iter 60 | nagrada≈-109
+  60 |     227.68 |       845 |     77.6 |      4827
+  61 |     216.28 |       845 |     77.6 |      4905
+  62 |     212.24 |       837 |     78.3 |      4983
+  63 |     224.00 |       842 |     77.8 |      5061
+  64 |     231.26 |       808 |     81.1 |      5142
+  65 |     234.67 |       815 |     80.4 |      5223
+  66 |     220.09 |       823 |     79.7 |      5302
+  67 |     219.31 |       845 |     77.6 |      5380
+  68 |     229.90 |       841 |     78.0 |      5458
+  69 |     217.25 |       844 |     77.7 |      5536
+  70 |     215.39 |       845 |     77.6 |      5613
+  71 |     216.38 |       847 |     77.4 |      5690
+  72 |     229.16 |       839 |     78.1 |      5769
+  73 |     238.72 |       842 |     77.9 |      5846
+  74 |     233.41 |       821 |     79.9 |      5926
+  [Evolution] Iter 75 | nagrada≈70
+  75 |     232.51 |       841 |     78.0 |      6006
+  76 |     230.56 |       847 |     77.4 |      6083
+  77 |     236.69 |       843 |     77.7 |      6161
+  78 |     250.77 |       842 |     77.8 |      6239
+  79 |     257.15 |       813 |     80.6 |      6320
+
+  Checkpoint sačuvan: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/checkpoints/ppo_bipedalwalker_w1
+
+  Generiše GIF-ove → /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker
+    Slučajan agent: nagrada=-98
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/random_agent.gif  (78 frejmova, 278 KB)
+    Naučen agent (Ray w=1): nagrada=121
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w1_trained.gif  (500 frejmova, 2325 KB)
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w1_evolution.gif  (1425 frejmova, 5252 KB)
+
+Prosečni throughput: 831 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/ray_rllib_BipedalWalker-v3_w1.json
+
+>>> Evaluacija (10 epizoda) | ppo_w1
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/milena/Documents/etf/master/master-rad/results/full_bipedal/checkpoints/ppo_bipedalwalker_w1
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |    -100.05
+       2 |     -99.39
+       3 |    -100.61
+       4 |     -99.34
+       5 |     -99.79
+       6 |     -99.48
+       7 |     -98.11
+       8 |    -100.09
+       9 |     -99.36
+      10 |    -100.49
+
+  Prosek:  -99.67  ±  0.68  (std)
+  Min:     -100.61
+  Max:     -98.11
+
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w1_best.gif  (73 frejmova, 253 KB)
+  Best epizoda (-98) sačuvana: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w1_best.gif
+  ppo_w1: mean=-99.67 ± 0.68
+Traceback (most recent call last):
+  File "/home/milena/Documents/etf/master/master-rad/src/run_experiments.py", line 708, in <module>
+    main()
+  File "/home/milena/Documents/etf/master/master-rad/src/run_experiments.py", line 691, in main
+    run_all_experiments(
+  File "/home/milena/Documents/etf/master/master-rad/src/run_experiments.py", line 383, in run_all_experiments
+    summary_path.write_text(json.dumps(env_results, indent=2), encoding="utf-8")
+                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
+    **kw).encode(obj)
+          ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 202, in encode
+    chunks = list(chunks)
+             ^^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 430, in _iterencode
+    yield from _iterencode_list(o, _current_indent_level)
+  File "/usr/lib/python3.12/json/encoder.py", line 326, in _iterencode_list
+    yield from chunks
+  File "/usr/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
+    yield from chunks
+  File "/usr/lib/python3.12/json/encoder.py", line 439, in _iterencode
+    o = _default(o)
+        ^^^^^^^^^^^
+  File "/usr/lib/python3.12/json/encoder.py", line 180, in default
+    raise TypeError(f'Object of type {o.__class__.__name__} '
+TypeError: Object of type float32 is not JSON serializable
