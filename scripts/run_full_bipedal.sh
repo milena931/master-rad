@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Celo treniranje BipedalWalker-v3 za 1, 4 i 8 procesa.
-# RLlib, Ray, Dask, PyTorch i Codon. Jedan run za drugim.
+# RLlib, Ray, Dask, Joblib, PyTorch i Codon. Jedan run za drugim.
 #
 # Rezultati:
 #   results/full_bipedal/*.json
@@ -9,7 +9,7 @@
 #   results/full_bipedal/gifs/bipedalwalker/
 #
 # RLlib ide do 80 iteracija iz config/experiments.yaml (80 x 65536 koraka).
-# Ray, Dask i PyTorch staju i ranije, na 5M koraka ili nagradi 300.
+# Ray, Dask, Joblib i PyTorch staju i ranije, na 5M koraka ili nagradi 300.
 # Codon uradi 80 iteracija istog koraka 32 x 2048.
 #
 # Pokretanje iz korena repozitorijuma:
@@ -130,7 +130,7 @@ PY
 
 echo "Izlaz: $OUT"
 echo "GIF-ovi: $GIFS"
-echo "Redosled: RLlib, Ray, Dask i PyTorch za 1, pa 4, pa 8. Zatim Codon za 1, 4 i 8."
+echo "Redosled: RLlib, Ray, Dask, Joblib i PyTorch za 1, pa 4, pa 8. Zatim Codon za 1, 4 i 8."
 
 for workers in "${WORKERS[@]}"; do
 
@@ -156,6 +156,15 @@ for workers in "${WORKERS[@]}"; do
         "$PY" -u src/run_experiments.py \
         --envs bipedalwalker \
         --algo ppo_dask \
+        --workers "$workers" \
+        --gif \
+        --evaluate 10 \
+        --output "$OUT"
+
+    run_logged "joblib_w${workers}" \
+        "$PY" -u src/run_experiments.py \
+        --envs bipedalwalker \
+        --algo ppo_joblib \
         --workers "$workers" \
         --gif \
         --evaluate 10 \
