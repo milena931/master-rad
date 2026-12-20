@@ -1,0 +1,5 @@
+/home/milena/Documents/etf/master/master-rad/.venv/lib/python3.12/site-packages/matplotlib/projections/__init__.py:63: UserWarning: Unable to import Axes3D. This may be due to multiple versions of Matplotlib being installed (e.g. as a system package and as a pip package). As a result, the 3D projection is not available.
+  warnings.warn("Unable to import Axes3D. This may be due to multiple versions of "
+codon BipedalWalker-v3 | procesi = 1 | env = 32 x 2048
+iter | nagrada | ep | koraka/s | iter(s) | rollout(s) | update(s) | KL
+0 | -115.14 | 130 | 4620.3 | 14.184 | 11.552 | 2.632 | 0.00376

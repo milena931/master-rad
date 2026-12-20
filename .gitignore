@@ -1,4 +1,5 @@
 .venv/
+runinfo/
 *.gif
 __pycache__/
 *.pyc

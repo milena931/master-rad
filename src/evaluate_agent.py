@@ -102,12 +102,12 @@ def _run_episodes_with_policy(
 
             action = policy.compute_single_action(obs, explore=False)[0]
             obs, reward, terminated, truncated, _ = env.step(action)
-            ep_reward += reward
+            ep_reward += float(reward)
 
             if terminated or truncated:
                 break
 
-        rewards.append(ep_reward)
+        rewards.append(float(ep_reward))
 
         if ep_reward > best_reward:
             best_reward = ep_reward
@@ -190,12 +190,12 @@ def evaluate(
         "checkpoint": str(ckpt),
         "env_id": env_id,
         "n_episodes": n_episodes,
-        "rewards": rewards,
-        "mean": round(mean_r, 3),
-        "std": round(std_r, 3),
-        "min": round(min(rewards), 3),
-        "max": round(max(rewards), 3),
-        "best_reward": round(max(rewards), 3),
+        "rewards": [float(reward) for reward in rewards],
+        "mean": round(float(mean_r), 3),
+        "std": round(float(std_r), 3),
+        "min": round(float(min(rewards)), 3),
+        "max": round(float(max(rewards)), 3),
+        "best_reward": round(float(max(rewards)), 3),
         "gif_path": gif_out,
     }
     return result

@@ -46,6 +46,8 @@ ALGO_LABEL = {
     "ppo_dask": "PPO dask",
     "ppo_joblib": "PPO joblib",
     "ppo_torch": "PPO torch",
+    "ppo_parsl": "PPO parsl",
+    "ppo_charm": "PPO charm",
     "appo": "APPO",
     "dqn": "DQN",
     "dqn_vanilla": "DQN vanilla",
@@ -58,6 +60,8 @@ ALGO_COLOR = {
     "ppo_dask": "#56B4E9",
     "ppo_joblib": "#CC79A7",
     "ppo_torch": "#332288",
+    "ppo_parsl": "#44AA99",
+    "ppo_charm": "#117733",
     "appo": "#E69F00",
     "dqn": "#009E73",
     "dqn_vanilla": "#D55E00",
@@ -69,12 +73,14 @@ ALGO_MARKER = {
     "ppo_dask": "X",
     "ppo_joblib": "*",
     "ppo_torch": "^",
+    "ppo_parsl": ">",
+    "ppo_charm": "<",
     "appo": "s",
     "dqn": "D",
     "dqn_vanilla": "v",
     "dqn_dask": "h",
 }
-ALGO_ORDER = ["ray_rllib", "ppo_ray", "ppo_dask", "ppo_joblib", "ppo_torch", "appo", "dqn", "dqn_vanilla", "dqn_dask"]
+ALGO_ORDER = ["ray_rllib", "ppo_ray", "ppo_dask", "ppo_joblib", "ppo_torch", "ppo_parsl", "ppo_charm", "appo", "dqn", "dqn_vanilla", "dqn_dask"]
 N_TICKS = [1, 2, 4, 8, 16]
 
 
@@ -743,7 +749,7 @@ def plot_lunarlander_gcp(results_root: Path) -> None:
 
 
 _EVAL_LOG_RE = re.compile(
-    r"(dqn_dask|dqn_vanilla|ppo_torch|ppo_joblib|ppo_dask|ppo_ray|ppo_vanilla|ppo|appo|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
+    r"(dqn_dask|dqn_vanilla|ppo_charm|ppo_parsl|ppo_torch|ppo_joblib|ppo_dask|ppo_ray|ppo_vanilla|ppo|appo|dqn)_w(\d+):\s*mean=([-\d.]+)\s*±\s*([-\d.]+)"
 )
 
 _FW_TO_ALGO = {
@@ -753,6 +759,8 @@ _FW_TO_ALGO = {
     "ppo_dask": "ppo_dask",
     "ppo_joblib": "ppo_joblib",
     "ppo_torch": "ppo_torch",
+    "ppo_parsl": "ppo_parsl",
+    "ppo_charm": "ppo_charm",
     "appo": "appo",
     "dqn": "dqn",
     "dqn_vanilla": "dqn_vanilla",

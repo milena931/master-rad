@@ -26,9 +26,6 @@ class ActorPool:
 
     def start(self, n_workers: int) -> None:
         n_workers = max(1, int(n_workers))
-        os.environ.setdefault("OMP_NUM_THREADS", "1")
-        os.environ.setdefault("MKL_NUM_THREADS", "1")
-
         if self.backend == "joblib":
             self._joblib = JoblibPool()
             self._joblib.start(n_workers)
@@ -38,9 +35,15 @@ class ActorPool:
         if self.backend == "ray":
 
             if self.ray_address:
-                ray.init(address=self.ray_address, ignore_reinit_error=True)
+                ray.init(address=self.ray_address, ignore_reinit_error=True, log_to_driver=False)
             else:
-                ray.init(ignore_reinit_error=True)
+
+                ray.init(
+                    num_cpus=n_workers,
+                    include_dashboard=False,
+                    log_to_driver=False,
+                    ignore_reinit_error=True,
+                )
 
             self._started = True
             return
@@ -68,7 +71,7 @@ class ActorPool:
             remote = self._remote.get(cls)
 
             if remote is None:
-                remote = ray.remote(num_cpus=1)(cls)
+                remote = ray.remote(num_cpus=1, max_restarts=0)(cls)
                 self._remote[cls] = remote
 
             self.actors.append(remote.remote(*args))

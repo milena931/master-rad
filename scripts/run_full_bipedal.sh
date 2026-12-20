@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Celo treniranje BipedalWalker-v3 za 1, 4 i 8 procesa.
-# RLlib, Ray, Dask, Joblib, PyTorch i Codon. Jedan run za drugim.
+# RLlib, Ray, Dask, Joblib, PyTorch, Parsl, Charm4Py i Codon. Jedan run za drugim.
 #
 # Rezultati:
 #   results/full_bipedal/*.json
@@ -9,23 +9,49 @@
 #   results/full_bipedal/gifs/bipedalwalker/
 #
 # RLlib ide do 80 iteracija iz config/experiments.yaml (80 x 65536 koraka).
-# Ray, Dask, Joblib i PyTorch staju i ranije, na 5M koraka ili nagradi 300.
+# Ray, Dask, Joblib, PyTorch, Parsl i Charm4Py staju i ranije, na 5M koraka ili nagradi 300.
 # Codon uradi 80 iteracija istog koraka 32 x 2048.
 #
 # Pokretanje iz korena repozitorijuma:
 #   bash scripts/run_full_bipedal.sh
+#   bash scripts/run_full_bipedal.sh --short
+#
+# --short radi 1 iteraciju i 1 evaluacionu epizodu, za workere 1 i 2.
+# Rezultati idu u results/short_bipedal, bez GIF-ova.
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+MODE="full"
 OUT="$ROOT/results/full_bipedal"
-LOGS="$OUT/logs"
-GIFS="$OUT/gifs/bipedalwalker"
 PY="$ROOT/.venv/bin/python"
 CODON="${HOME}/.codon/bin/codon"
 CODON_BIN="/tmp/codon_bipedal_full"
 CODON_ITERS=80
 WORKERS=(1 4 8)
+EVAL_N=10
+MAX_ITER_ARGS=()
+GIF_ARGS=(--gif)
+CODON_GIF=1
+
+if [[ "${1:-}" == "--short" || "${1:-}" == "--eval" ]]; then
+    MODE="short"
+    OUT="$ROOT/results/short_bipedal"
+    CODON_BIN="/tmp/codon_bipedal_short"
+    CODON_ITERS=1
+    WORKERS=(1 2)
+    EVAL_N=1
+    MAX_ITER_ARGS=(--max-iterations 1)
+    GIF_ARGS=()
+    CODON_GIF=0
+elif [[ -n "${1:-}" ]]; then
+    echo "Nepoznat argument: $1"
+    echo "Koristi: bash scripts/run_full_bipedal.sh [--short]"
+    exit 1
+fi
+
+LOGS="$OUT/logs"
+GIFS="$OUT/gifs/bipedalwalker"
 
 mkdir -p "$LOGS" "$GIFS"
 STATUS="$OUT/status.txt"
@@ -128,9 +154,12 @@ print(path)
 PY
 }
 
+echo "Rezim: $MODE"
 echo "Izlaz: $OUT"
 echo "GIF-ovi: $GIFS"
-echo "Redosled: RLlib, Ray, Dask, Joblib i PyTorch za 1, pa 4, pa 8. Zatim Codon za 1, 4 i 8."
+echo "Workeri: ${WORKERS[*]}"
+echo "Iteracije: ${CODON_ITERS}, evaluacija: ${EVAL_N}"
+echo "Redosled: RLlib, Ray, Dask, Joblib, PyTorch, Parsl i Charm4Py, zatim Codon."
 
 for workers in "${WORKERS[@]}"; do
 
@@ -139,8 +168,9 @@ for workers in "${WORKERS[@]}"; do
         --envs bipedalwalker \
         --algo ppo \
         --workers "$workers" \
-        --gif \
-        --evaluate 10 \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
         --output "$OUT"
 
     run_logged "ray_w${workers}" \
@@ -148,8 +178,9 @@ for workers in "${WORKERS[@]}"; do
         --envs bipedalwalker \
         --algo ppo_ray \
         --workers "$workers" \
-        --gif \
-        --evaluate 10 \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
         --output "$OUT"
 
     run_logged "dask_w${workers}" \
@@ -157,8 +188,9 @@ for workers in "${WORKERS[@]}"; do
         --envs bipedalwalker \
         --algo ppo_dask \
         --workers "$workers" \
-        --gif \
-        --evaluate 10 \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
         --output "$OUT"
 
     run_logged "joblib_w${workers}" \
@@ -166,8 +198,9 @@ for workers in "${WORKERS[@]}"; do
         --envs bipedalwalker \
         --algo ppo_joblib \
         --workers "$workers" \
-        --gif \
-        --evaluate 10 \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
         --output "$OUT"
 
     run_logged "torch_w${workers}" \
@@ -175,8 +208,29 @@ for workers in "${WORKERS[@]}"; do
         --envs bipedalwalker \
         --algo ppo_torch \
         --workers "$workers" \
-        --gif \
-        --evaluate 10 \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
+        --output "$OUT"
+
+    run_logged "parsl_w${workers}" \
+        "$PY" -u src/run_experiments.py \
+        --envs bipedalwalker \
+        --algo ppo_parsl \
+        --workers "$workers" \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
+        --output "$OUT"
+
+    run_logged "charm_w${workers}" \
+        "$PY" -u src/run_experiments.py \
+        --envs bipedalwalker \
+        --algo ppo_charm \
+        --workers "$workers" \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
         --output "$OUT"
 
 done
@@ -195,8 +249,15 @@ else
         echo "codon build exit 0" | tee -a "$STATUS"
 
         for workers in "${WORKERS[@]}"; do
-            run_logged "codon_w${workers}" \
-                env OPENBLAS_NUM_THREADS=1 CODON_GIF_DIR="$GIFS" "$CODON_BIN" "$workers" "$CODON_ITERS"
+
+            if [[ "$CODON_GIF" -eq 1 ]]; then
+                run_logged "codon_w${workers}" \
+                    env OPENBLAS_NUM_THREADS=1 CODON_GIF_DIR="$GIFS" "$CODON_BIN" "$workers" "$CODON_ITERS"
+            else
+                run_logged "codon_w${workers}" \
+                    env OPENBLAS_NUM_THREADS=1 "$CODON_BIN" "$workers" "$CODON_ITERS"
+            fi
+
             save_codon_json "$workers" "$LOGS/codon_w${workers}.log"
         done
     else

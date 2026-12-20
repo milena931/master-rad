@@ -15,6 +15,9 @@ _ACTOR = None
 
 def _store_actor(cls, args) -> bool:
     global _ACTOR
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
     _ACTOR = cls(*args)
     return True
 
@@ -25,12 +28,11 @@ def _invoke(method: str, args):
 
 class JoblibPool:
     def __init__(self) -> None:
+        self.backend = "joblib"
         self._executors: list[ProcessPoolExecutor] = []
         self._started = False
 
     def start(self, n_workers: int) -> None:
-        os.environ.setdefault("OMP_NUM_THREADS", "1")
-        os.environ.setdefault("MKL_NUM_THREADS", "1")
         self._n_workers = max(1, int(n_workers))
         self._started = True
 

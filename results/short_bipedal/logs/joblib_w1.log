@@ -1,0 +1,40 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo_joblib']
+  Workers:   [1]
+  GIF-ovi:   ne
+  Evaluacija: 1 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO Joblib | actors=1 | BipedalWalker-v3
+
+PPO | joblib | BipedalWalker-v3 | aktori=1 [32] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
+   0 |    -112.07 |  139 |      4358 |     15.0 |        15 |  0.00438
+
+  Checkpoint: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_joblib_bipedalwalker_w1/policy.pt
+Prosečni throughput: 4358 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ppo_joblib_BipedalWalker-v3_w1.json
+
+>>> Evaluacija (1 epizoda) | ppo_joblib_w1
+
+Evaluacija PPO ray | BipedalWalker-v3 | 1 epizoda
+    1 |  -122.36
+  prosek -122.36 ± 0.00
+  ppo_joblib_w1: mean=-122.36 ± 0.00
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ppo_joblib                   1      15.0s     -112.1      4358  -122.36 ± 0.00   

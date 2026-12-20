@@ -21,8 +21,11 @@ import torch
 import torch.nn as nn
 from torch.distributions import Normal
 
+from charm_pool import CharmPool
+from joblib_pool import JoblibPool
 from metrics import TrainingRun, save_run
 from parallel_pool import ActorPool
+from parsl_pool import ParslPool
 from play_game import build_evolution_gif, record_episode, save_gif
 from torch_pool import TorchPool
 
@@ -160,40 +163,221 @@ def _gae(rewards, values, episode_starts, last_values, last_dones, gamma, lam):
     return adv.astype(np.float32), returns.astype(np.float32)
 
 
-def _ppo_update(policy, optimizer, obs, actions, old_logp, advantages, returns, *, clip_range, n_epochs, batch_size, ent_coef, vf_coef, max_grad_norm, device) -> float:
-    policy.train()
-    obs_t = torch.as_tensor(obs, device=device)
-    act_t = torch.as_tensor(actions, device=device)
-    old_logp_t = torch.as_tensor(old_logp, device=device)
-    adv_t = torch.as_tensor(advantages, device=device)
-    ret_t = torch.as_tensor(returns, device=device)
+class AdamMoments:
+    def __init__(self, policy, lr: float, eps: float):
+        self.lr = float(lr)
+        self.eps = float(eps)
+        self.beta1 = 0.9
+        self.beta2 = 0.999
+        self.step = 0
+        self.params: dict[str, np.ndarray] = {}
+        self.moment: dict[str, np.ndarray] = {}
+        self.second: dict[str, np.ndarray] = {}
+
+        for name, param in policy.named_parameters():
+            value = param.detach().cpu().numpy().astype(np.float32, copy=True)
+            self.params[name] = value
+            self.moment[name] = np.zeros_like(value)
+            self.second[name] = np.zeros_like(value)
+
+    def apply(self, grads: dict[str, np.ndarray], scale: float) -> None:
+        self.step += 1
+        bias1 = 1.0 - self.beta1 ** self.step
+        bias2 = 1.0 - self.beta2 ** self.step
+
+        for name, grad in grads.items():
+            scaled = grad * scale
+            moment = self.moment[name]
+            second = self.second[name]
+            moment *= self.beta1
+            moment += (1.0 - self.beta1) * scaled
+            second *= self.beta2
+            second += (1.0 - self.beta2) * (scaled * scaled)
+            mhat = moment / bias1
+            vhat = second / bias2
+            self.params[name] -= self.lr * mhat / (np.sqrt(vhat) + self.eps)
+
+    def copy_to(self, policy) -> None:
+
+        with torch.no_grad():
+
+            for name, param in policy.named_parameters():
+                param.copy_(torch.as_tensor(self.params[name], device=param.device))
+
+
+def _mlp_forward(obs, weights, prefix: str):
+    w1 = weights[prefix + ".0.weight"]
+    b1 = weights[prefix + ".0.bias"]
+    w2 = weights[prefix + ".2.weight"]
+    b2 = weights[prefix + ".2.bias"]
+    w3 = weights[prefix + ".4.weight"]
+    b3 = weights[prefix + ".4.bias"]
+    hidden1 = np.tanh(obs @ w1.T + b1)
+    hidden2 = np.tanh(hidden1 @ w2.T + b2)
+    out = hidden2 @ w3.T + b3
+    return hidden1, hidden2, out, w2, w3
+
+
+def _mlp_grads(obs, hidden1, hidden2, w2, w3, dout):
+    dw3 = dout.T @ hidden2
+    db3 = dout.sum(axis=0)
+    dhidden2 = dout @ w3
+    dpre2 = dhidden2 * (1.0 - hidden2 * hidden2)
+    dw2 = dpre2.T @ hidden1
+    db2 = dpre2.sum(axis=0)
+    dhidden1 = dpre2 @ w2
+    dpre1 = dhidden1 * (1.0 - hidden1 * hidden1)
+    dw1 = dpre1.T @ obs
+    db1 = dpre1.sum(axis=0)
+    return dw1, db1, dw2, db2, dw3, db3
+
+
+def _store_mlp_grads(grads, prefix: str, values) -> None:
+    grads[prefix + ".0.weight"] = values[0]
+    grads[prefix + ".0.bias"] = values[1]
+    grads[prefix + ".2.weight"] = values[2]
+    grads[prefix + ".2.bias"] = values[3]
+    grads[prefix + ".4.weight"] = values[4]
+    grads[prefix + ".4.bias"] = values[5]
+
+
+def _grad_norm(grads: dict[str, np.ndarray]) -> float:
+    total = 0.0
+
+    for grad in grads.values():
+        total += float(np.sum(grad * grad))
+
+    return total ** 0.5
+
+
+def _ppo_update(policy, adam, obs, actions, old_logp, advantages, returns, *, clip_range, n_epochs, batch_size, ent_coef, vf_coef, max_grad_norm, device) -> float:
+    del device
+    obs = np.asarray(obs, dtype=np.float32)
+    actions = np.asarray(actions, dtype=np.float32)
+    old_logp = np.asarray(old_logp, dtype=np.float32)
+    advantages = np.asarray(advantages, dtype=np.float32)
+    returns = np.asarray(returns, dtype=np.float32)
+    n_total = obs.shape[0]
     kl_sum, n_mb = 0.0, 0
+    log_two_pi = np.float32(np.log(2.0 * np.pi))
 
     for _ in range(n_epochs):
-        perm = np.random.permutation(obs_t.shape[0])
+        order = np.random.permutation(n_total)
 
-        for start in range(0, obs_t.shape[0], batch_size):
-            idx = torch.as_tensor(perm[start:start + batch_size], device=device)
-            mb_adv = adv_t[idx]
+        for start in range(0, n_total, batch_size):
+            idx = order[start:start + batch_size]
+            batch_obs = obs[idx]
+            batch_act = actions[idx]
+            batch_old = old_logp[idx]
+            batch_adv = advantages[idx]
+            batch_ret = returns[idx]
+            batch_n = float(idx.shape[0])
 
-            if mb_adv.numel() > 1:
-                mb_adv = (mb_adv - mb_adv.mean()) / (mb_adv.std() + 1e-8)
+            if batch_adv.shape[0] > 1:
+                batch_adv = (batch_adv - batch_adv.mean()) / (batch_adv.std(ddof=1) + 1e-8)
 
-            values, log_prob, entropy = policy.evaluate(obs_t[idx], act_t[idx])
-            log_ratio = log_prob - old_logp_t[idx]
-            ratio = log_ratio.exp()
-            policy_loss = -torch.min(mb_adv * ratio, mb_adv * ratio.clamp(1 - clip_range, 1 + clip_range)).mean()
-            value_loss = nn.functional.mse_loss(values, ret_t[idx])
-            loss = policy_loss + ent_coef * (-entropy.mean()) + vf_coef * value_loss
-            optimizer.zero_grad(set_to_none=True)
-            loss.backward()
-            nn.utils.clip_grad_norm_(policy.parameters(), max_grad_norm)
-            optimizer.step()
-            with torch.no_grad():
-                kl_sum += float(((ratio - 1) - log_ratio).mean())
+            log_std = adam.params["log_std"]
+            std = np.exp(log_std)
+            h1, h2, mean, pi_w2, pi_w3 = _mlp_forward(batch_obs, adam.params, "pi")
+            diff = (batch_act - mean) / std
+            logp = -0.5 * np.sum(diff * diff + log_two_pi + 2.0 * log_std, axis=1)
+            log_ratio = logp - batch_old
+            ratio = np.exp(log_ratio)
+            unclipped = batch_adv * ratio
+            clipped = batch_adv * np.clip(ratio, 1.0 - clip_range, 1.0 + clip_range)
+            inside = (ratio >= 1.0 - clip_range) & (ratio <= 1.0 + clip_range)
+            use_unclipped = unclipped <= clipped
+            dlogp = np.where(use_unclipped | inside, -batch_adv * ratio, 0.0) / batch_n
+            dmean = dlogp[:, None] * (diff / std)
+            dlog_std = np.sum(dlogp[:, None] * (diff * diff - 1.0), axis=0)
+
+            if ent_coef != 0.0:
+                dlog_std = dlog_std - np.float32(ent_coef)
+
+            hv1, hv2, value, vf_w2, vf_w3 = _mlp_forward(batch_obs, adam.params, "vf")
+            dvalue = (2.0 * vf_coef * (value[:, 0] - batch_ret) / batch_n)[:, None]
+            grads = {"log_std": dlog_std.astype(np.float32)}
+            _store_mlp_grads(grads, "pi", _mlp_grads(batch_obs, h1, h2, pi_w2, pi_w3, dmean))
+            _store_mlp_grads(grads, "vf", _mlp_grads(batch_obs, hv1, hv2, vf_w2, vf_w3, dvalue))
+            norm = _grad_norm(grads)
+            scale = 1.0
+
+            if norm > max_grad_norm:
+                scale = max_grad_norm / (norm + 1e-6)
+
+            adam.apply(grads, scale)
+            kl_sum += float(np.mean((ratio - 1.0) - log_ratio))
             n_mb += 1
 
+    adam.copy_to(policy)
     return kl_sum / max(n_mb, 1)
+
+
+def _limit_worker_threads() -> None:
+    os.environ["OMP_NUM_THREADS"] = "1"
+    os.environ["MKL_NUM_THREADS"] = "1"
+    os.environ["OPENBLAS_NUM_THREADS"] = "1"
+    torch.set_num_threads(1)
+
+
+def _numpy_weights(policy) -> dict[str, np.ndarray]:
+    return {name: value.detach().cpu().numpy() for name, value in policy.state_dict().items()}
+
+
+def _numpy_action(weights, obs, deterministic: bool):
+    _, _, mean, _, _ = _mlp_forward(obs, weights, "pi")
+    _, _, value, _, _ = _mlp_forward(obs, weights, "vf")
+    log_std = weights["log_std"]
+    std = np.exp(log_std)
+
+    if deterministic:
+        action = mean
+    else:
+        noise = np.random.standard_normal(mean.shape).astype(np.float32)
+        action = mean + noise * std
+
+    diff = (action - mean) / std
+    logp = -0.5 * np.sum(diff * diff + np.float32(np.log(2.0 * np.pi)) + 2.0 * log_std, axis=1)
+    return action.astype(np.float32), logp.astype(np.float32), value[:, 0].astype(np.float32)
+
+
+def _make_pool(backend: str, ray_address: str | None):
+    name = str(backend).lower()
+
+    if name == "torch":
+        return TorchPool()
+
+    if name == "joblib":
+        return JoblibPool()
+
+    if name == "parsl":
+        return ParslPool()
+
+    if name == "charm":
+        return CharmPool()
+
+    return ActorPool(name, ray_address)
+
+
+def _backend_names(backend: str) -> tuple[str, str]:
+    name = str(backend).lower()
+
+    if name == "dask":
+        return "ppo_dask", "dask"
+
+    if name == "joblib":
+        return "ppo_joblib", "joblib"
+
+    if name == "torch":
+        return "ppo_torch", "torch"
+
+    if name == "parsl":
+        return "ppo_parsl", "parsl"
+
+    if name == "charm":
+        return "ppo_charm", "charm"
+
+    return "ppo_ray", "ppo_ray"
 
 
 def _policy(obs_dim, act_dim, hidden, device) -> ActorCritic:
@@ -203,7 +387,7 @@ def _policy(obs_dim, act_dim, hidden, device) -> ActorCritic:
 class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom procesu
 
     def __init__(self, env_id, n_local, seed, index_offset, net_arch, obs_low, obs_high):
-        torch.set_num_threads(1)
+        _limit_worker_threads()
         self.n_local = n_local
         self.obs_low = np.asarray(obs_low, dtype=np.float32)
         self.obs_high = np.asarray(obs_high, dtype=np.float32)
@@ -226,6 +410,7 @@ class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom pr
         state = {k: v if isinstance(v, torch.Tensor) else torch.as_tensor(v) for k, v in weights.items()}
         self.policy.load_state_dict(state)
         self.policy.eval()
+        weights_np = _numpy_weights(self.policy)
         n_local = self.n_local
         obs_dim = self.obs[0].shape[0]
         act_dim = int(np.prod(self.envs[0].action_space.shape))
@@ -240,9 +425,7 @@ class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom pr
         for t in range(n_steps):
             raw = np.stack(self.obs)
             norm = _normalize(raw, mean, var, clip_obs, normalize_obs)
-            with torch.no_grad():
-                action, log_prob, value = self.policy.act(torch.as_tensor(norm), deterministic=False)
-            actions_np, logp_np, value_np = action.numpy(), log_prob.numpy(), value.numpy()
+            actions_np, logp_np, value_np = _numpy_action(weights_np, norm, False)
 
             for i, env in enumerate(self.envs):
                 buf["obs"][i, t] = norm[i]
@@ -257,9 +440,8 @@ class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom pr
 
                 if truncated and not terminated:
                     term = _normalize(next_obs, mean, var, clip_obs, normalize_obs)
-                    with torch.no_grad():
-                        _, _, v_term = self.policy.forward(torch.as_tensor(term).unsqueeze(0))
-                    step_reward += gamma * float(v_term.item())
+                    _, _, v_term = _numpy_action(weights_np, term.reshape(1, -1), True)
+                    step_reward += gamma * float(v_term[0])
 
                 self.ep_ret[i] += float(reward)
                 done = bool(terminated or truncated)
@@ -280,9 +462,8 @@ class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom pr
                     last_dones[i] = float(done)
 
         final = _normalize(np.stack(self.obs), mean, var, clip_obs, normalize_obs)
-        with torch.no_grad():
-            _, _, final_v = self.policy.forward(torch.as_tensor(final))
-        last_values = final_v.numpy().astype(np.float32)
+        _, _, last_values = _numpy_action(weights_np, final, True)
+        last_values = last_values.astype(np.float32)
         last_values[last_dones > 0.5] = 0.0
         
         # vracanje podataka glavnom procesu
@@ -401,7 +582,7 @@ def train(
     probe.close()
 
     policy = _policy(obs_dim, act_dim, net_arch, device)
-    optimizer = torch.optim.Adam(policy.parameters(), lr=lr, eps=adam_eps)
+    adam = AdamMoments(policy, lr, adam_eps)
     rms = RunningMeanStd((obs_dim,))
     ep_kwargs = _episode_kwargs(normalize_obs, clip_obs, obs_low, obs_high, device)
 
@@ -412,10 +593,7 @@ def train(
 
     os.environ["PYTHONPATH"] = src + os.pathsep + os.environ.get("PYTHONPATH", "")
 
-    if str(backend).lower() == "torch":
-        pool = TorchPool()
-    else:
-        pool = ActorPool(backend, ray_address)
+    pool = _make_pool(backend, ray_address)
     print(f"\nPPO | {pool.backend} | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
     print(f"lr={lr} gamma={gamma} λ={gae_lambda} clip={clip_range} mb={batch_size}×{n_epochs} | {device}")
     print(f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9} | {'KL':>8}")
@@ -430,14 +608,7 @@ def train(
     total_steps = 0
     run: TrainingRun | None = None
 
-    if pool.backend == "dask":
-        framework, gif_tag = "ppo_dask", "dask"
-    elif pool.backend == "joblib":
-        framework, gif_tag = "ppo_joblib", "joblib"
-    elif pool.backend == "torch":
-        framework, gif_tag = "ppo_torch", "torch"
-    else:
-        framework, gif_tag = "ppo_ray", "ppo_ray"
+    framework, gif_tag = _backend_names(pool.backend)
     
     try:  # ovo radi glavni proces
         pool.start(n_actors) # podizanje aktera
@@ -471,7 +642,7 @@ def train(
             flat = n_envs * n_steps
 
             approx_kl = _ppo_update(
-                policy, optimizer,
+                policy, adam,
                 _cat(parts, "obs").reshape(flat, obs_dim),
                 _cat(parts, "actions").reshape(flat, act_dim),
                 _cat(parts, "logp").reshape(flat),
@@ -616,7 +787,7 @@ def main() -> None:
     parser.add_argument("--gif-dir", default=None)
     parser.add_argument("--evolution-every", type=int, default=15)
     parser.add_argument("--checkpoint-dir", default=None)
-    parser.add_argument("--backend", choices=["ray", "dask", "joblib", "torch"], default="ray")
+    parser.add_argument("--backend", choices=["ray", "dask", "joblib", "torch", "parsl", "charm"], default="ray")
     args = parser.parse_args()
 
     params: dict = {}
@@ -629,14 +800,7 @@ def main() -> None:
     env_key = args.env.replace("/", "_").replace("-", "_").lower()
     gif_dir = args.gif_dir or (str(ROOT / "results" / "gifs" / env_key) if args.gif else None)
 
-    if args.backend == "dask":
-        prefix = "ppo_dask"
-    elif args.backend == "joblib":
-        prefix = "ppo_joblib"
-    elif args.backend == "torch":
-        prefix = "ppo_torch"
-    else:
-        prefix = "ppo_ray"
+    prefix, _gif_tag = _backend_names(args.backend)
 
     ckpt = args.checkpoint_dir or str(ROOT / "results" / "checkpoints" / f"{prefix}_{env_key}_w{args.workers}")
 
@@ -646,3 +810,7 @@ def main() -> None:
         gif_dir=gif_dir, evolution_every=args.evolution_every, ppo_params=params,
         checkpoint_dir=ckpt, num_gpus=args.gpu, seed=args.seed, backend=args.backend,
     )
+
+
+if __name__ == "__main__":
+    main()
