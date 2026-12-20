@@ -23,7 +23,7 @@ OBS_DIM = 24
 ACT_DIM = 4
 HIDDEN = 64
 
-IPC = "/tmp/codon_bipedal_ipc"
+IPC = "/dev/shm/codon_bipedal_ipc"
 EVOLUTION_EVERY = 15
 _ACTOR = None
 _POOLS = []

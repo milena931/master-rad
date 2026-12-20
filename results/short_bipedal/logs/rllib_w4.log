@@ -1,0 +1,69 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo']
+  Workers:   [4]
+  GIF-ovi:   ne
+  Evaluacija: 1 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO | env_runners=4 | BipedalWalker-v3
+2026-12-20 19:20:38,435	INFO worker.py:2024 -- Started a local Ray instance.
+Lokalni Ray klaster podignut.
+[2026-12-20 19:20:38,993 E 57768 57768] core_worker.cc:2149: Actor with class name: 'RolloutWorker' and ID: '297e39b80b47504c42d9928401000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
+2026-12-20 19:20:43,996	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  4  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+2026-12-20 19:20:54,037	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
+   0 |    -111.71 |      4839 |     13.5 |        19
+
+  Checkpoint sačuvan: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_bipedalwalker_w4
+
+Prosečni throughput: 4839 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ray_rllib_BipedalWalker-v3_w4.json
+
+>>> Evaluacija (1 epizoda) | ppo_w4
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_bipedalwalker_w4
+  Env:         BipedalWalker-v3
+  Epizode:     1
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |    -112.78
+
+  Prosek:  -112.78  ±  0.00  (std)
+  Min:     -112.78
+  Max:     -112.78
+
+  ppo_w4: mean=-112.78 ± 0.00
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ray_rllib                    4      18.6s     -111.7      4839  -112.78 ± 0.00   

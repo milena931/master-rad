@@ -26,7 +26,7 @@ from python import codon_bipedal_worker as worker
 from python import multiprocessing as mp
 from python import os as pyos
 
-IPC = "/tmp/codon_bipedal_ipc"
+IPC = "/dev/shm/codon_bipedal_ipc"
 OBS_DIM = 24
 ACT_DIM = 4
 HIDDEN = 64

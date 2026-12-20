@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Celo treniranje BipedalWalker-v3 za 1, 4 i 8 procesa.
-# RLlib, Ray, Dask, Joblib, PyTorch, Parsl, Charm4Py i Codon. Jedan run za drugim.
+# RLlib, Ray, Dask, Ray+Dask, Joblib, PyTorch, Parsl, Charm4Py i Codon. Jedan run za drugim.
 #
 # Rezultati:
 #   results/full_bipedal/*.json
@@ -16,7 +16,7 @@
 #   bash scripts/run_full_bipedal.sh
 #   bash scripts/run_full_bipedal.sh --short
 #
-# --short radi 1 iteraciju i 1 evaluacionu epizodu, za workere 1 i 2.
+# --short radi 1 iteraciju i 1 evaluacionu epizodu, za workere 1 i 4.
 # Rezultati idu u results/short_bipedal, bez GIF-ova.
 
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
@@ -39,7 +39,7 @@ if [[ "${1:-}" == "--short" || "${1:-}" == "--eval" ]]; then
     OUT="$ROOT/results/short_bipedal"
     CODON_BIN="/tmp/codon_bipedal_short"
     CODON_ITERS=1
-    WORKERS=(1 2)
+    WORKERS=(1 4)
     EVAL_N=1
     MAX_ITER_ARGS=(--max-iterations 1)
     GIF_ARGS=()
@@ -159,7 +159,7 @@ echo "Izlaz: $OUT"
 echo "GIF-ovi: $GIFS"
 echo "Workeri: ${WORKERS[*]}"
 echo "Iteracije: ${CODON_ITERS}, evaluacija: ${EVAL_N}"
-echo "Redosled: RLlib, Ray, Dask, Joblib, PyTorch, Parsl i Charm4Py, zatim Codon."
+echo "Redosled: RLlib, Ray, Dask, Ray+Dask, Joblib, PyTorch, Parsl i Charm4Py, zatim Codon."
 
 for workers in "${WORKERS[@]}"; do
 
@@ -187,6 +187,16 @@ for workers in "${WORKERS[@]}"; do
         "$PY" -u src/run_experiments.py \
         --envs bipedalwalker \
         --algo ppo_dask \
+        --workers "$workers" \
+        "${GIF_ARGS[@]}" \
+        --evaluate "$EVAL_N" \
+        "${MAX_ITER_ARGS[@]}" \
+        --output "$OUT"
+
+    run_logged "ray_dask_w${workers}" \
+        "$PY" -u src/run_experiments.py \
+        --envs bipedalwalker \
+        --algo ppo_ray_dask \
         --workers "$workers" \
         "${GIF_ARGS[@]}" \
         --evaluate "$EVAL_N" \

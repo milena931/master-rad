@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import os
 import pickle
+import signal
 import socket
 import struct
 import subprocess
@@ -87,7 +88,12 @@ class CharmPool:
             _charm_runtime_path(),
             "++quiet",
         ]
-        self._proc = subprocess.Popen(command, env=env, cwd=str(Path(__file__).resolve().parent.parent))
+        self._proc = subprocess.Popen(
+            command,
+            env=env,
+            cwd=str(Path(__file__).resolve().parent.parent),
+            start_new_session=True,
+        )
         self._conn = self._accept_runtime()
         ready = recv_message(self._conn)
 
@@ -148,8 +154,31 @@ class CharmPool:
             self._conn = None
 
         if self._proc is not None:
+            pgid = self._proc.pid
+
             try:
-                self._proc.wait(timeout=10)
+                os.killpg(pgid, signal.SIGTERM)
+            except ProcessLookupError:
+                pass
+
+            deadline = time.time() + 5.0
+
+            while time.time() < deadline:
+
+                try:
+                    os.killpg(pgid, 0)
+                except ProcessLookupError:
+                    break
+
+                time.sleep(0.1)
+            else:
+                try:
+                    os.killpg(pgid, signal.SIGKILL)
+                except ProcessLookupError:
+                    pass
+
+            try:
+                self._proc.wait(timeout=5)
             except subprocess.TimeoutExpired:
                 self._proc.kill()
                 self._proc.wait(timeout=5)

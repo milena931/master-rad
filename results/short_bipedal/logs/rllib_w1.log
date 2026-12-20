@@ -15,11 +15,10 @@
 =================================================================
 
 >>> PPO | env_runners=1 | BipedalWalker-v3
-2026-12-19 20:23:57,117	INFO worker.py:2015 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+2026-12-20 19:16:50,351	INFO worker.py:2024 -- Started a local Ray instance.
 Lokalni Ray klaster podignut.
-[2026-12-19 20:23:57,988 E 602737 602737] core_worker.cc:2149: Actor with class name: 'RolloutWorker' and ID: 'a19e2a91805b17bb829e444f01000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
-2026-12-19 20:24:10,382	INFO trainable.py:154 -- Trainable.setup took 12.522 seconds. If your trainable is slow to initialize, consider setting reuse_actors=True to reduce actor creation overheads.
-2026-12-19 20:24:10,382	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+[2026-12-20 19:16:51,794 E 53999 53999] core_worker.cc:2149: Actor with class name: 'RolloutWorker' and ID: '6097b8fa033de10d60b19bfc01000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
+2026-12-20 19:16:59,389	WARNING util.py:62 -- Install gputil for GPU system monitoring.
 
 =================================================================
   Ray RLlib PPO
@@ -35,12 +34,12 @@ Lokalni Ray klaster podignut.
 
 Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
 ------------------------------------------------------------
-2026-12-19 20:25:20,858	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
-   0 |    -110.17 |       857 |     76.5 |        89
+2026-12-20 19:17:30,283	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
+   0 |    -110.78 |      1889 |     34.7 |        42
 
   Checkpoint sačuvan: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_bipedalwalker_w1
 
-Prosečni throughput: 857 koraka/sec
+Prosečni throughput: 1889 koraka/sec
 Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ray_rllib_BipedalWalker-v3_w1.json
 
 >>> Evaluacija (1 epizoda) | ppo_w1
@@ -54,38 +53,17 @@ Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ray_
 
  Epizoda |    Nagrada
 ----------------------
-       1 |     -92.62
+       1 |     -92.23
 
-  Prosek:  -92.62  ±  0.00  (std)
-  Min:     -92.62
-  Max:     -92.62
+  Prosek:  -92.23  ±  0.00  (std)
+  Min:     -92.23
+  Max:     -92.23
 
-  ppo_w1: mean=-92.62 ± 0.00
-Traceback (most recent call last):
-  File "/home/milena/Documents/etf/master/master-rad/src/run_experiments.py", line 721, in <module>
-    main()
-  File "/home/milena/Documents/etf/master/master-rad/src/run_experiments.py", line 704, in main
-    run_all_experiments(
-  File "/home/milena/Documents/etf/master/master-rad/src/run_experiments.py", line 394, in run_all_experiments
-    summary_path.write_text(json.dumps(env_results, indent=2), encoding="utf-8")
-                            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/lib/python3.12/json/__init__.py", line 238, in dumps
-    **kw).encode(obj)
-          ^^^^^^^^^^^
-  File "/usr/lib/python3.12/json/encoder.py", line 202, in encode
-    chunks = list(chunks)
-             ^^^^^^^^^^^^
-  File "/usr/lib/python3.12/json/encoder.py", line 430, in _iterencode
-    yield from _iterencode_list(o, _current_indent_level)
-  File "/usr/lib/python3.12/json/encoder.py", line 326, in _iterencode_list
-    yield from chunks
-  File "/usr/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
-    yield from chunks
-  File "/usr/lib/python3.12/json/encoder.py", line 406, in _iterencode_dict
-    yield from chunks
-  File "/usr/lib/python3.12/json/encoder.py", line 439, in _iterencode
-    o = _default(o)
-        ^^^^^^^^^^^
-  File "/usr/lib/python3.12/json/encoder.py", line 180, in default
-    raise TypeError(f'Object of type {o.__class__.__name__} '
-TypeError: Object of type float32 is not JSON serializable
+  ppo_w1: mean=-92.23 ± 0.00
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ray_rllib                    1      42.5s     -110.8      1889   -92.23 ± 0.00   

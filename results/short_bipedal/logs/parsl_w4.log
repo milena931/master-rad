@@ -1,0 +1,40 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo_parsl']
+  Workers:   [4]
+  GIF-ovi:   ne
+  Evaluacija: 1 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO Parsl | actors=4 | BipedalWalker-v3
+
+PPO | parsl | BipedalWalker-v3 | aktori=4 [8, 8, 8, 8] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL |   Roll |    Upd
+   0 |    -111.32 |  150 |     10245 |      6.4 |         6 |  0.00451 |   2.74 |   3.66
+
+  Checkpoint: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_parsl_bipedalwalker_w4/policy.pt
+Prosečni throughput: 10245 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ppo_parsl_BipedalWalker-v3_w4.json
+
+>>> Evaluacija (1 epizoda) | ppo_parsl_w4
+
+Evaluacija PPO ray | BipedalWalker-v3 | 1 epizoda
+    1 |   -23.32
+  prosek -23.32 ± 0.00
+  ppo_parsl_w4: mean=-23.32 ± 0.00
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ppo_parsl                    4       6.4s     -111.3     10245   -23.32 ± 0.00   

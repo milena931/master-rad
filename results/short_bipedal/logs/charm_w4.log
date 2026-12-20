@@ -1,0 +1,60 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo_charm']
+  Workers:   [4]
+  GIF-ovi:   ne
+  Evaluacija: 1 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO Charm4Py | actors=4 | BipedalWalker-v3
+
+PPO | charm | BipedalWalker-v3 | aktori=4 [8, 8, 8, 8] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL |   Roll |    Upd
+   0 |    -113.29 |  151 |      6505 |     10.1 |        10 |  0.00396 |   2.78 |   7.30
+
+  Checkpoint: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_charm_bipedalwalker_w4/policy.pt
+Prosečni throughput: 6505 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ppo_charm_BipedalWalker-v3_w4.json
+
+>>> Evaluacija (1 epizoda) | ppo_charm_w4
+
+Evaluacija PPO ray | BipedalWalker-v3 | 1 epizoda
+    1 |  -118.40
+  prosek -118.40 ± 0.00
+  ppo_charm_w4: mean=-118.40 ± 0.00
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ppo_charm                    4      10.1s     -113.3      6505  -118.40 ± 0.00   
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 9 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_e2bfc187': [Errno 2] No such file or directory: '/psm_e2bfc187'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_4c331b35': [Errno 2] No such file or directory: '/psm_4c331b35'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_a9dacc8f': [Errno 2] No such file or directory: '/psm_a9dacc8f'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_df907b5c': [Errno 2] No such file or directory: '/psm_df907b5c'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_5802dda8': [Errno 2] No such file or directory: '/psm_5802dda8'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_e7ee296b': [Errno 2] No such file or directory: '/psm_e7ee296b'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_10a8f423': [Errno 2] No such file or directory: '/psm_10a8f423'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_7d9dc14e': [Errno 2] No such file or directory: '/psm_7d9dc14e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_11191e3e': [Errno 2] No such file or directory: '/psm_11191e3e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))

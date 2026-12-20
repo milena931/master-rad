@@ -2,22 +2,24 @@
   "framework": "ppo_ray",
   "env_id": "BipedalWalker-v3",
   "num_workers": 1,
-  "start_time": 1797708335.7752566,
-  "end_time": 1797708355.9155867,
+  "start_time": 1797790664.3177168,
+  "end_time": 1797790680.1149678,
   "iterations": [
     {
       "iteration": 0,
-      "episode_return_mean": -110.93544221978516,
-      "throughput_steps_per_sec": 3254.0,
-      "elapsed_sec": 20.14,
-      "iter_sec": 20.14,
+      "episode_return_mean": -112.62608708702678,
+      "throughput_steps_per_sec": 4148.6,
+      "elapsed_sec": 15.8,
+      "iter_sec": 15.8,
       "timesteps": 65536,
-      "approx_kl": 0.00345
+      "approx_kl": 0.00349,
+      "rollout_sec": 12.09,
+      "update_sec": 3.71
     }
   ],
   "checkpoint_path": "/home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_ray_bipedalwalker_w1/policy.pt",
-  "duration_sec": 20.14033007621765,
-  "final_reward": -110.93544221978516,
-  "best_reward": -110.93544221978516,
-  "avg_throughput_steps_per_sec": 3254.0
+  "duration_sec": 15.797250986099243,
+  "final_reward": -112.62608708702678,
+  "best_reward": -112.62608708702678,
+  "avg_throughput_steps_per_sec": 4148.6
 }

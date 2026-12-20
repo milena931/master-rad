@@ -2,21 +2,21 @@
   "framework": "codon",
   "env_id": "BipedalWalker-v3",
   "num_workers": 1,
-  "duration_sec": 14.18,
+  "duration_sec": 12.56,
   "iterations": [
     {
       "iteration": 0,
       "episode_return_mean": -115.14,
       "episodes": 130,
-      "throughput_steps_per_sec": 4620.3,
-      "iter_sec": 14.184,
-      "rollout_sec": 11.552,
-      "update_sec": 2.632,
+      "throughput_steps_per_sec": 5218.1,
+      "iter_sec": 12.559,
+      "rollout_sec": 10.234,
+      "update_sec": 2.325,
       "approx_kl": 0.00376,
-      "elapsed_sec": 14.18
+      "elapsed_sec": 12.56
     }
   ],
   "final_reward": -115.14,
   "best_reward": -115.14,
-  "avg_throughput_steps_per_sec": 4620.3
+  "avg_throughput_steps_per_sec": 5218.1
 }

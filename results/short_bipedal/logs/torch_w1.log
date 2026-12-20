@@ -18,23 +18,23 @@
 
 PPO | torch | BipedalWalker-v3 | aktori=1 [32] | env=32 × 2048
 lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
-Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
-   0 |    -110.59 |  137 |      4390 |     14.9 |        15 |  0.00380
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL |   Roll |    Upd
+   0 |    -110.90 |  137 |      4609 |     14.2 |        14 |  0.00439 |   9.99 |   4.23
 
   Checkpoint: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_torch_bipedalwalker_w1/policy.pt
-Prosečni throughput: 4390 koraka/sec
+Prosečni throughput: 4609 koraka/sec
 Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ppo_torch_BipedalWalker-v3_w1.json
 
 >>> Evaluacija (1 epizoda) | ppo_torch_w1
 
 Evaluacija PPO ray | BipedalWalker-v3 | 1 epizoda
-    1 |   -92.78
-  prosek -92.78 ± 0.00
-  ppo_torch_w1: mean=-92.78 ± 0.00
+    1 |   -94.30
+  prosek -94.30 ± 0.00
+  ppo_torch_w1: mean=-94.30 ± 0.00
 
 Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
 
   --- Rezultati: BipedalWalker-v3 ---
   Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
   ----------------------------------------------------------------------------------
-  ppo_torch                    1      14.9s     -110.6      4390   -92.78 ± 0.00   
+  ppo_torch                    1      14.2s     -110.9      4609   -94.30 ± 0.00   

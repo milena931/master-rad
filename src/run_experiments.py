@@ -202,6 +202,7 @@ def run_all_experiments(
                 ("ppo_torch", "torch"),
                 ("ppo_parsl", "parsl"),
                 ("ppo_charm", "charm"),
+                ("ppo_ray_dask", "ray_dask"),
             ):
 
                 if algo not in run_algos:
@@ -223,6 +224,8 @@ def run_all_experiments(
                     label = "Parsl"
                 elif backend == "charm":
                     label = "Charm4Py"
+                elif backend == "ray_dask":
+                    label = "Ray+Dask"
                 else:
                     label = "Ray"
 
@@ -547,6 +550,7 @@ def _print_env_summary(env_key: str, env_id: str, results: list[dict]) -> None:
     _print_speedup_table(results, framework="ppo_torch", label="PPO torch")
     _print_speedup_table(results, framework="ppo_parsl", label="PPO parsl")
     _print_speedup_table(results, framework="ppo_charm", label="PPO charm")
+    _print_speedup_table(results, framework="ppo_ray_dask", label="PPO ray+dask")
     _print_speedup_table(results, framework="appo", label="APPO")
     _print_speedup_table(results, framework="dqn", label="DQN")
     _print_speedup_table(results, framework="dqn_vanilla", label="DQN vanilla")
@@ -646,8 +650,8 @@ def main() -> None:
         "--algo",
         nargs="+",
         default=["ppo"],
-        choices=["ppo", "appo", "dqn", "ppo_ray", "ppo_dask", "ppo_joblib", "ppo_torch", "ppo_parsl", "ppo_charm", "dqn_vanilla", "dqn_dask"],
-        help="ppo_ray/ppo_dask/ppo_joblib/ppo_torch/ppo_parsl/ppo_charm: isti PPO. dqn_vanilla/dqn_dask: isti DQN.",
+        choices=["ppo", "appo", "dqn", "ppo_ray", "ppo_dask", "ppo_joblib", "ppo_torch", "ppo_parsl", "ppo_charm", "ppo_ray_dask", "dqn_vanilla", "dqn_dask"],
+        help="ppo_ray/ppo_dask/ppo_joblib/ppo_torch/ppo_parsl/ppo_charm/ppo_ray_dask: isti PPO. dqn_vanilla/dqn_dask: isti DQN.",
     )
 
     parser.add_argument("--gif", action="store_true", help="Generiši GIF-ove za svaki env")

@@ -27,6 +27,8 @@ from metrics import TrainingRun, save_run
 from parallel_pool import ActorPool
 from parsl_pool import ParslPool
 from play_game import build_evolution_gif, record_episode, save_gif
+from ray_dask_pool import RayDaskPool
+from shared_rollout import AttachedRollout, SharedRollout
 from torch_pool import TorchPool
 
 ROOT = Path(__file__).parent.parent
@@ -356,6 +358,9 @@ def _make_pool(backend: str, ray_address: str | None):
     if name == "charm":
         return CharmPool()
 
+    if name == "ray_dask":
+        return RayDaskPool(ray_address)
+
     return ActorPool(name, ray_address)
 
 
@@ -377,6 +382,9 @@ def _backend_names(backend: str) -> tuple[str, str]:
     if name == "charm":
         return "ppo_charm", "charm"
 
+    if name == "ray_dask":
+        return "ppo_ray_dask", "ray_dask"
+
     return "ppo_ray", "ppo_ray"
 
 
@@ -386,14 +394,19 @@ def _policy(obs_dim, act_dim, hidden, device) -> ActorCritic:
 
 class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom procesu
 
-    def __init__(self, env_id, n_local, seed, index_offset, net_arch, obs_low, obs_high):
+    def __init__(self, env_id, n_local, seed, index_offset, net_arch, obs_low, obs_high, shm_spec=None):
         _limit_worker_threads()
         self.n_local = n_local
+        self.env_offset = int(index_offset)
         self.obs_low = np.asarray(obs_low, dtype=np.float32)
         self.obs_high = np.asarray(obs_high, dtype=np.float32)
         self.envs, self.obs = [], []
         self.ep_ret = [0.0] * n_local
         self.starts = [True] * n_local
+        self.shm = None
+
+        if shm_spec is not None:
+            self.shm = AttachedRollout(shm_spec)
 
         for i in range(n_local):
             env = gym.make(env_id)
@@ -401,26 +414,39 @@ class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom pr
             self.envs.append(env)
             self.obs.append(_clip_obs(obs, self.obs_low, self.obs_high))
 
-        obs_dim = int(self.obs[0].shape[0])
-        act_dim = int(np.prod(self.envs[0].action_space.shape))
-        self.policy = ActorCritic(obs_dim, act_dim, tuple(net_arch))
-        self.policy.eval()
-
     def collect(self, weights, mean, var, n_steps, gamma, clip_obs, normalize_obs) -> dict:
-        state = {k: v if isinstance(v, torch.Tensor) else torch.as_tensor(v) for k, v in weights.items()}
-        self.policy.load_state_dict(state)
-        self.policy.eval()
-        weights_np = _numpy_weights(self.policy)
+        weights_np = {}
+
+        for key, value in weights.items():
+
+            if isinstance(value, torch.Tensor):
+                weights_np[key] = value.detach().cpu().numpy()
+            else:
+                weights_np[key] = np.asarray(value)
+
         n_local = self.n_local
         obs_dim = self.obs[0].shape[0]
         act_dim = int(np.prod(self.envs[0].action_space.shape))
-        buf = {k: np.zeros((n_local, n_steps, d), np.float32) for k, d in (("obs", obs_dim), ("raw", obs_dim), ("act", act_dim))}
-        logp = np.zeros((n_local, n_steps), np.float32)
-        rew = np.zeros((n_local, n_steps), np.float32)
-        val = np.zeros((n_local, n_steps), np.float32)
-        starts = np.zeros((n_local, n_steps), np.float32)
         finished: list[float] = []
         last_dones = np.zeros(n_local, np.float32)
+
+        if self.shm is not None:
+            sl = slice(self.env_offset, self.env_offset + n_local)
+            obs_buf = self.shm.obs[sl]
+            raw_buf = self.shm.raw[sl]
+            act_buf = self.shm.actions[sl]
+            logp = self.shm.logp[sl]
+            rew = self.shm.rewards[sl]
+            val = self.shm.values[sl]
+            starts = self.shm.starts[sl]
+        else:
+            obs_buf = np.zeros((n_local, n_steps, obs_dim), np.float32)
+            raw_buf = np.zeros((n_local, n_steps, obs_dim), np.float32)
+            act_buf = np.zeros((n_local, n_steps, act_dim), np.float32)
+            logp = np.zeros((n_local, n_steps), np.float32)
+            rew = np.zeros((n_local, n_steps), np.float32)
+            val = np.zeros((n_local, n_steps), np.float32)
+            starts = np.zeros((n_local, n_steps), np.float32)
 
         for t in range(n_steps):
             raw = np.stack(self.obs)
@@ -428,9 +454,9 @@ class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom pr
             actions_np, logp_np, value_np = _numpy_action(weights_np, norm, False)
 
             for i, env in enumerate(self.envs):
-                buf["obs"][i, t] = norm[i]
-                buf["raw"][i, t] = raw[i]
-                buf["act"][i, t] = actions_np[i]
+                obs_buf[i, t] = norm[i]
+                raw_buf[i, t] = raw[i]
+                act_buf[i, t] = actions_np[i]
                 logp[i, t] = logp_np[i]
                 val[i, t] = value_np[i]
                 starts[i, t] = float(self.starts[i])
@@ -465,17 +491,18 @@ class BipedalRolloutActor: # akteri koji skupljaju podatke i salju ih glavnom pr
         _, _, last_values = _numpy_action(weights_np, final, True)
         last_values = last_values.astype(np.float32)
         last_values[last_dones > 0.5] = 0.0
-        
-        # vracanje podataka glavnom procesu
+
+        if self.shm is not None:
+            sl = slice(self.env_offset, self.env_offset + n_local)
+            self.shm.last_values[sl] = last_values
+            self.shm.last_dones[sl] = last_dones
+            return {"episode_returns": finished}
+
         return {
-            "obs": buf["obs"], "raw_obs": buf["raw"], "actions": buf["act"],
+            "obs": obs_buf, "raw_obs": raw_buf, "actions": act_buf,
             "logp": logp, "rewards": rew, "values": val, "episode_starts": starts,
             "last_values": last_values, "last_dones": last_dones, "episode_returns": finished,
         }
-
-
-def _cat(parts, key):
-    return np.concatenate([p[key] for p in parts], axis=0)
 
 
 def record_policy_episode(env_id, policy, rms, *, normalize_obs, clip_obs, obs_low, obs_high, max_steps, device, deterministic=True):
@@ -594,9 +621,13 @@ def train(
     os.environ["PYTHONPATH"] = src + os.pathsep + os.environ.get("PYTHONPATH", "")
 
     pool = _make_pool(backend, ray_address)
+    shared = SharedRollout(n_envs, n_steps, obs_dim, act_dim)
     print(f"\nPPO | {pool.backend} | {env_id} | aktori={n_actors} {shards} | env={n_envs} × {n_steps}")
     print(f"lr={lr} gamma={gamma} λ={gae_lambda} clip={clip_range} mb={batch_size}×{n_epochs} | {device}")
-    print(f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Steps/s':>9} | {'Iter(s)':>8} | {'Total(s)':>9} | {'KL':>8}")
+    print(
+        f"{'Iter':>4} | {'Reward':>10} | {'Ep':>4} | {'Steps/s':>9} | {'Iter(s)':>8} | "
+        f"{'Total(s)':>9} | {'KL':>8} | {'Roll':>6} | {'Upd':>6}"
+    )
 
     evolution: list[tuple[str, list]] = []
 
@@ -615,7 +646,10 @@ def train(
         cursor = 0
 
         for n_local in shards:
-            pool.add(BipedalRolloutActor, env_id, n_local, seed, cursor, net_arch, obs_low, obs_high)
+            pool.add(
+                BipedalRolloutActor, env_id, n_local, seed, cursor, net_arch, obs_low, obs_high,
+                shared.export_spec(),
+            )
             cursor += n_local
 
         # tek ovde da priprema ne bi usla u vreme koje se meri
@@ -623,16 +657,16 @@ def train(
 
         for i in range(max_iterations):
             t0 = time.time()
-            weights = {k: v.detach().cpu().clone() for k, v in policy.state_dict().items()}
-            # kopiranje tezina mreza na CPU i deljene akterima, svi se cekaju da se zavrsi kolekcija
-            parts = pool.call("collect", weights, rms.mean, rms.var, n_steps, gamma, clip_obs, normalize_obs)
+            weights = {k: v.detach().cpu().numpy() for k, v in policy.state_dict().items()}
+            collected = pool.call("collect", weights, rms.mean, rms.var, n_steps, gamma, clip_obs, normalize_obs)
+            rollout_sec = time.time() - t0
 
             if normalize_obs:
-                rms.update(_cat(parts, "raw_obs"))
+                rms.update(shared.raw.reshape(-1, obs_dim))
 
             advantages, returns = _gae(
-                _cat(parts, "rewards"), _cat(parts, "values"), _cat(parts, "episode_starts"),
-                _cat(parts, "last_values"), _cat(parts, "last_dones"), gamma, gae_lambda,
+                shared.rewards, shared.values, shared.starts,
+                shared.last_values, shared.last_dones, gamma, gae_lambda,
             )
 
             if not math.isfinite(float(advantages.mean())):
@@ -643,27 +677,29 @@ def train(
 
             approx_kl = _ppo_update(
                 policy, adam,
-                _cat(parts, "obs").reshape(flat, obs_dim),
-                _cat(parts, "actions").reshape(flat, act_dim),
-                _cat(parts, "logp").reshape(flat),
+                shared.obs.reshape(flat, obs_dim),
+                shared.actions.reshape(flat, act_dim),
+                shared.logp.reshape(flat),
                 advantages.reshape(flat), returns.reshape(flat),
                 clip_range=clip_range, n_epochs=n_epochs, batch_size=batch_size,
                 ent_coef=ent_coef, vf_coef=vf_coef, max_grad_norm=max_grad_norm, device=device,
             )
 
-            iter_sec = time.time() - t0 # kraj iteracije
+            iter_sec = time.time() - t0
+            update_sec = iter_sec - rollout_sec
             total_steps += steps_per_iter
-            finished = [r for part in parts for r in part["episode_returns"]]
+            finished = [r for item in collected for r in item["episode_returns"]]
             reward_mean = float(np.mean(finished)) if finished else 0.0
 
             run.add_iteration(i, reward_mean, throughput=steps_per_iter / iter_sec if iter_sec else 0.0, extra={
                 "iter_sec": round(iter_sec, 2), "timesteps": total_steps, "approx_kl": round(approx_kl, 5),
+                "rollout_sec": round(rollout_sec, 2), "update_sec": round(update_sec, 2),
             })
 
             print(
                 f"{i:4d} | {reward_mean:10.2f} | {len(finished):4d} | "
                 f"{steps_per_iter / iter_sec if iter_sec else 0:9.0f} | {iter_sec:8.1f} | "
-                f"{run.duration_sec:9.0f} | {approx_kl:8.5f}"
+                f"{run.duration_sec:9.0f} | {approx_kl:8.5f} | {rollout_sec:6.2f} | {update_sec:6.2f}"
             )
 
             if gif_path and (i + 1) % evolution_every == 0:
@@ -698,6 +734,7 @@ def train(
             print(f"\n  Checkpoint: {ckpt_file}")
 
         pool.close()
+        shared.close()
 
         if gif_path:
             _generate_gifs(policy, rms, env_id, gif_path, n_actors, evolution, tag=gif_tag, **ep_kwargs)
@@ -787,7 +824,11 @@ def main() -> None:
     parser.add_argument("--gif-dir", default=None)
     parser.add_argument("--evolution-every", type=int, default=15)
     parser.add_argument("--checkpoint-dir", default=None)
-    parser.add_argument("--backend", choices=["ray", "dask", "joblib", "torch", "parsl", "charm"], default="ray")
+    parser.add_argument(
+        "--backend",
+        choices=["ray", "dask", "joblib", "torch", "parsl", "charm", "ray_dask"],
+        default="ray",
+    )
     args = parser.parse_args()
 
     params: dict = {}

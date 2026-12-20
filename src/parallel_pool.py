@@ -39,7 +39,6 @@ class ActorPool:
             else:
 
                 ray.init(
-                    num_cpus=n_workers,
                     include_dashboard=False,
                     log_to_driver=False,
                     ignore_reinit_error=True,

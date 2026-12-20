@@ -1,0 +1,3 @@
+codon BipedalWalker-v3 | procesi = 4 | env = 32 x 2048
+iter | nagrada | ep | koraka/s | iter(s) | rollout(s) | update(s) | KL
+0 | -110.51 | 163 | 11221.8 | 5.84 | 3.042 | 2.798 | 0.00226

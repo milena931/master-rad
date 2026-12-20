@@ -1,13 +1,16 @@
-start 2026-12-19T20:23:51+01:00
+start 2026-12-20T19:16:43+01:00
 
 === rllib_w1 ===
-rllib_w1 exit 1
+rllib_w1 exit 0
 
 === ray_w1 ===
 ray_w1 exit 0
 
 === dask_w1 ===
 dask_w1 exit 0
+
+=== ray_dask_w1 ===
+ray_dask_w1 exit 0
 
 === joblib_w1 ===
 joblib_w1 exit 0
@@ -21,26 +24,29 @@ parsl_w1 exit 0
 === charm_w1 ===
 charm_w1 exit 0
 
-=== rllib_w2 ===
-rllib_w2 exit 1
+=== rllib_w4 ===
+rllib_w4 exit 0
 
-=== ray_w2 ===
-ray_w2 exit 0
+=== ray_w4 ===
+ray_w4 exit 0
 
-=== dask_w2 ===
-dask_w2 exit 0
+=== dask_w4 ===
+dask_w4 exit 0
 
-=== joblib_w2 ===
-joblib_w2 exit 0
+=== ray_dask_w4 ===
+ray_dask_w4 exit 0
 
-=== torch_w2 ===
-torch_w2 exit 0
+=== joblib_w4 ===
+joblib_w4 exit 0
 
-=== parsl_w2 ===
-parsl_w2 exit 0
+=== torch_w4 ===
+torch_w4 exit 0
 
-=== charm_w2 ===
-charm_w2 exit 0
+=== parsl_w4 ===
+parsl_w4 exit 0
+
+=== charm_w4 ===
+charm_w4 exit 0
 
 === codon build ===
 codon build exit 0
@@ -48,6 +54,6 @@ codon build exit 0
 === codon_w1 ===
 codon_w1 exit 0
 
-=== codon_w2 ===
-codon_w2 exit 0
-kraj 2026-12-19T20:32:09+01:00
+=== codon_w4 ===
+codon_w4 exit 0
+kraj 2026-12-20T19:24:03+01:00

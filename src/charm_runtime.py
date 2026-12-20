@@ -11,7 +11,7 @@ import queue
 import socket
 import threading
 
-from charm4py import Chare, Group, charm, coro
+from charm4py import Chare, Group, charm, coro, threaded
 
 from charm_pool import recv_message, send_message
 from ppo import BipedalRolloutActor
@@ -47,6 +47,7 @@ class RolloutChare(Chare):
         self.actor = BipedalRolloutActor(*args)
         return 1
 
+    @threaded
     def collect_call(self, method: str, args):
         return getattr(self.actor, method)(*args)
 

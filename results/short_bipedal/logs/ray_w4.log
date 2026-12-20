@@ -1,0 +1,41 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo_ray']
+  Workers:   [4]
+  GIF-ovi:   ne
+  Evaluacija: 1 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO Ray | actors=4 | BipedalWalker-v3
+
+PPO | ray | BipedalWalker-v3 | aktori=4 [8, 8, 8, 8] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL |   Roll |    Upd
+2026-12-20 19:21:06,105	INFO worker.py:2024 -- Started a local Ray instance.
+   0 |    -111.38 |  126 |      7224 |      9.1 |         9 |  0.00436 |   5.25 |   3.82
+
+  Checkpoint: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_ray_bipedalwalker_w4/policy.pt
+Prosečni throughput: 7224 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ppo_ray_BipedalWalker-v3_w4.json
+
+>>> Evaluacija (1 epizoda) | ppo_ray_w4
+
+Evaluacija PPO ray | BipedalWalker-v3 | 1 epizoda
+    1 |  -104.23
+  prosek -104.23 ± 0.00
+  ppo_ray_w4: mean=-104.23 ± 0.00
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ppo_ray                      4       9.1s     -111.4      7224  -104.23 ± 0.00   

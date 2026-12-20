@@ -18,24 +18,24 @@
 
 PPO | ray | BipedalWalker-v3 | aktori=1 [32] | env=32 × 2048
 lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
-Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
-2026-12-19 20:25:35,480	INFO worker.py:2024 -- Started a local Ray instance.
-   0 |    -110.94 |  148 |      3254 |     20.1 |        20 |  0.00345
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL |   Roll |    Upd
+2026-12-20 19:17:43,614	INFO worker.py:2024 -- Started a local Ray instance.
+   0 |    -112.63 |  147 |      4149 |     15.8 |        16 |  0.00349 |  12.09 |   3.71
 
   Checkpoint: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_ray_bipedalwalker_w1/policy.pt
-Prosečni throughput: 3254 koraka/sec
+Prosečni throughput: 4149 koraka/sec
 Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ppo_ray_BipedalWalker-v3_w1.json
 
 >>> Evaluacija (1 epizoda) | ppo_ray_w1
 
 Evaluacija PPO ray | BipedalWalker-v3 | 1 epizoda
-    1 |   -92.56
-  prosek -92.56 ± 0.00
-  ppo_ray_w1: mean=-92.56 ± 0.00
+    1 |     0.85
+  prosek 0.85 ± 0.00
+  ppo_ray_w1: mean=0.85 ± 0.00
 
 Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
 
   --- Rezultati: BipedalWalker-v3 ---
   Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
   ----------------------------------------------------------------------------------
-  ppo_ray                      1      20.1s     -110.9      3254   -92.56 ± 0.00   
+  ppo_ray                      1      15.8s     -112.6      4149     0.85 ± 0.00   

@@ -18,23 +18,23 @@
 
 PPO | parsl | BipedalWalker-v3 | aktori=1 [32] | env=32 × 2048
 lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
-Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL
-   0 |    -111.40 |  163 |      4362 |     15.0 |        15 |  0.00317
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL |   Roll |    Upd
+   0 |    -111.07 |  157 |      4784 |     13.7 |        14 |  0.00341 |  10.05 |   3.65
 
   Checkpoint: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/checkpoints/ppo_parsl_bipedalwalker_w1/policy.pt
-Prosečni throughput: 4362 koraka/sec
+Prosečni throughput: 4784 koraka/sec
 Metrike: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/ppo_parsl_BipedalWalker-v3_w1.json
 
 >>> Evaluacija (1 epizoda) | ppo_parsl_w1
 
 Evaluacija PPO ray | BipedalWalker-v3 | 1 epizoda
-    1 |   -15.83
-  prosek -15.83 ± 0.00
-  ppo_parsl_w1: mean=-15.83 ± 0.00
+    1 |   -92.20
+  prosek -92.20 ± 0.00
+  ppo_parsl_w1: mean=-92.20 ± 0.00
 
 Summary: /home/milena/Documents/etf/master/master-rad/results/short_bipedal/summary_bipedalwalker.json
 
   --- Rezultati: BipedalWalker-v3 ---
   Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
   ----------------------------------------------------------------------------------
-  ppo_parsl                    1      15.0s     -111.4      4362   -15.83 ± 0.00   
+  ppo_parsl                    1      13.7s     -111.1      4784   -92.20 ± 0.00   

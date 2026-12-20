@@ -1,0 +1,22 @@
+{
+  "framework": "codon",
+  "env_id": "BipedalWalker-v3",
+  "num_workers": 4,
+  "duration_sec": 5.84,
+  "iterations": [
+    {
+      "iteration": 0,
+      "episode_return_mean": -110.51,
+      "episodes": 163,
+      "throughput_steps_per_sec": 11221.8,
+      "iter_sec": 5.84,
+      "rollout_sec": 3.042,
+      "update_sec": 2.798,
+      "approx_kl": 0.00226,
+      "elapsed_sec": 5.84
+    }
+  ],
+  "final_reward": -110.51,
+  "best_reward": -110.51,
+  "avg_throughput_steps_per_sec": 11221.8
+}

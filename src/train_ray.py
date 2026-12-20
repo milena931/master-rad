@@ -86,6 +86,7 @@ def build_config(
     minibatch_size: int | None = None,
     num_epochs: int = 30,
     normalize_obs: bool = False,
+    num_envs_per_env_runner: int = 1,
 ) -> PPOConfig:
     """
     Pravi PPO konfiguraciju za Ray RLlib.
@@ -130,7 +131,12 @@ def build_config(
         .environment(_resolve_env_id(env_id), clip_actions=True)
         .env_runners(
             num_env_runners=num_env_runners,
+            num_envs_per_env_runner=num_envs_per_env_runner,
+            num_cpus_per_env_runner=1,
+            create_env_on_local_worker=False,
             observation_filter=obs_filter,
+            batch_mode="truncate_episodes",
+            rollout_fragment_length="auto",
             # Default 60s: BipedalWalker w=1 × 65536 koraka traje nekoliko minuta
             # → timeout, 0 uzoraka, FilterManager ERROR. 30 min je gornja granica.
             sample_timeout_s=1800.0,
@@ -253,10 +259,10 @@ def train(
     """
 
     if ray_address:
-        ray.init(address=ray_address, ignore_reinit_error=True)
+        ray.init(address=ray_address, ignore_reinit_error=True, log_to_driver=False)
         print(f"Spojen na Ray klaster: {ray_address}")
     else:
-        ray.init(ignore_reinit_error=True)
+        ray.init(include_dashboard=False, log_to_driver=False, ignore_reinit_error=True)
         print("Lokalni Ray klaster podignut.")
 
     _register_clipped_envs()
@@ -272,10 +278,13 @@ def train(
         num_workers=num_env_runners,
     )
 
+    total_envs = 32 if "BipedalWalker" in env_id else 1
+    envs_per_runner = max(1, total_envs // max(1, num_env_runners))
     config = build_config(
         env_id=env_id,
         num_env_runners=num_env_runners,
         train_batch_size=p.get("train_batch_size", train_batch_size),
+        num_envs_per_env_runner=envs_per_runner,
         lr=p.get("lr", lr),
         gamma=p.get("gamma", 0.99),
         gae_lambda=p.get("gae_lambda", 0.95),
