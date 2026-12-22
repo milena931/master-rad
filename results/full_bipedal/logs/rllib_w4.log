@@ -15,10 +15,10 @@
 =================================================================
 
 >>> PPO | env_runners=4 | BipedalWalker-v3
-2026-12-20 01:43:50,714	INFO worker.py:2015 -- Started a local Ray instance. View the dashboard at [1m[32mhttp://127.0.0.1:8265 [39m[22m
+2026-12-20 23:56:40,355	INFO worker.py:2024 -- Started a local Ray instance.
 Lokalni Ray klaster podignut.
-[2026-12-20 01:43:51,501 E 1350770 1350770] core_worker.cc:2149: Actor with class name: 'RolloutWorker' and ID: 'ff657835b90b72941f5b464501000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
-2026-12-20 01:43:58,563	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+[2026-12-20 23:56:40,891 E 119589 119589] core_worker.cc:2149: Actor with class name: 'RolloutWorker' and ID: 'f58e7bbccdb2025e22de290a01000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
+2026-12-20 23:56:46,199	WARNING util.py:62 -- Install gputil for GPU system monitoring.
 
 =================================================================
   Ray RLlib PPO
@@ -37,103 +37,103 @@ Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
 ------------------------------------------------------------
 
   Snimam random agenta (pre treninga)...
-  → nagrada=-114
-2026-12-20 01:44:27,771	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
-   0 |    -112.09 |      1933 |     33.9 |        41
-   1 |    -110.18 |      2014 |     32.5 |        74
-   2 |    -108.49 |      2062 |     31.8 |       106
-   3 |    -106.41 |      1986 |     33.0 |       139
-   4 |    -105.06 |      2070 |     31.7 |       170
-   5 |    -106.24 |      2154 |     30.4 |       201
-   6 |    -104.44 |      2078 |     31.5 |       232
-   7 |    -102.76 |      2056 |     31.9 |       264
-   8 |    -102.02 |      2047 |     32.0 |       296
-   9 |    -102.88 |      2165 |     30.3 |       326
-  10 |     -99.08 |      1952 |     33.6 |       360
-  11 |     -96.05 |      2039 |     32.1 |       392
-  12 |     -92.43 |      2153 |     30.4 |       423
-  13 |     -95.02 |      2132 |     30.7 |       453
-  14 |     -92.96 |      2112 |     31.0 |       484
-2026-12-20 01:51:55,793	WARNING play_game.py:52 -- DeprecationWarning: `compute_single_action` has been deprecated. `Algorithm.compute_single_action` should no longer be used. Get the RLModule instance through `Algorithm.get_module([module ID])`, then compute actions through `RLModule.forward_inference({'obs': [obs batch]})`. This will raise an error in the future!
-  [Evolution] Iter 15 | nagrada≈3
-  15 |     -90.58 |      2191 |     29.9 |       516
-  16 |     -87.34 |      2204 |     29.7 |       546
-  17 |     -84.62 |      2044 |     32.1 |       578
-  18 |     -83.43 |      2108 |     31.1 |       609
-  19 |     -81.73 |      2066 |     31.7 |       641
-  20 |     -73.81 |      2166 |     30.3 |       671
-  21 |     -66.30 |      1887 |     34.7 |       706
-  22 |     -62.79 |      2185 |     30.0 |       736
-  23 |     -61.81 |      2060 |     31.8 |       767
-  24 |     -56.86 |      2012 |     32.6 |       800
-  25 |     -48.20 |      1993 |     32.9 |       833
-  26 |     -38.22 |      2029 |     32.3 |       865
-  27 |     -34.04 |      2058 |     31.8 |       897
-  28 |     -25.61 |      2000 |     32.8 |       930
-  29 |     -18.04 |      2113 |     31.0 |       961
-  [Evolution] Iter 30 | nagrada≈-126
-  30 |      -4.64 |      2084 |     31.4 |       993
-  31 |       3.34 |      2058 |     31.8 |      1025
-  32 |      14.28 |      2139 |     30.6 |      1056
-  33 |      31.77 |      2079 |     31.5 |      1087
-  34 |      49.82 |      2169 |     30.2 |      1117
-  35 |      59.52 |      2091 |     31.3 |      1149
-  36 |      65.36 |      2158 |     30.4 |      1179
-  37 |      78.12 |      2150 |     30.5 |      1209
-  38 |      74.94 |      2041 |     32.1 |      1242
-  39 |      83.80 |      2089 |     31.4 |      1273
-  40 |      93.57 |      2037 |     32.2 |      1305
-  41 |     104.04 |      1985 |     33.0 |      1338
-  42 |     106.63 |      1974 |     33.2 |      1371
-  43 |     107.62 |      1977 |     33.1 |      1404
-  44 |     120.99 |      2070 |     31.7 |      1436
-  [Evolution] Iter 45 | nagrada≈-126
-  45 |     122.48 |      1897 |     34.6 |      1471
-  46 |     121.63 |      2158 |     30.4 |      1502
-  47 |     115.05 |      2227 |     29.4 |      1531
-  48 |     134.35 |      2255 |     29.1 |      1560
-  49 |     155.34 |      1947 |     33.7 |      1594
-  50 |     170.84 |      2079 |     31.5 |      1625
-  51 |     176.59 |      1910 |     34.3 |      1660
-  52 |     164.95 |      2089 |     31.4 |      1691
-  53 |     166.10 |      1903 |     34.4 |      1725
-  54 |     189.74 |      1945 |     33.7 |      1759
-  55 |     200.81 |      2104 |     31.1 |      1790
-  56 |     209.80 |      2060 |     31.8 |      1822
-  57 |     204.87 |      2042 |     32.1 |      1854
-  58 |     197.96 |      2103 |     31.2 |      1885
-  59 |     217.72 |      2031 |     32.3 |      1918
-  [Evolution] Iter 60 | nagrada≈-125
-  60 |     217.71 |      1932 |     33.9 |      1952
-  61 |     223.88 |      2153 |     30.4 |      1983
-  62 |     219.13 |      1894 |     34.6 |      2017
-  63 |     214.46 |      2169 |     30.2 |      2047
-  64 |     210.97 |      2039 |     32.1 |      2080
-  65 |     212.34 |      2029 |     32.3 |      2112
-  66 |     237.86 |      2229 |     29.4 |      2141
-  67 |     229.23 |      2189 |     29.9 |      2171
-  68 |     218.52 |      2069 |     31.7 |      2203
-  69 |     226.69 |      1975 |     33.2 |      2236
-  70 |     234.11 |      2008 |     32.6 |      2269
-  71 |     235.31 |      1975 |     33.2 |      2302
-  72 |     236.70 |      2153 |     30.4 |      2332
-  73 |     237.70 |      2130 |     30.8 |      2363
-  74 |     237.98 |      2100 |     31.2 |      2394
-  [Evolution] Iter 75 | nagrada≈61
-  75 |     233.54 |      1892 |     34.6 |      2431
-  76 |     215.04 |      2145 |     30.6 |      2461
-  77 |     212.96 |      2016 |     32.5 |      2494
-  78 |     210.09 |      2232 |     29.4 |      2523
-  79 |     214.01 |      2191 |     29.9 |      2553
+  → nagrada=-98
+2026-12-20 23:56:55,840	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
+   0 |    -112.52 |      4994 |     13.1 |        19
+   1 |    -110.76 |      4802 |     13.6 |        32
+   2 |    -110.35 |      4731 |     13.9 |        46
+   3 |    -109.43 |      4772 |     13.7 |        60
+   4 |    -105.31 |      4756 |     13.8 |        74
+   5 |    -102.25 |      4671 |     14.0 |        88
+   6 |    -101.03 |      4707 |     13.9 |       102
+   7 |     -98.98 |      4746 |     13.8 |       116
+   8 |     -96.34 |      4716 |     13.9 |       129
+   9 |     -92.49 |      4747 |     13.8 |       143
+  10 |     -92.44 |      4734 |     13.8 |       157
+  11 |     -87.89 |      4685 |     14.0 |       171
+  12 |     -85.92 |      4699 |     13.9 |       185
+  13 |     -81.61 |      4728 |     13.9 |       199
+  14 |     -75.95 |      4634 |     14.1 |       213
+2026-12-21 00:00:13,863	WARNING play_game.py:52 -- DeprecationWarning: `compute_single_action` has been deprecated. `Algorithm.compute_single_action` should no longer be used. Get the RLModule instance through `Algorithm.get_module([module ID])`, then compute actions through `RLModule.forward_inference({'obs': [obs batch]})`. This will raise an error in the future!
+  [Evolution] Iter 15 | nagrada≈4
+  15 |     -74.91 |      4759 |     13.8 |       228
+  16 |     -72.69 |      4793 |     13.7 |       242
+  17 |     -67.70 |      4779 |     13.7 |       255
+  18 |     -57.48 |      4818 |     13.6 |       269
+  19 |     -50.51 |      4782 |     13.7 |       283
+  20 |     -40.36 |      4809 |     13.6 |       296
+  21 |     -31.86 |      4754 |     13.8 |       310
+  22 |     -25.85 |      4825 |     13.6 |       324
+  23 |     -17.12 |      4817 |     13.6 |       337
+  24 |      -6.30 |      4833 |     13.6 |       351
+  25 |       5.69 |      4828 |     13.6 |       364
+  26 |      14.30 |      4841 |     13.5 |       378
+  27 |      28.81 |      4795 |     13.7 |       392
+  28 |      37.47 |      4665 |     14.0 |       406
+  29 |      50.75 |      4213 |     15.6 |       421
+  [Evolution] Iter 30 | nagrada≈-92
+  30 |      66.34 |      4816 |     13.6 |       435
+  31 |      83.01 |      4817 |     13.6 |       449
+  32 |      98.39 |      4787 |     13.7 |       463
+  33 |     110.23 |      4846 |     13.5 |       476
+  34 |     122.72 |      4826 |     13.6 |       490
+  35 |     135.36 |      4850 |     13.5 |       503
+  36 |     137.62 |      4866 |     13.5 |       517
+  37 |     127.08 |      4833 |     13.6 |       530
+  38 |     141.06 |      4859 |     13.5 |       544
+  39 |     151.45 |      4737 |     13.8 |       558
+  40 |     159.59 |      4853 |     13.5 |       571
+  41 |     153.14 |      4822 |     13.6 |       585
+  42 |     153.47 |      4831 |     13.6 |       598
+  43 |     162.39 |      4881 |     13.4 |       612
+  44 |     185.95 |      4873 |     13.4 |       625
+  [Evolution] Iter 45 | nagrada≈14
+  45 |     195.00 |      4862 |     13.5 |       640
+  46 |     206.08 |      4848 |     13.5 |       653
+  47 |     218.80 |      4856 |     13.5 |       667
+  48 |     212.03 |      4862 |     13.5 |       680
+  49 |     205.72 |      4864 |     13.5 |       694
+  50 |     213.25 |      4878 |     13.4 |       707
+  51 |     213.09 |      4887 |     13.4 |       721
+  52 |     212.73 |      4843 |     13.5 |       734
+  53 |     208.78 |      4835 |     13.6 |       748
+  54 |     202.20 |      4852 |     13.5 |       761
+  55 |     202.90 |      4856 |     13.5 |       775
+  56 |     224.37 |      4877 |     13.4 |       788
+  57 |     207.77 |      4852 |     13.5 |       802
+  58 |     201.80 |      4887 |     13.4 |       815
+  59 |     204.60 |      4905 |     13.4 |       829
+  [Evolution] Iter 60 | nagrada≈-86
+  60 |     183.40 |      4854 |     13.5 |       843
+  61 |     187.90 |      4855 |     13.5 |       857
+  62 |     216.92 |      4809 |     13.6 |       870
+  63 |     240.51 |      4754 |     13.8 |       884
+  64 |     228.61 |      4855 |     13.5 |       898
+  65 |     212.85 |      4817 |     13.6 |       911
+  66 |     208.78 |      4852 |     13.5 |       925
+  67 |     200.32 |      4866 |     13.5 |       938
+  68 |     189.36 |      4773 |     13.7 |       952
+  69 |     203.53 |      4866 |     13.5 |       965
+  70 |     215.58 |      4842 |     13.5 |       979
+  71 |     200.86 |      4904 |     13.4 |       992
+  72 |     209.38 |      4794 |     13.7 |      1006
+  73 |     217.34 |      4803 |     13.6 |      1020
+  74 |     223.16 |      4857 |     13.5 |      1033
+  [Evolution] Iter 75 | nagrada≈58
+  75 |     221.04 |      4905 |     13.4 |      1048
+  76 |     222.28 |      4888 |     13.4 |      1061
+  77 |     216.91 |      4898 |     13.4 |      1075
+  78 |     224.46 |      4901 |     13.4 |      1088
+  79 |     228.87 |      4869 |     13.5 |      1101
 
   Checkpoint sačuvan: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/checkpoints/ppo_bipedalwalker_w4
 
   Generiše GIF-ove → /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker
-    Naučen agent (Ray w=4): nagrada=107
-  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w4_trained.gif  (500 frejmova, 2266 KB)
-  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w4_evolution.gif  (1509 frejmova, 5358 KB)
+    Naučen agent (Ray w=4): nagrada=105
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w4_trained.gif  (500 frejmova, 2185 KB)
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w4_evolution.gif  (1871 frejmova, 7602 KB)
 
-Prosečni throughput: 2068 koraka/sec
+Prosečni throughput: 4811 koraka/sec
 Metrike: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/ray_rllib_BipedalWalker-v3_w4.json
 
 >>> Evaluacija (10 epizoda) | ppo_w4
@@ -147,28 +147,28 @@ Metrike: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/ray_r
 
  Epizoda |    Nagrada
 ----------------------
-       1 |      -6.43
-       2 |      -6.85
-       3 |     -20.38
-       4 |      -3.20
-       5 |      -7.66
-       6 |      -7.16
-       7 |      -5.48
-       8 |      -5.77
-       9 |      -6.74
-      10 |      -7.79
+       1 |    -118.32
+       2 |    -121.68
+       3 |    -118.50
+       4 |    -121.64
+       5 |    -119.10
+       6 |    -119.08
+       7 |    -118.17
+       8 |    -118.72
+       9 |    -118.17
+      10 |    -118.42
 
-  Prosek:  -7.75  ±  4.39  (std)
-  Min:     -20.38
-  Max:     -3.20
+  Prosek:  -119.18  ±  1.28  (std)
+  Min:     -121.68
+  Max:     -118.17
 
-  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w4_best.gif  (500 frejmova, 645 KB)
-  Best epizoda (-3) sačuvana: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w4_best.gif
-  ppo_w4: mean=-7.75 ± 4.39
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w4_best.gif  (113 frejmova, 416 KB)
+  Best epizoda (-118) sačuvana: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w4_best.gif
+  ppo_w4: mean=-119.18 ± 1.28
 
 Summary: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/summary_bipedalwalker.json
 
   --- Rezultati: BipedalWalker-v3 ---
   Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
   ----------------------------------------------------------------------------------
-  ray_rllib                    4    2553.2s      238.0      2068    -7.75 ± 4.39   
+  ray_rllib                    4    1101.5s      240.5      4811  -119.18 ± 1.28   
