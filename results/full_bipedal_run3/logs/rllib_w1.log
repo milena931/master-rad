@@ -1,0 +1,174 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo']
+  Workers:   [1]
+  GIF-ovi:   da
+  Evaluacija: 10 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO | env_runners=1 | BipedalWalker-v3
+2026-12-23 12:43:50,806	INFO worker.py:2024 -- Started a local Ray instance.
+Lokalni Ray klaster podignut.
+[2026-12-23 12:43:51,330 E 607369 607369] core_worker.cc:2149: Actor with class name: 'RolloutWorker' and ID: 'f913b6762594dbda64f1819f01000000' has constructor arguments in the object store and max_restarts > 0. If the arguments in the object store go out of scope or are lost, the actor restart will fail. See https://github.com/ray-project/ray/issues/53727 for more details.
+2026-12-23 12:43:55,583	WARNING util.py:62 -- Install gputil for GPU system monitoring.
+
+=================================================================
+  Ray RLlib PPO
+  Env:         BipedalWalker-v3
+  EnvRunners:  1  ← paralelni procesi
+  BatchSize:   65536 koraka/iter
+  MiniBatch:   4096  (SB3: batch_size)
+  SGD itera.:  10  (SB3: n_epochs)
+  NormObs:     True
+  Cilj:        nagrada >= 300
+  PPO params:  lr=0.0003, gamma=0.999, ent_coef=0.0, clip=0.18
+  GIF-ovi:     /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker
+=================================================================
+
+Iter |     Reward |   Steps/s |  Iter(s) |  Total(s)
+------------------------------------------------------------
+
+  Snimam random agenta (pre treninga)...
+  → nagrada=-100
+2026-12-23 12:44:20,027	WARNING train_ops.py:114 -- DeprecationWarning: `ray.rllib.execution.train_ops.multi_gpu_train_one_step` has been deprecated. This will raise an error in the future!
+   0 |    -112.62 |      2405 |     27.3 |        32
+   1 |    -113.58 |      2393 |     27.4 |        59
+   2 |    -110.59 |      2393 |     27.4 |        87
+   3 |    -107.93 |      2360 |     27.8 |       114
+   4 |    -106.63 |      2377 |     27.6 |       142
+   5 |    -104.55 |      2361 |     27.8 |       170
+   6 |    -103.30 |      2338 |     28.0 |       198
+   7 |    -103.38 |      2326 |     28.2 |       226
+   8 |    -100.39 |      2371 |     27.6 |       254
+   9 |    -100.04 |      2356 |     27.8 |       281
+  10 |     -94.36 |      2342 |     28.0 |       309
+  11 |     -92.68 |      2360 |     27.8 |       337
+  12 |     -91.18 |      2348 |     27.9 |       365
+  13 |     -87.82 |      2354 |     27.8 |       393
+  14 |     -83.69 |      2375 |     27.6 |       420
+2026-12-23 12:50:51,736	WARNING play_game.py:52 -- DeprecationWarning: `compute_single_action` has been deprecated. `Algorithm.compute_single_action` should no longer be used. Get the RLModule instance through `Algorithm.get_module([module ID])`, then compute actions through `RLModule.forward_inference({'obs': [obs batch]})`. This will raise an error in the future!
+  [Evolution] Iter 15 | nagrada≈-89
+  15 |     -85.50 |      2391 |     27.4 |       448
+  16 |     -84.25 |      2365 |     27.7 |       476
+  17 |     -81.00 |      2374 |     27.6 |       504
+  18 |     -74.33 |      2368 |     27.7 |       531
+  19 |     -61.52 |      2398 |     27.3 |       559
+  20 |     -49.61 |      2385 |     27.5 |       586
+  21 |     -38.97 |      2412 |     27.2 |       613
+  22 |     -33.19 |      2435 |     26.9 |       640
+  23 |     -18.09 |      2425 |     27.0 |       667
+  24 |     -10.73 |      2424 |     27.0 |       694
+  25 |      -3.76 |      2439 |     26.9 |       721
+  26 |     -15.72 |      2427 |     27.0 |       748
+  27 |     -23.97 |      2412 |     27.2 |       775
+  28 |     -38.03 |      2422 |     27.1 |       802
+  29 |     -36.67 |      2417 |     27.1 |       830
+  [Evolution] Iter 30 | nagrada≈-111
+  30 |     -29.28 |      2430 |     27.0 |       857
+  31 |     -28.76 |      2404 |     27.3 |       884
+  32 |     -31.78 |      2422 |     27.1 |       911
+  33 |     -20.56 |      2394 |     27.4 |       938
+  34 |     -20.63 |      2407 |     27.2 |       966
+  35 |      11.04 |      2443 |     26.8 |       992
+  36 |      15.81 |      2426 |     27.0 |      1019
+  37 |      22.79 |      2443 |     26.8 |      1046
+  38 |      39.78 |      2431 |     27.0 |      1073
+  39 |      27.62 |      2422 |     27.1 |      1100
+  40 |      31.62 |      2423 |     27.0 |      1127
+  41 |      59.19 |      2413 |     27.2 |      1155
+  42 |      74.53 |      2429 |     27.0 |      1181
+  43 |     108.79 |      2443 |     26.8 |      1208
+  44 |      89.81 |      2445 |     26.8 |      1235
+  [Evolution] Iter 45 | nagrada≈41
+  45 |     104.01 |      2430 |     27.0 |      1263
+  46 |     123.94 |      2429 |     27.0 |      1290
+  47 |     131.12 |      2433 |     26.9 |      1317
+  48 |     152.74 |      2421 |     27.1 |      1344
+  49 |     167.62 |      2442 |     26.8 |      1371
+  50 |     182.30 |      2441 |     26.8 |      1398
+  51 |     201.38 |      2430 |     27.0 |      1425
+  52 |     201.13 |      2443 |     26.8 |      1452
+  53 |     220.48 |      2461 |     26.6 |      1478
+  54 |     236.47 |      2447 |     26.8 |      1505
+  55 |     231.93 |      2443 |     26.8 |      1532
+  56 |     206.34 |      2431 |     27.0 |      1559
+  57 |     187.49 |      2439 |     26.9 |      1586
+  58 |     206.74 |      2438 |     26.9 |      1613
+  59 |     231.19 |      2442 |     26.8 |      1640
+  [Evolution] Iter 60 | nagrada≈64
+  60 |     233.74 |      2436 |     26.9 |      1668
+  61 |     232.07 |      2424 |     27.0 |      1695
+  62 |     231.80 |      2414 |     27.1 |      1722
+  63 |     234.93 |      2421 |     27.1 |      1749
+  64 |     232.49 |      2402 |     27.3 |      1776
+  65 |     223.39 |      2432 |     26.9 |      1803
+  66 |     221.86 |      2443 |     26.8 |      1830
+  67 |     223.94 |      2430 |     27.0 |      1857
+  68 |     233.50 |      2424 |     27.0 |      1884
+  69 |     237.92 |      2429 |     27.0 |      1911
+  70 |     238.45 |      2430 |     27.0 |      1938
+  71 |     240.79 |      2446 |     26.8 |      1965
+  72 |     245.76 |      2410 |     27.2 |      1992
+  73 |     255.97 |      2418 |     27.1 |      2019
+  74 |     235.61 |      2435 |     26.9 |      2046
+  [Evolution] Iter 75 | nagrada≈61
+  75 |     226.73 |      2410 |     27.2 |      2075
+  76 |     229.30 |      2436 |     26.9 |      2102
+  77 |     228.65 |      2428 |     27.0 |      2129
+  78 |     229.91 |      2443 |     26.8 |      2155
+  79 |     225.38 |      2415 |     27.1 |      2183
+
+  Checkpoint sačuvan: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/checkpoints/ppo_bipedalwalker_w1
+
+  Generiše GIF-ove → /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker
+    Naučen agent (Ray w=1): nagrada=115
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w1_trained.gif  (500 frejmova, 2154 KB)
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ray_w1_evolution.gif  (1618 frejmova, 7436 KB)
+
+Prosečni throughput: 2413 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/ray_rllib_BipedalWalker-v3_w1.json
+
+>>> Evaluacija (10 epizoda) | ppo_w1
+
+============================================================
+  Evaluacija agenta (Policy inference, bez Ray workera)
+  Checkpoint:  /home/milena/Documents/etf/master/master-rad/results/full_bipedal/checkpoints/ppo_bipedalwalker_w1
+  Env:         BipedalWalker-v3
+  Epizode:     10
+============================================================
+
+ Epizoda |    Nagrada
+----------------------
+       1 |    -115.94
+       2 |    -116.26
+       3 |    -113.43
+       4 |    -115.79
+       5 |    -116.16
+       6 |    -115.97
+       7 |    -116.20
+       8 |    -116.10
+       9 |    -116.21
+      10 |    -116.16
+
+  Prosek:  -115.82  ±  0.81  (std)
+  Min:     -116.26
+  Max:     -113.43
+
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w1_best.gif  (133 frejmova, 397 KB)
+  Best epizoda (-113) sačuvana: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_w1_best.gif
+  ppo_w1: mean=-115.82 ± 0.81
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ray_rllib                    1    2182.5s      256.0      2413  -115.82 ± 0.81   

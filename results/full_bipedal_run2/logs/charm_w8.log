@@ -1,0 +1,152 @@
+
+#################################################################
+  MASTER RAD - SKALABILNOST EKSPERIMENTI
+  Okruženja: ['bipedalwalker']
+  Algoritmi: ['ppo_charm']
+  Workers:   [8]
+  GIF-ovi:   da
+  Evaluacija: 10 epizoda po runu (mean ± std)
+  Ray:       lokalni klaster
+#################################################################
+
+=================================================================
+  Okruženje: BipedalWalker-v3
+  Robot koji hoda — 5M koraka, preporučeno GCP
+=================================================================
+
+>>> PPO Charm4Py | actors=8 | BipedalWalker-v3
+
+PPO | charm | BipedalWalker-v3 | aktori=8 [4, 4, 4, 4, 4, 4, 4, 4] | env=32 × 2048
+lr=0.0003 gamma=0.999 λ=0.95 clip=0.18 mb=64×10 | cpu
+Iter |     Reward |   Ep |   Steps/s |  Iter(s) |  Total(s) |       KL |   Roll |    Upd
+  random nagrada=-112
+   0 |    -114.56 |  141 |      6041 |     10.8 |        11 |  0.00461 |   2.59 |   8.26
+   1 |    -108.82 |  176 |      4933 |     13.3 |        24 |  0.00597 |   3.40 |   9.89
+   2 |    -111.63 |  175 |      5045 |     13.0 |        37 |  0.00544 |   3.33 |   9.66
+   3 |    -128.85 |   96 |      5233 |     12.5 |        50 |  0.00840 |   3.28 |   9.24
+   4 |    -125.41 |   84 |      5167 |     12.7 |        62 |  0.00887 |   3.29 |   9.39
+   5 |    -132.11 |   93 |      5214 |     12.6 |        75 |  0.00917 |   3.38 |   9.18
+   6 |    -143.31 |   55 |      5090 |     12.9 |        88 |  0.00940 |   3.33 |   9.54
+   7 |    -156.63 |   55 |      5362 |     12.2 |       100 |  0.00842 |   3.35 |   8.87
+   8 |    -132.47 |   49 |      5209 |     12.6 |       113 |  0.00940 |   3.36 |   9.22
+   9 |    -124.96 |   45 |      5059 |     13.0 |       126 |  0.00990 |   3.37 |   9.59
+  10 |     -98.37 |   45 |      5073 |     12.9 |       138 |  0.01030 |   3.48 |   9.43
+  11 |     -78.84 |   47 |      4981 |     13.2 |       152 |  0.01030 |   3.34 |   9.82
+  12 |     -62.87 |   39 |      5102 |     12.8 |       164 |  0.01029 |   3.34 |   9.50
+  13 |     -41.51 |   40 |      5072 |     12.9 |       177 |  0.01011 |   3.34 |   9.58
+  14 |     -23.68 |   45 |      5141 |     12.7 |       190 |  0.01083 |   3.31 |   9.44
+  15 |      -5.44 |   40 |      5124 |     12.8 |       207 |  0.01034 |   3.24 |   9.56
+  16 |       6.14 |   47 |      5017 |     13.1 |       220 |  0.01005 |   3.28 |   9.79
+  17 |      38.54 |   43 |      4991 |     13.1 |       233 |  0.01000 |   3.26 |   9.87
+  18 |      38.12 |   48 |      5040 |     13.0 |       246 |  0.00962 |   3.23 |   9.78
+  19 |      64.08 |   41 |      5054 |     13.0 |       259 |  0.01004 |   3.23 |   9.74
+  20 |      67.63 |   54 |      4998 |     13.1 |       272 |  0.01061 |   3.31 |   9.80
+  21 |      76.41 |   50 |      5024 |     13.0 |       285 |  0.01109 |   3.22 |   9.82
+  22 |      77.94 |   47 |      5119 |     12.8 |       298 |  0.01094 |   3.22 |   9.58
+  23 |      98.84 |   46 |      4974 |     13.2 |       311 |  0.01110 |   3.22 |   9.96
+  24 |     101.55 |   59 |      5107 |     12.8 |       324 |  0.01139 |   3.21 |   9.62
+  25 |     131.89 |   43 |      5236 |     12.5 |       336 |  0.01148 |   3.21 |   9.30
+  26 |     152.74 |   41 |      5076 |     12.9 |       349 |  0.01108 |   3.18 |   9.73
+  27 |     162.61 |   54 |      5078 |     12.9 |       362 |  0.01164 |   3.18 |   9.72
+  28 |     161.05 |   45 |      5221 |     12.6 |       375 |  0.01235 |   3.17 |   9.38
+  29 |     173.93 |   50 |      4934 |     13.3 |       388 |  0.01247 |   3.19 |  10.09
+  30 |     183.07 |   47 |      5095 |     12.9 |       405 |  0.01266 |   3.13 |   9.73
+  31 |     202.92 |   55 |      5198 |     12.6 |       418 |  0.01245 |   3.18 |   9.43
+  32 |     227.82 |   44 |      5240 |     12.5 |       430 |  0.01259 |   3.14 |   9.36
+  33 |     222.80 |   53 |      5234 |     12.5 |       443 |  0.01217 |   3.15 |   9.37
+  34 |     238.17 |   52 |      5163 |     12.7 |       456 |  0.01203 |   3.15 |   9.54
+  35 |     222.79 |   54 |      5023 |     13.0 |       469 |  0.01257 |   3.30 |   9.75
+  36 |     232.96 |   53 |      5210 |     12.6 |       481 |  0.01314 |   3.19 |   9.39
+  37 |     259.61 |   50 |      5268 |     12.4 |       494 |  0.01280 |   3.17 |   9.27
+  38 |     229.59 |   61 |      5286 |     12.4 |       506 |  0.01349 |   3.14 |   9.26
+  39 |     257.63 |   48 |      5307 |     12.3 |       518 |  0.01354 |   3.14 |   9.21
+  40 |     235.28 |   59 |      4968 |     13.2 |       532 |  0.01465 |   3.20 |   9.99
+  41 |     238.67 |   63 |      5098 |     12.9 |       544 |  0.01479 |   3.16 |   9.69
+  42 |     253.39 |   55 |      5274 |     12.4 |       557 |  0.01399 |   3.20 |   9.23
+  43 |     269.46 |   52 |      5219 |     12.6 |       569 |  0.01363 |   3.15 |   9.41
+  44 |     248.76 |   60 |      5366 |     12.2 |       582 |  0.01443 |   3.18 |   9.03
+  45 |     273.74 |   60 |      5298 |     12.4 |       599 |  0.01436 |   3.18 |   9.19
+  46 |     231.70 |   57 |      5178 |     12.7 |       611 |  0.01554 |   3.15 |   9.51
+  47 |     254.50 |   58 |      5303 |     12.4 |       624 |  0.01529 |   3.18 |   9.18
+  48 |     257.48 |   61 |      5087 |     12.9 |       637 |  0.01491 |   3.14 |   9.74
+  49 |     257.12 |   59 |      5116 |     12.8 |       649 |  0.01582 |   3.17 |   9.64
+  50 |     262.65 |   58 |      5131 |     12.8 |       662 |  0.01546 |   3.23 |   9.54
+  51 |     272.76 |   54 |      5073 |     12.9 |       675 |  0.01583 |   3.16 |   9.76
+  52 |     253.43 |   61 |      5064 |     12.9 |       688 |  0.01567 |   3.14 |   9.80
+  53 |     247.65 |   63 |      5103 |     12.8 |       701 |  0.01526 |   3.14 |   9.70
+  54 |     262.47 |   60 |      5073 |     12.9 |       714 |  0.01607 |   3.16 |   9.76
+  55 |     276.00 |   56 |      5063 |     12.9 |       727 |  0.01602 |   3.17 |   9.77
+  56 |     256.40 |   60 |      5145 |     12.7 |       740 |  0.01615 |   3.12 |   9.62
+  57 |     216.23 |   66 |      5073 |     12.9 |       752 |  0.01698 |   3.18 |   9.74
+  58 |     254.19 |   62 |      5173 |     12.7 |       765 |  0.01767 |   3.14 |   9.53
+  59 |     239.35 |   63 |      5049 |     13.0 |       778 |  0.01704 |   3.22 |   9.76
+  60 |     244.80 |   58 |      5254 |     12.5 |       795 |  0.01757 |   3.13 |   9.35
+  61 |     246.85 |   67 |      5091 |     12.9 |       808 |  0.01679 |   3.44 |   9.44
+  62 |     273.16 |   59 |      5156 |     12.7 |       821 |  0.01701 |   3.17 |   9.55
+  63 |     265.41 |   58 |      5040 |     13.0 |       834 |  0.01642 |   3.20 |   9.81
+  64 |     281.02 |   59 |      5155 |     12.7 |       847 |  0.01708 |   3.15 |   9.56
+  65 |     232.36 |   61 |      5318 |     12.3 |       859 |  0.01695 |   3.18 |   9.15
+  66 |     253.12 |   61 |      5060 |     13.0 |       872 |  0.01699 |   3.14 |   9.82
+  67 |     270.75 |   62 |      5204 |     12.6 |       884 |  0.01719 |   3.18 |   9.41
+  68 |     274.59 |   59 |      5131 |     12.8 |       897 |  0.01718 |   3.16 |   9.61
+  69 |     275.87 |   60 |      5293 |     12.4 |       910 |  0.01711 |   3.15 |   9.23
+  70 |     265.86 |   60 |      5254 |     12.5 |       922 |  0.01690 |   3.26 |   9.21
+  71 |     255.35 |   61 |      5124 |     12.8 |       935 |  0.01661 |   3.13 |   9.66
+  72 |     273.82 |   57 |      5394 |     12.1 |       947 |  0.01739 |   3.16 |   8.99
+  73 |     260.61 |   64 |      5239 |     12.5 |       960 |  0.01789 |   3.15 |   9.36
+  74 |     266.82 |   63 |      5373 |     12.2 |       972 |  0.01760 |   3.14 |   9.06
+  75 |     261.56 |   63 |      5271 |     12.4 |       988 |  0.01698 |   3.09 |   9.34
+  76 |     264.72 |   61 |      5193 |     12.6 |      1001 |  0.01787 |   3.14 |   9.48
+
+  Budžet 5,000,000 koraka (5,046,272)
+
+  Checkpoint: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/checkpoints/ppo_charm_bipedalwalker_w8/policy.pt
+  naučen (w=8) nagrada=306
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/charm_w8_trained.gif  (938 frejmova, 4442 KB)
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/charm_w8_evolution.gif  (2723 frejmova, 13072 KB)
+Prosečni throughput: 5158 koraka/sec
+Metrike: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/ppo_charm_BipedalWalker-v3_w8.json
+
+>>> Evaluacija (10 epizoda) | ppo_charm_w8
+
+Evaluacija PPO ray | BipedalWalker-v3 | 10 epizoda
+    1 |   307.37
+    2 |   305.64
+    3 |   306.09
+    4 |   305.31
+    5 |   147.96
+    6 |   305.37
+    7 |   303.81
+    8 |   306.35
+    9 |   307.78
+   10 |   306.90
+  prosek 290.26 ± 47.44
+  GIF: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/gifs/bipedalwalker/ppo_charm_w8_best.gif  (960 frejmova, 4748 KB)
+  ppo_charm_w8: mean=290.26 ± 47.44
+
+Summary: /home/milena/Documents/etf/master/master-rad/results/full_bipedal/summary_bipedalwalker.json
+
+  --- Rezultati: BipedalWalker-v3 ---
+  Framework              Workers   Duration   Best Rwd   Steps/s      Eval mean±std
+  ----------------------------------------------------------------------------------
+  ppo_charm                    8    1001.1s      281.0      5158   290.26 ± 47.44  
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:254: UserWarning: resource_tracker: There appear to be 9 leaked shared_memory objects to clean up at shutdown
+  warnings.warn('resource_tracker: There appear to be %d '
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_59ad00b5': [Errno 2] No such file or directory: '/psm_59ad00b5'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_835f40c2': [Errno 2] No such file or directory: '/psm_835f40c2'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_ad97ca38': [Errno 2] No such file or directory: '/psm_ad97ca38'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_20d50300': [Errno 2] No such file or directory: '/psm_20d50300'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_393a6681': [Errno 2] No such file or directory: '/psm_393a6681'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_f988dc63': [Errno 2] No such file or directory: '/psm_f988dc63'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_29675f7a': [Errno 2] No such file or directory: '/psm_29675f7a'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_a3700810': [Errno 2] No such file or directory: '/psm_a3700810'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
+/usr/lib/python3.12/multiprocessing/resource_tracker.py:267: UserWarning: resource_tracker: '/psm_3bcd623e': [Errno 2] No such file or directory: '/psm_3bcd623e'
+  warnings.warn('resource_tracker: %r: %s' % (name, e))
